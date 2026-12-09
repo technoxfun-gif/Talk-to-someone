@@ -1,81 +1,83 @@
 # Talk to Someone — Chat with Strangers
 
-Free anonymous one-to-one chat website with a Node.js WebSocket server.
+Free anonymous one-to-one chat website, with a real chat server ready to host.
 
 ## What is included
 
-- Website and chat interface served by `server.js`
-- Anonymous one-to-one random matching
-- Username, gender preference, interests, language and country filters
-- Real-time text messages and typing indicators
-- Next, Stop, Block and Report actions
-- Message length and rate limits
-- `GET /health` health endpoint
-- SEO metadata, safety information and advertisement placeholders
+- Separate landing page and separate chat page
+- Start chatting first asks for a username and Male/Female, then opens chat
+- Purple three-column chat UI: sidebar, Chats and Groups lists, open chat window
+- Inbox, friends, group rooms, interests, filters, gifts and Karma
+- Next, Stop, Block and Report controls
+- Safety rules and FAQ
+- 18 labelled ad-space placeholders in different formats, plus the owner's
+  Monetag and AdSense code in the page head, `sw.js` and `ads.txt`
+- SEO title, meta description, Open Graph/Twitter tags and Schema.org structured data
+- `server.js` — Node.js WebSocket server for anonymous one-to-one random
+  matching (username, gender + wanted-gender filter, interests, language,
+  country; text messages and typing indicators; next/stop/block/report;
+  message length and rate limits; no chat content stored or logged;
+  `GET /health` endpoint)
 
-The server relays messages between paired sockets. It does not persist chat messages or usernames. The in-memory report counter and block list reset when a client disconnects or the server restarts.
+## Current state: demo until the server is hosted
 
-## Deployment: use one Node.js web service
+The live static site is still a **demo**: it pairs visitors with sample
+people only, and the demo labelling must stay. Real matching switches on
+only after the steps below are done and tested. Do not remove the demo
+labelling before that — it would falsely show sample people as real.
 
-**Important:** the frontend derives its WebSocket address from the page's own hostname. The website and WebSocket server must therefore be deployed together on the same host. Do not deploy only `index.html` as a static site while expecting the real chat to work.
+Note: group rooms, the sample Inbox and friends are still demo features.
+Even after real one-to-one chat is live, keep honest labelling on those
+until they are built for real.
 
-### Render
+## Host the real chat server
 
-This repository includes a `render.yaml` Blueprint configuration.
+The static site (Wasmer) cannot run the chat server. Host `server.js`
+on a service that runs Node.js, for example Render, Railway or Fly.io:
 
-1. In Render, choose **New → Blueprint** and connect this GitHub repository.
-2. Let Render read `render.yaml` and create the `talk-to-someone` web service.
-3. The service installs dependencies with `npm install` and starts with `npm start`.
-4. Wait for deployment to finish.
-5. Open `https://YOUR-SERVICE.onrender.com/health`. It should return JSON similar to:
-   `{"ok":true,"online":0,"waiting":0}`.
-6. Open the website on two different devices or browsers, start a chat on each, and verify that they are paired and can exchange messages.
+1. Create a new **Web Service** (Render) / service (Railway, Fly.io) from
+   this GitHub repository.
+2. Build command: `npm install`
+3. Start command: `npm start` (runs `node server.js`)
+4. The server reads its port from the `PORT` environment variable, which
+   these hosts set automatically. No other environment variables are needed.
+5. After deploy, open `https://<your-server-host>/health` in a browser.
+   It should reply like `{"ok":true,"online":0,"waiting":0}`.
+6. In `index.html`, find `const CHAT_SERVER_URL = '';` near the top of the
+   chat script and set it to the secure WebSocket address of your server:
+   `const CHAT_SERVER_URL = 'wss://<your-server-host>';`
+   (same host as the health URL, with `wss://` instead of `https://` —
+   the site is HTTPS, so plain `ws://` will be blocked by browsers.)
+7. Push/commit the change so the static site redeploys with the new code.
 
-No separate WebSocket URL or manual edit to `index.html` is needed for this same-host deployment. The frontend automatically uses `wss://` on HTTPS and `ws://` on local HTTP.
+## Test before removing demo labels
 
-### Railway or another Node.js host
+1. Open the live site on **two different devices** (or two browsers).
+2. On both: Start chatting, create different usernames, continue to chat.
+3. Check: both connect to each other, messages go both ways, the typing
+   indicator shows, and Next / Stop / Block / Report behave correctly.
+4. Only after this two-device test passes, remove the demo labelling
+   (demo notes, sample-stranger wording and FAQ answers) and update the
+   README. Keep safety rules and Block/Report prominent.
 
-Configure the service with:
+## Other launch notes
 
-- Build command: `npm install`
-- Start command: `npm start`
-- Node.js: 24 (or a supported modern Node.js release)
-- Health check path: `/health`
+- Replace the canonical URL in `index.html` with the final live domain.
+- SEO tags help search engines understand the page, but no one can
+  guarantee Google rank 1.
 
-Deploy the repository as one web service so the website and WebSocket endpoint share the same hostname. The host should provide the `PORT` environment variable.
+## Run locally
 
-## Local development
+Static site: open `index.html` in a browser, or serve this folder with
+any static file server. With `CHAT_SERVER_URL` empty it runs as the demo.
 
-Requires Node.js and npm.
+Chat server:
 
 ```bash
 npm install
-npm start
+npm start          # listens on PORT (default 3000), health at /health
+npm test           # two-client WebSocket smoke test
 ```
 
-Open `http://localhost:3000`. The page and WebSocket server share the same local origin.
-
-Run the WebSocket smoke tests in a separate terminal:
-
-```bash
-npm test
-```
-
-The tests cover health, pairing, two-way messages, typing, Next, disconnect, Block and Stop.
-
-## Feature status
-
-The server implements real one-to-one matching. Group rooms, persistent friends and Inbox functionality are not implemented as server-backed features; keep those features clearly labelled as demos until they are built and tested.
-
-Do not remove demo labels or advertise features as live until the corresponding end-to-end tests pass.
-
-## Launch checklist
-
-- [ ] Confirm `/health` returns `ok: true`.
-- [ ] Test two real devices or independent browsers.
-- [ ] Confirm two-way messaging and typing indicators.
-- [ ] Test Next, Stop, Block, Report and disconnect handling.
-- [ ] Replace the canonical URL and social metadata with the production domain.
-- [ ] Review privacy, moderation and abuse-report handling before public launch.
-
-No deployment is considered verified until the live two-device test passes.
+To try real matching locally, set `CHAT_SERVER_URL` to
+`ws://localhost:3000` temporarily and open the site in two browsers.

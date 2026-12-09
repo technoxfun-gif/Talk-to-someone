@@ -1229,7 +1229,7 @@
                 <option value="Urdu">Urdu</option>
                 <option value="Bengali">Bengali</option>
               </select>
-              <p class="field-hint">Filters work like on Shagle and Chatrandom. In this demo they choose between the sample strangers; after hosting they will match real people.</p>
+              <p class="field-hint">Filters are a preference: we first look for your filter match. If nobody matching is online in 10 seconds, we connect you with anyone waiting so you never get stuck.</p>
               <div class="setup-actions">
                 <button class="setup-continue" type="button" id="setupContinue">Continue to chat</button>
                 <button class="setup-cancel" type="button" id="setupCancel">Back</button>
@@ -2062,7 +2062,7 @@
           if (prefs.country !== 'Anywhere') filterBits.push(prefs.country);
           if (prefs.lang !== 'Any language') filterBits.push(prefs.lang);
           showRealSearching(filterBits.length
-            ? 'Looking for someone to chat with… Filters on: ' + filterBits.join(' · ')
+            ? 'Looking for someone to chat with… Filters on: ' + filterBits.join(' · ') + '. If no match in 10 seconds, we connect you with anyone waiting.'
             : 'Looking for someone to chat with…');
           if (realSocket && realSocket.readyState === WebSocket.OPEN) { joinRealQueue(); return; }
           if (realSocket && realSocket.readyState === WebSocket.CONNECTING) { realJoinPending = true; return; }
@@ -2134,7 +2134,7 @@
           if (prefs.country !== 'Anywhere') filterBits.push(prefs.country);
           if (prefs.lang !== 'Any language') filterBits.push(prefs.lang);
           sysMsg(filterBits.length
-            ? 'Looking for someone to chat with… Filters on: ' + filterBits.join(' · ')
+            ? 'Looking for someone to chat with… Filters on: ' + filterBits.join(' · ') + '. If no match in 10 seconds, we connect you with anyone waiting.'
             : 'Looking for someone to chat with…');
 
           later(function () {

@@ -67,7 +67,7 @@ async function waitForHealth() {
 async function main() {
   const server = spawn(process.execPath, ['server.js'], {
     cwd: __dirname,
-    env: { ...process.env, PORT: String(PORT) },
+    env: { ...process.env, PORT: String(PORT), FILTER_RELAX_MS: '600' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
@@ -152,6 +152,25 @@ async function main() {
 
     a.close();
     b.close();
+
+    // Filter relax: two boys both filtering for girls must not stay
+    // stuck forever; after the relax time they pair with each other.
+    const d = connect('D');
+    const e = connect('E');
+    await Promise.all([
+      new Promise((r) => d.ws.on('open', r)),
+      new Promise((r) => e.ws.on('open', r)),
+    ]);
+    d.send({ type: 'join', username: 'Dev_1', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
+    await d.waitFor('waiting');
+    e.send({ type: 'join', username: 'Eshan_2', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
+    await e.waitFor('waiting');
+    const [pairedD, pairedE] = await Promise.all([d.waitFor('paired', 5000), e.waitFor('paired', 5000)]);
+    assert.strictEqual(pairedD.peer.username, 'Eshan_2');
+    assert.strictEqual(pairedE.peer.username, 'Dev_1');
+    console.log('ok - filter relaxes so nobody stays stuck');
+    d.close();
+    e.close();
     console.log('\nAll chat server tests passed.');
   } finally {
     server.kill('SIGTERM');

@@ -39,6 +39,11 @@ const MAX_INTERESTS = 10;
 const RATE_LIMIT_COUNT = 20; // chat messages...
 const RATE_LIMIT_WINDOW_MS = 10_000; // ...per 10 seconds, per connection
 const TYPING_MIN_INTERVAL_MS = 300;
+// Filters are a preference, not a hard wall: if no filter-matching
+// partner appears within this time, match with anyone waiting so
+// people are never stuck in the queue forever (e.g. many boys all
+// filtering for girls when few girls are online).
+const FILTER_RELAX_MS = Number(process.env.FILTER_RELAX_MS) || 10_000;
 
 const GENDERS = new Set(['male', 'female', 'unspecified']);
 const WANTS = new Set(['anyone', 'male', 'female']);
@@ -149,10 +154,39 @@ function enqueue(client, { excludeId = null } = {}) {
   if (best) {
     pair(client, best);
   } else {
+    client.queuedAt = Date.now();
     queue.push(client);
     send(client, { type: 'waiting' });
   }
 }
+
+/* Relaxed matching: anyone waiting longer than FILTER_RELAX_MS gets
+ * paired with the best available person even if filters do not match
+ * (blocked pairs still never rematch). Filter-matching partners are
+ * still preferred when available. */
+function matchRelaxed() {
+  const now = Date.now();
+  for (const client of [...queue]) {
+    if (!queue.includes(client) || client.partner) continue;
+    if (now - (client.queuedAt || now) < FILTER_RELAX_MS) continue;
+    let best = null;
+    let bestScore = -1;
+    for (const waiting of queue) {
+      if (waiting === client || waiting.partner) continue;
+      if (client.blocked.has(waiting.id) || waiting.blocked.has(client.id)) continue;
+      const score = (compatible(client, waiting) ? 100 : 0) +
+        sharedInterests(client, waiting).length;
+      if (score > bestScore) {
+        best = waiting;
+        bestScore = score;
+      }
+    }
+    if (best) pair(client, best);
+  }
+}
+
+const relaxTimer = setInterval(matchRelaxed, 1000);
+relaxTimer.unref();
 
 /* End the current pairing. The partner is told why and put back in the
  * queue (unless they have disconnected). */

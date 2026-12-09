@@ -1,11 +1,7 @@
 # Anybuild file for Wasmer deployment.
-#
-# Keep npm as a build-time tool only. Wasmer's runtime must execute Node
-# directly; invoking "npm start" at runtime fails because npm is not a
-# runnable Wasmer package.
-#
-# The start command is set both in node_config and as a node_serve override
-# so the evaluated Serve plan explicitly uses "node server.js".
+# node_install_requires_all_files makes Anybuild copy the full source
+# (including package.json) before running npm install.
+# Start uses node directly so npm is build-only, not a Wasmer runtime binary.
 
 load("//anybuild/tools:node.bzl", "node_build", "node_config", "node_serve")
 
@@ -22,11 +18,4 @@ config = node_config(
 
 build = node_build(config)
 
-node_serve(
-    config,
-    build,
-    name = "talk-to-someone",
-    commands = {
-        "start": "node server.js",
-    },
-)
+node_serve(config, build, name = "talk-to-someone")
