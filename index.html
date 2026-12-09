@@ -349,6 +349,86 @@ main{animation:viewIn .45s cubic-bezier(.2,1.2,.35,1) both}
  .hero h1 .kw{opacity:1;animation:none}
  .rot-word::after{content:""}
 }
+
+/* ===== Blend layer: vivid purple/yellow editorial + dark premium =====
+   Original design inspired by references; no copied photos/brands/text. */
+body{background:
+ radial-gradient(ellipse 62vw 44vw at -8% -6%,#ffe600 0 58%,transparent 59%),
+ radial-gradient(ellipse 40vw 30vw at 108% 30%,#ff2fb3 0 40%,transparent 70%),
+ linear-gradient(180deg,#7b1ff2,#8b2ff7 55%,#6d14dd);}
+.top{background:rgba(255,255,255,.96);border-bottom-color:#14002e;max-width:none}
+.logo{color:#14002e}.logo span{background:#ffe600;color:#14002e;animation:none}
+.online{border-color:#14002e}
+footer{color:#fff}
+.hero{display:flex;flex-direction:column;align-items:center;background:#fff;color:#14002e;
+ border:3px solid #14002e;border-radius:30px;box-shadow:12px 12px 0 #14002e;
+ max-width:980px;padding:44px 26px 26px;text-align:center}
+.hero h1{order:1;font-family:Georgia,"Times New Roman",serif;font-weight:800;text-transform:none;
+ font-size:clamp(2.3rem,7vw,4.2rem);line-height:1.02;color:#14002e;text-shadow:none;max-width:760px}
+.hero h1 span{color:#f5c400;background:none;border:0;box-shadow:none;padding:0;transform:none}
+.hero h1 span.kw{transform:none}
+.hero p{order:2;background:none;border:0;box-shadow:none;transform:none;color:#33204d;font-weight:600}
+.rotator-line{order:3;color:#14002e;text-shadow:none}
+.rotator-line .rot-word{background:#ffe600;border-color:#14002e;box-shadow:4px 4px 0 #14002e}
+.arch-row{order:4;position:relative;display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:6px auto 22px;max-width:640px;width:100%}
+.arch{flex:1;max-width:132px;border:3px solid #14002e;border-radius:999px 999px 18px 18px;
+ display:flex;align-items:flex-end;justify-content:center;overflow:hidden;box-shadow:5px 5px 0 #14002e}
+.arch span{font-size:clamp(2.6rem,9vw,4.4rem);line-height:1.15;filter:drop-shadow(0 4px 0 rgba(20,0,46,.25))}
+.arch-a{background:#ffd400;height:168px}.arch-b{background:#ff8fd6;height:132px}
+.arch-c{background:#19c8ff;height:188px}.arch-d{background:#7CFC9A;height:124px}
+.star-doodle{position:absolute;color:#ffd400;font-size:2rem;text-shadow:2px 2px 0 #14002e;animation:doodleFloat 4s ease-in-out infinite alternate}
+.sd1{left:-6px;top:-16px}.sd2{right:2px;bottom:38px;font-size:1.4rem}
+.squiggle{position:absolute;left:-14px;bottom:6px;width:104px;transform:rotate(-6deg)}
+.hero-cta{order:5;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+.random-btn{background:#19c8ff;color:#062a3a;border:3px solid #14002e;border-radius:999px;box-shadow:6px 6px 0 #14002e;text-transform:none;letter-spacing:0}
+.random-btn:hover{box-shadow:9px 9px 0 #14002e}
+.outline-btn{display:inline-flex;align-items:center;min-height:54px;padding:14px 28px;border:3px solid #14002e;
+ border-radius:999px;background:#fff;color:#14002e;font-weight:900;text-decoration:none;box-shadow:5px 5px 0 #14002e}
+.outline-btn:hover{background:#ffe600}
+.feature-grid{order:6}
+.fine{order:7;color:#5a3d80;text-shadow:none}
+.hero-art{order:8;position:relative;inset:auto;width:calc(100% + 52px);height:170px;margin:20px -26px -26px;
+ border-top:3px solid #14002e;border-radius:0 0 27px 27px;flex:0 0 auto}
+.fireflies{z-index:2}
+.marquee{background:#14002e;border-color:#14002e;box-shadow:6px 6px 0 rgba(20,0,46,.6)}
+.marquee-track b{color:#ffe600}
+.card,.section,.panel{background:#fff;border-color:#14002e;box-shadow:8px 8px 0 #14002e}
+.card h3,.section h2,.panel h2{font-family:Georgia,"Times New Roman",serif;text-transform:none;color:#14002e}
+.card p{color:#44335e}
+/* Dark premium section */
+.dark-section{background:
+ linear-gradient(rgba(255,255,240,.07) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(255,255,240,.07) 1px,transparent 1px),
+ radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,150,60,.28),transparent 70%),
+ linear-gradient(180deg,#241a16,#120c0e);
+ background-size:34px 34px,34px 34px,auto,auto;color:#fff6e8;border-color:#000;
+ box-shadow:0 0 0 2px rgba(25,200,255,.55),0 0 26px rgba(25,200,255,.35),10px 10px 0 #000,0 0 34px rgba(255,47,179,.35)}
+.dark-section h2{font-family:system-ui,sans-serif;font-weight:950;font-size:clamp(1.9rem,5.4vw,3rem);
+ line-height:1.05;color:#fff6e8;letter-spacing:-.01em}
+.dark-section .hint{color:#e8dcc8!important}
+.dark-section .kicker{text-transform:uppercase;letter-spacing:.28em;font-size:.72rem;font-weight:800;color:#ffb37a;margin:0 0 14px}
+/* Sky zigzag section */
+.sky-section{background:#54c8f5;border-color:#14002e;
+ clip-path:polygon(0 14px,4% 0,8% 14px,12% 0,16% 14px,20% 0,24% 14px,28% 0,32% 14px,36% 0,40% 14px,44% 0,48% 14px,52% 0,56% 14px,60% 0,64% 14px,68% 0,72% 14px,76% 0,80% 14px,84% 0,88% 14px,92% 0,96% 14px,100% 0,100% 100%,0 100%);
+ border-radius:0;box-shadow:none;padding-top:40px}
+.sky-section h2{color:#14002e}
+.sky-section details{border-color:#14002e}
+/* Chat tint */
+.chat-head{background:linear-gradient(180deg,#7b1ff2,#4c0d99);color:#fff;border-bottom-color:#14002e}
+.chat-card{border-color:#14002e;box-shadow:9px 9px 0 #14002e;background:#fff}
+.msgs{background:radial-gradient(rgba(123,31,242,.14) 1px,transparent 1.4px),linear-gradient(180deg,#fff,#f3eaff);background-size:20px 20px,auto}
+.msg.me{background:linear-gradient(135deg,#19c8ff,#2ee66b);color:#062a3a}
+.composer button,#nextBtn,.big-btn{background:#19c8ff;color:#062a3a}
+.pill[aria-pressed=true],.feed-tabs button[aria-pressed=true]{background:#ffe600;color:#14002e}
+@media(max-width:640px){
+ .hero{margin:12px 10px 6px;padding:34px 14px 20px}
+ .hero-art{width:calc(100% + 28px);margin:16px -14px -20px;height:128px}
+ .arch-row{gap:8px}.arch-a{height:118px}.arch-b{height:94px}.arch-c{height:132px}.arch-d{height:88px}
+ .squiggle{width:72px;left:-4px}
+ .hero-cta{width:100%}.random-btn{flex:1}.outline-btn{justify-content:center}
+ .dark-section,.sky-section{margin:14px 10px}
+}
+@media(prefers-reduced-motion:reduce){.star-doodle{animation:none}}
 </style>
 </head>
 <body>
@@ -395,7 +475,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <h1>Talk to a <span>random stranger</span> in one click</h1>
     <p>Free anonymous one-to-one chat. No login, no email, no phone number. Create a quick chat name and meet someone new.</p>
     <div class="rotator-line" aria-hidden="true">Meet a <span class="rot-word" id="rotWord">stranger</span></div>
-    <button class="random-btn" id="randomBtn" type="button">🎲 Random Chat</button>
+    <div class="arch-row" aria-hidden="true">
+      <div class="arch arch-a"><span>🧑‍🎤</span></div>
+      <div class="arch arch-b"><span>👩‍🎨</span></div>
+      <div class="arch arch-c"><span>🧑‍💻</span></div>
+      <div class="arch arch-d"><span>👩‍🚀</span></div>
+      <span class="star-doodle sd1">✦</span><span class="star-doodle sd2">✦</span>
+      <svg class="squiggle" viewBox="0 0 120 30" aria-hidden="true"><path d="M2 20 Q14 2 26 16 T50 16 T74 16 T98 16 T118 12" fill="none" stroke="#2547f4" stroke-width="4" stroke-linecap="round"/></svg>
+    </div>
+    <div class="hero-cta"><button class="random-btn" id="randomBtn" type="button">🎲 Random Chat</button><a class="outline-btn" href="#howSection">How it works</a></div>
     <div class="nav-btns feature-grid">
       <button class="nav-btn" id="inboxBtn" type="button">📥 Inbox<span class="badge hidden" id="inboxBadge">0</span></button>
       <button class="nav-btn" id="roomsBtn" type="button">👥 Group Rooms</button>
@@ -411,7 +499,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="card"><h3>🎛️ Free filters</h3><p>Choose who you want to meet, country, language and interests. If no match is online, we connect you with anyone waiting so you never get stuck.</p></div>
     <div class="card"><h3>⏭️ Next anytime</h3><p>Not feeling it? Tap Next for a new stranger, or Stop to leave. Block and Report keep you safe.</p></div>
   </section>
-  <section class="section">
+  <section class="section dark-section" id="howSection">
+    <p class="kicker">Intro ✦ Features ✦ Rooms</p>
     <h2>How anonymous stranger chat works</h2>
     <p class="hint" style="font-size:.98rem;color:#5b5470">Looking for someone to talk to online? Chat with Strangers connects you one-to-one with a random person from India or anywhere in the world — free, anonymous and without registration. Create a chat name, pick who you want to meet, and start talking in seconds. Bored of a conversation? Tap Next and meet someone new. Prefer a crowd? Join the 🌍 Global Chat room or a group room for Music, Movies, Gaming, Study, Travel, Cricket, Tech or Books — or create your own public or private topic room. You can also start a free 📹 video call with your stranger, send images and animated GIF stickers, post anonymous 🤫 Confessions, scroll the 📱 ScrollX feed, or chat with our 🤖 AI Friend bot. A safety filter hides abusive words, phone numbers, emails and links automatically.</p>
     <h2>Why people chat with strangers here</h2>
@@ -421,7 +510,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>Free Omegle alternative — chat with strangers</h2>
     <p class="hint" style="font-size:.98rem;color:#5b5470">Omegle shut down, but random chat lives on. Chat with Strangers is a free Omegle alternative and Chatroulette alternative for text chat: anonymous one-to-one matching, free Male/Female, country and language filters, interest matching, group rooms, gifts and Karma — with no login, no email and no phone number. Unlike Emerald Chat and Shagle, every filter here is free.</p>
   </section>
-  <section class="section">
+  <section class="section sky-section">
     <h2>Frequently asked questions</h2>
     <details><summary>How can I chat with strangers online for free?</summary><p>Tap Random Chat, create a quick chat name, choose Male, Female or Private, and you are connected one-to-one with a random stranger. It is completely free.</p></details>
     <details><summary>Do I need to log in or register?</summary><p>No. No login, no email, no phone number, no registration. Your chat name lasts only for your visit.</p></details>
