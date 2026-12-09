@@ -47,8 +47,15 @@ const FILTER_RELAX_MS = Number(process.env.FILTER_RELAX_MS) || 10_000;
 
 const GENDERS = new Set(['male', 'female', 'unspecified']);
 const WANTS = new Set(['anyone', 'male', 'female']);
-const ROOMS = ['Music','Movies','Gaming','Study','Travel','Cricket','Tech','Books'];
+const ROOMS = ['Global','Music','Movies','Gaming','Study','Travel','Cricket','Tech','Books'];
 const GIFTS = new Set(['Rose','Coffee','Star','Heart']);
+const STICKERS = new Set(['😂','❤️','🔥','👍','🎉','😍','😮','👏']);
+const MAX_IMAGE_LENGTH = 260000; // base64 chars (~195 KB)
+const dynamicRooms = new Map(); // id -> {id,name,private,code,createdAt}
+let nextRoomId = 1;
+const confessions = []; // in-memory only, max 50, lost on restart
+const scrollxPosts = [];
+let nextPostId = 1;
 
 let nextId = 1;
 const clients = new Set(); // every connected client object
@@ -228,16 +235,56 @@ function handleMessage(client, msg) {
     send(client, { type: 'error', message: `Messages can be at most ${MAX_MESSAGE_LENGTH} characters.` });
     return;
   }
-  const now = Date.now();
-  client.messageTimes = client.messageTimes.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  if (client.messageTimes.length >= RATE_LIMIT_COUNT) {
+  if (rateLimited(client)) {
     send(client, { type: 'error', message: 'You are sending messages too fast. Please slow down.' });
     return;
   }
-  client.messageTimes.push(now);
-  send(client.partner, { type: 'message', text });
+  if (moderationStrike(client, text)) return;
+  send(client.partner, { type: 'message', text: safetyFilter(text) });
 }
 
+
+// Safety filter: mask abusive words, phone numbers, emails and links
+// so strangers cannot share personal details or abuse others.
+const BAD_WORDS = ['fuck','shit','bitch','bastard','asshole','dick','pussy','porn','sexchat','nude','nudes','madarchod','bhenchod','chutiya','gandu','randi','lund','chut'];
+function safetyFilter(text) {
+  let out = text;
+  out = out.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[hidden]');
+  out = out.replace(/(https?:\/\/|www\.)\S+/gi, '[link hidden]');
+  out = out.replace(/(\+?\d[\d\s-]{7,}\d)/g, '[number hidden]');
+  for (const w of BAD_WORDS) {
+    out = out.replace(new RegExp('\\b' + w + '\\w*', 'gi'), '***');
+  }
+  return out;
+}
+
+function containsBadWord(text) {
+  return BAD_WORDS.some((w) => new RegExp('\\b' + w + '\\w*', 'i').test(text));
+}
+function rateLimited(client) {
+  const now = Date.now();
+  client.messageTimes = client.messageTimes.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (client.messageTimes.length >= RATE_LIMIT_COUNT) return true;
+  client.messageTimes.push(now);
+  return false;
+}
+function banClient(client, reason) {
+  if (client.banned) return;
+  client.banned = true;
+  send(client, { type: 'banned', message: reason || 'You have been removed for breaking the safety rules.' });
+  removeFromQueue(client);
+  leaveRoom(client);
+  unpair(client, 'disconnect');
+  try { client.ws.close(4003, 'Banned'); } catch {}
+}
+// Returns true if client was banned (caller must stop processing).
+function moderationStrike(client, text) {
+  if (!containsBadWord(text)) return false;
+  client.strikes = (client.strikes || 0) + 1;
+  if (client.strikes >= 3) { banClient(client, 'Removed: repeated abusive language (3 strikes).'); return true; }
+  send(client, { type: 'warning', strikes: client.strikes, message: `Safety warning ${client.strikes}/3: abusive words are hidden. 3 warnings = removal.` });
+  return false;
+}
 function handleTyping(client, msg) {
   if (!client.partner) return;
   const now = Date.now();
@@ -259,11 +306,15 @@ function handleLeave(client, action) {
     }
   }
   const previousPartnerId = client.partner ? client.partner.id : null;
+  const reportedPartner = action === 'report' ? client.partner : null;
   unpair(client, action);
   if (action === 'stop') {
     send(client, { type: 'stopped' });
   } else if (client.profile) {
     enqueue(client, { excludeId: previousPartnerId });
+  }
+  if (reportedPartner && reportedPartner.reports >= 3) {
+    banClient(reportedPartner, 'Removed: reported by 3 people.');
   }
 }
 
@@ -280,19 +331,67 @@ function leaveRoom(client) {
   client.room = null;
   broadcastRoom(room, { type: 'room_system', room, text: `${client.profile ? client.profile.username : 'Someone'} left the room.`, members: roomMembers(room).length });
 }
+function publicRoomsList() {
+  return [...dynamicRooms.values()].filter((r) => !r.private)
+    .map((r) => ({ id: r.id, name: r.name, members: roomMembers(r.id).length }));
+}
+function broadcastRoomsList() {
+  const payload = { type: 'rooms_list', rooms: publicRoomsList() };
+  for (const c of clients) send(c, payload);
+}
+function roomDisplayName(room) {
+  const dyn = dynamicRooms.get(room);
+  return dyn ? dyn.name : room;
+}
+function handleCreateRoom(client, msg) {
+  const profile = parseProfile(msg) || client.profile;
+  const name = cleanText(msg.name, 40).replace(/[<>"']/g, '');
+  if (!profile || name.length < 2) {
+    send(client, { type: 'error', message: 'Please choose a username and a room name (2-40 characters).' });
+    return;
+  }
+  if (containsBadWord(name)) { send(client, { type: 'error', message: 'Please choose a kind room name.' }); return; }
+  // Prune old empty dynamic rooms, cap total.
+  const now = Date.now();
+  for (const [id, r] of dynamicRooms) {
+    if (roomMembers(id).length === 0 && now - r.createdAt > 3600_000) dynamicRooms.delete(id);
+  }
+  if (dynamicRooms.size >= 200) { send(client, { type: 'error', message: 'Too many rooms right now. Try again later.' }); return; }
+  const id = 'room_' + (nextRoomId++);
+  const isPrivate = msg.private === true;
+  const code = isPrivate ? Math.random().toString(36).slice(2, 8).toUpperCase() : null;
+  dynamicRooms.set(id, { id, name, private: isPrivate, code, createdAt: now });
+  client.profile = profile;
+  send(client, { type: 'room_created', room: id, name, private: isPrivate, code });
+  if (!isPrivate) broadcastRoomsList();
+  handleJoinRoom(client, { ...msg, room: id, code });
+}
 function handleJoinRoom(client, msg) {
-  const profile = parseProfile(msg);
-  if (!profile || !ROOMS.includes(msg.room)) {
+  const profile = parseProfile(msg) || client.profile;
+  let room = typeof msg.room === 'string' ? msg.room : '';
+  // Private rooms are joinable only by code.
+  if (msg.code) {
+    const code = String(msg.code).trim().toUpperCase();
+    const found = [...dynamicRooms.values()].find((r) => r.private && r.code === code);
+    if (!found) { send(client, { type: 'error', message: 'Private room code not found.' }); return; }
+    room = found.id;
+  }
+  const dyn = dynamicRooms.get(room);
+  if (!profile || (!ROOMS.includes(room) && !dyn)) {
     send(client, { type: 'error', message: 'Please choose a username and a room.' });
+    return;
+  }
+  if (dyn && dyn.private && String(msg.code || '').trim().toUpperCase() !== dyn.code) {
+    send(client, { type: 'error', message: 'This is a private room. Enter its code to join.' });
     return;
   }
   unpair(client, 'next');
   removeFromQueue(client);
   leaveRoom(client);
   client.profile = profile;
-  client.room = msg.room;
-  send(client, { type: 'room_joined', room: msg.room, members: roomMembers(msg.room).length });
-  broadcastRoom(msg.room, { type: 'room_system', room: msg.room, text: `${profile.username} joined the room.`, members: roomMembers(msg.room).length }, client.id);
+  client.room = room;
+  send(client, { type: 'room_joined', room, name: roomDisplayName(room), members: roomMembers(room).length });
+  broadcastRoom(room, { type: 'room_system', room, text: `${profile.username} joined the room.`, members: roomMembers(room).length }, client.id);
 }
 function handleRoomMessage(client, msg) {
   if (!client.room || !client.profile) return;
@@ -302,18 +401,78 @@ function handleRoomMessage(client, msg) {
     send(client, { type: 'error', message: `Messages can be at most ${MAX_MESSAGE_LENGTH} characters.` });
     return;
   }
-  const now = Date.now();
-  client.messageTimes = client.messageTimes.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-  if (client.messageTimes.length >= RATE_LIMIT_COUNT) {
+  if (rateLimited(client)) {
     send(client, { type: 'error', message: 'You are sending messages too fast. Please slow down.' });
     return;
   }
-  client.messageTimes.push(now);
-  broadcastRoom(client.room, { type: 'room_message', room: client.room, from: client.profile.username, gender: client.profile.gender, text }, client.id);
+  if (moderationStrike(client, text)) return;
+  broadcastRoom(client.room, { type: 'room_message', room: client.room, from: client.profile.username, gender: client.profile.gender, text: safetyFilter(text) }, client.id);
 }
 function handleGift(client, msg) {
   if (!client.partner || !GIFTS.has(msg.gift)) return;
   send(client.partner, { type: 'gift', gift: msg.gift });
+}
+// Image / animated sticker relay to partner or room. Nothing stored.
+function handleMedia(client, msg) {
+  const isImage = msg.type === 'image';
+  if (isImage) {
+    if (typeof msg.data !== 'string' || msg.data.length > MAX_IMAGE_LENGTH ||
+        !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(msg.data)) {
+      send(client, { type: 'error', message: 'Image too large or not supported.' });
+      return;
+    }
+  } else if (!STICKERS.has(msg.sticker)) return;
+  if (!client.partner && !client.room) return;
+  if (rateLimited(client)) {
+    send(client, { type: 'error', message: 'You are sending too fast. Please slow down.' });
+    return;
+  }
+  const payload = isImage
+    ? { type: 'image', data: msg.data }
+    : { type: 'sticker', sticker: msg.sticker };
+  if (client.partner) send(client.partner, payload);
+  else broadcastRoom(client.room, { ...payload, room: client.room, from: client.profile ? client.profile.username : 'Someone' }, client.id);
+}
+// WebRTC signaling relay: only between paired partners, size-guarded.
+function handleRtc(client, msg) {
+  if (!client.partner) return;
+  if (msg.type === 'rtc_offer' || msg.type === 'rtc_answer') {
+    if (!msg.sdp || typeof msg.sdp.sdp !== 'string' || msg.sdp.sdp.length > 20000) return;
+    send(client.partner, { type: msg.type, sdp: { type: msg.sdp.type, sdp: msg.sdp.sdp } });
+  } else if (msg.type === 'rtc_ice') {
+    if (!msg.candidate || JSON.stringify(msg.candidate).length > 4000) return;
+    send(client.partner, { type: 'rtc_ice', candidate: msg.candidate });
+  } else if (msg.type === 'rtc_end') {
+    send(client.partner, { type: 'rtc_end' });
+  }
+}
+// Confessions + ScrollX feed: anonymous, in-memory only (max 50 each).
+function feedStore(kind) { return kind === 'confession' ? confessions : kind === 'scrollx' ? scrollxPosts : null; }
+function handleFeedPost(client, msg) {
+  const store = feedStore(msg.kind);
+  const text = typeof msg.text === 'string' ? msg.text.trim().slice(0, MAX_MESSAGE_LENGTH) : '';
+  if (!store || !text) return;
+  const now = Date.now();
+  client.feedTimes = (client.feedTimes || []).filter((t) => now - t < 60000);
+  if (client.feedTimes.length >= 10) { send(client, { type: 'error', message: 'Posting too fast. Please wait a minute.' }); return; }
+  client.feedTimes.push(now);
+  if (moderationStrike(client, text)) return;
+  const post = { id: nextPostId++, kind: msg.kind, text: safetyFilter(text), likes: 0, ts: now };
+  store.unshift(post);
+  if (store.length > 50) store.length = 50;
+  for (const c of clients) send(c, { type: 'feed_post', post });
+}
+function handleFeedReact(client, msg) {
+  const store = feedStore(msg.kind);
+  if (!store) return;
+  const post = store.find((x) => x.id === msg.id);
+  if (!post) return;
+  client.reacted = client.reacted || new Set();
+  const key = msg.kind + ':' + msg.id;
+  if (client.reacted.has(key)) return;
+  client.reacted.add(key);
+  post.likes += 1;
+  for (const c of clients) send(c, { type: 'feed_react', kind: msg.kind, id: post.id, likes: post.likes });
 }
 
 const server = http.createServer((req, res) => {
@@ -323,6 +482,7 @@ const server = http.createServer((req, res) => {
       online: clients.size,
       waiting: queue.length,
       rooms: Object.fromEntries(ROOMS.map((r) => [r, [...clients].filter((c) => c.room === r).length])),
+      publicRooms: publicRoomsList(),
     });
     res.writeHead(200, {
       'Content-Type': 'application/json',
@@ -372,7 +532,7 @@ const server = http.createServer((req, res) => {
   res.end('Not found\n');
 });
 
-const wss = new WebSocketServer({ server, maxPayload: 4096 });
+const wss = new WebSocketServer({ server, maxPayload: 300000 });
 
 wss.on('connection', (ws) => {
   const client = {
@@ -382,6 +542,9 @@ wss.on('connection', (ws) => {
     partner: null,
     blocked: new Set(),
     reports: 0,
+    strikes: 0,
+    banned: false,
+    feedTimes: [],
     messageTimes: [],
     lastTypingAt: 0,
     alive: true,
@@ -399,7 +562,8 @@ wss.on('connection', (ws) => {
       send(client, { type: 'error', message: 'Invalid message.' });
       return;
     }
-    if (!msg || typeof msg.type !== 'string') return;
+    if (!msg || typeof msg.type !== 'string' || client.banned) return;
+    if (data.length > 8192 && !['image', 'rtc_offer', 'rtc_answer', 'rtc_ice'].includes(msg.type)) return;
     switch (msg.type) {
       case 'join': handleJoin(client, msg); break;
       case 'message': handleMessage(client, msg); break;
@@ -408,6 +572,17 @@ wss.on('connection', (ws) => {
       case 'room_message': handleRoomMessage(client, msg); break;
       case 'leave_room': leaveRoom(client); send(client, { type: 'room_left' }); break;
       case 'gift': handleGift(client, msg); break;
+      case 'image':
+      case 'sticker': handleMedia(client, msg); break;
+      case 'rtc_offer':
+      case 'rtc_answer':
+      case 'rtc_ice':
+      case 'rtc_end': handleRtc(client, msg); break;
+      case 'create_room': handleCreateRoom(client, msg); break;
+      case 'rooms_list': send(client, { type: 'rooms_list', rooms: publicRoomsList() }); break;
+      case 'feed_post': handleFeedPost(client, msg); break;
+      case 'feed_react': handleFeedReact(client, msg); break;
+      case 'feed_list': send(client, { type: 'feed_list', confessions, scrollx: scrollxPosts }); break;
       case 'next':
       case 'stop':
       case 'block':

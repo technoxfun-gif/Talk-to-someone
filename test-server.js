@@ -196,6 +196,108 @@ async function main() {
     f.close();
     g.close();
 
+
+    // Global room + safety filter masking.
+    const h = connect('H'); const i2 = connect('I');
+    await Promise.all([new Promise((r) => h.ws.on('open', r)), new Promise((r) => i2.ws.on('open', r))]);
+    h.send({ type: 'join_room', room: 'Global', username: 'Hina_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    assert.strictEqual((await h.waitFor('room_joined')).room, 'Global');
+    i2.send({ type: 'join_room', room: 'Global', username: 'Imran_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await i2.waitFor('room_joined'); await h.waitFor('room_system');
+    i2.send({ type: 'room_message', text: 'call me 9876543210 you bitch' });
+    const masked = await h.waitFor('room_message');
+    assert.ok(!masked.text.includes('9876543210') && !/bitch/i.test(masked.text), 'safety filter masks number+abuse: ' + masked.text);
+    assert.strictEqual((await i2.waitFor('warning')).strikes, 1);
+    console.log('ok - global room + safety filter + warning');
+    h.close(); i2.close();
+
+    // Image, sticker and RTC signaling relay only to partner.
+    const j = connect('J'); const k = connect('K'); const outsider = connect('Out');
+    await Promise.all([j, k, outsider].map((c) => new Promise((r) => c.ws.on('open', r))));
+    j.send({ type: 'join', username: 'Jaya_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await j.waitFor('waiting');
+    k.send({ type: 'join', username: 'Kiran_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await Promise.all([j.waitFor('paired'), k.waitFor('paired')]);
+    outsider.send({ type: 'join', username: 'Omar_3', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
+    await outsider.waitFor('waiting');
+    const img = 'data:image/jpeg;base64,' + Buffer.from('fakejpeg').toString('base64');
+    j.send({ type: 'image', data: img });
+    assert.strictEqual((await k.waitFor('image')).data, img);
+    j.send({ type: 'sticker', sticker: '😂' });
+    assert.strictEqual((await k.waitFor('sticker')).sticker, '😂');
+    j.send({ type: 'image', data: 'data:text/html;base64,PHNjcmlwdD4=' });
+    await j.waitFor('error');
+    j.send({ type: 'rtc_offer', sdp: { type: 'offer', sdp: 'v=0 fake-sdp' } });
+    assert.strictEqual((await k.waitFor('rtc_offer')).sdp.sdp, 'v=0 fake-sdp');
+    k.send({ type: 'rtc_answer', sdp: { type: 'answer', sdp: 'v=0 answer' } });
+    assert.strictEqual((await j.waitFor('rtc_answer')).sdp.type, 'answer');
+    j.send({ type: 'rtc_ice', candidate: { candidate: 'candidate:1', sdpMid: '0' } });
+    await k.waitFor('rtc_ice');
+    j.send({ type: 'rtc_end' });
+    await k.waitFor('rtc_end');
+    await sleep(150);
+    assert.strictEqual(outsider.has('rtc_offer'), false, 'rtc must relay only to partner');
+    assert.strictEqual(outsider.has('image'), false);
+    console.log('ok - image + sticker + rtc signaling partner-only');
+    j.close(); k.close(); outsider.close();
+
+    // Create private room, join by code only; public room listed.
+    const m = connect('M'); const n = connect('N');
+    await Promise.all([m, n].map((c) => new Promise((r) => c.ws.on('open', r))));
+    m.send({ type: 'create_room', name: 'Secret Club', private: true, username: 'Meera_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    const created = await m.waitFor('room_created');
+    assert.ok(created.code && created.private);
+    await m.waitFor('room_joined');
+    n.send({ type: 'join_room', room: created.room, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await n.waitFor('error'); // no code -> rejected
+    n.send({ type: 'join_room', room: '', code: 'WRONG1', username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await n.waitFor('error');
+    n.send({ type: 'join_room', room: '', code: created.code, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    assert.strictEqual((await n.waitFor('room_joined')).name, 'Secret Club');
+    n.send({ type: 'create_room', name: 'Cricket Fans', private: false, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    const pub = await n.waitFor('room_created');
+    assert.strictEqual(pub.private, false);
+    await n.waitFor('room_joined');
+    m.send({ type: 'rooms_list' });
+    const list = await m.waitFor('rooms_list');
+    assert.ok(list.rooms.some((r) => r.name === 'Cricket Fans'));
+    assert.ok(!list.rooms.some((r) => r.name === 'Secret Club'), 'private room must not be listed');
+    console.log('ok - create private/public rooms + join by code');
+
+    // Confessions + ScrollX broadcast, react, list.
+    m.send({ type: 'feed_post', kind: 'confession', text: 'I secretly love old songs' });
+    const [postM, postN] = await Promise.all([m.waitFor('feed_post'), n.waitFor('feed_post')]);
+    assert.strictEqual(postM.post.text, 'I secretly love old songs');
+    assert.strictEqual(postN.post.id, postM.post.id);
+    n.send({ type: 'feed_react', kind: 'confession', id: postM.post.id });
+    assert.strictEqual((await m.waitFor('feed_react')).likes, 1);
+    n.send({ type: 'feed_post', kind: 'scrollx', text: 'Hello ScrollX world' });
+    await m.waitFor('feed_post');
+    m.send({ type: 'feed_list' });
+    const feed = await m.waitFor('feed_list');
+    assert.ok(feed.confessions.length >= 1 && feed.scrollx.length >= 1);
+    console.log('ok - confessions + scrollx feed');
+    m.close(); n.close();
+
+    // Strike ban: 3 abusive messages = removed.
+    const o = connect('O'); const q = connect('Q');
+    await Promise.all([o, q].map((c) => new Promise((r) => c.ws.on('open', r))));
+    o.send({ type: 'join', username: 'Ovi_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await o.waitFor('waiting');
+    q.send({ type: 'join', username: 'Quinn_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await Promise.all([o.waitFor('paired'), q.waitFor('paired')]);
+    o.send({ type: 'message', text: 'you bitch' });
+    assert.strictEqual((await o.waitFor('warning')).strikes, 1);
+    await q.waitFor('message');
+    o.send({ type: 'message', text: 'bitch again' });
+    assert.strictEqual((await o.waitFor('warning')).strikes, 2);
+    await q.waitFor('message');
+    o.send({ type: 'message', text: 'bitch third' });
+    await o.waitFor('banned');
+    await q.waitFor('partner_left');
+    console.log('ok - 3 strikes ban');
+    o.close(); q.close();
+
     console.log('\nAll chat server tests passed.');
   } finally {
     server.kill('SIGTERM');
