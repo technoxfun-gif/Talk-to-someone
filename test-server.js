@@ -169,8 +169,33 @@ async function main() {
     assert.strictEqual(pairedD.peer.username, 'Eshan_2');
     assert.strictEqual(pairedE.peer.username, 'Dev_1');
     console.log('ok - filter relaxes so nobody stays stuck');
+    // Gift relay between paired strangers.
+    d.send({ type: 'gift', gift: 'Rose' });
+    assert.strictEqual((await e.waitFor('gift')).gift, 'Rose');
+    console.log('ok - gift relay');
+
     d.close();
     e.close();
+    // Group room: two people join, room message broadcasts.
+    const f = connect('F');
+    const g = connect('G');
+    await Promise.all([
+      new Promise((r) => f.ws.on('open', r)),
+      new Promise((r) => g.ws.on('open', r)),
+    ]);
+    f.send({ type: 'join_room', room: 'Music', username: 'Farah_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    assert.strictEqual((await f.waitFor('room_joined')).members, 1);
+    g.send({ type: 'join_room', room: 'Music', username: 'Gopal_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    assert.strictEqual((await g.waitFor('room_joined')).members, 2);
+    await f.waitFor('room_system');
+    g.send({ type: 'room_message', text: 'hello room' });
+    const roomMsg = await f.waitFor('room_message');
+    assert.strictEqual(roomMsg.from, 'Gopal_2');
+    assert.strictEqual(roomMsg.text, 'hello room');
+    console.log('ok - group room join + broadcast');
+    f.close();
+    g.close();
+
     console.log('\nAll chat server tests passed.');
   } finally {
     server.kill('SIGTERM');

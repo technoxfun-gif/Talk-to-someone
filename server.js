@@ -47,6 +47,8 @@ const FILTER_RELAX_MS = Number(process.env.FILTER_RELAX_MS) || 10_000;
 
 const GENDERS = new Set(['male', 'female', 'unspecified']);
 const WANTS = new Set(['anyone', 'male', 'female']);
+const ROOMS = ['Music','Movies','Gaming','Study','Travel','Cricket','Tech','Books'];
+const GIFTS = new Set(['Rose','Coffee','Star','Heart']);
 
 let nextId = 1;
 const clients = new Set(); // every connected client object
@@ -210,6 +212,7 @@ function handleJoin(client, msg) {
   const previousPartnerId = client.partner ? client.partner.id : null;
   unpair(client, 'next');
   removeFromQueue(client);
+  leaveRoom(client);
   client.profile = profile;
   enqueue(client, { excludeId: previousPartnerId });
 }
@@ -245,6 +248,7 @@ function handleTyping(client, msg) {
 
 function handleLeave(client, action) {
   removeFromQueue(client);
+  leaveRoom(client);
   if (action === 'block' || action === 'report') {
     const partner = client.partner;
     if (partner) {
@@ -263,12 +267,62 @@ function handleLeave(client, action) {
   }
 }
 
+
+function roomMembers(room) { return [...clients].filter((c) => c.room === room); }
+function broadcastRoom(room, payload, exceptId) {
+  for (const member of roomMembers(room)) {
+    if (member.id !== exceptId) send(member, payload);
+  }
+}
+function leaveRoom(client) {
+  if (!client.room) return;
+  const room = client.room;
+  client.room = null;
+  broadcastRoom(room, { type: 'room_system', room, text: `${client.profile ? client.profile.username : 'Someone'} left the room.`, members: roomMembers(room).length });
+}
+function handleJoinRoom(client, msg) {
+  const profile = parseProfile(msg);
+  if (!profile || !ROOMS.includes(msg.room)) {
+    send(client, { type: 'error', message: 'Please choose a username and a room.' });
+    return;
+  }
+  unpair(client, 'next');
+  removeFromQueue(client);
+  leaveRoom(client);
+  client.profile = profile;
+  client.room = msg.room;
+  send(client, { type: 'room_joined', room: msg.room, members: roomMembers(msg.room).length });
+  broadcastRoom(msg.room, { type: 'room_system', room: msg.room, text: `${profile.username} joined the room.`, members: roomMembers(msg.room).length }, client.id);
+}
+function handleRoomMessage(client, msg) {
+  if (!client.room || !client.profile) return;
+  const text = typeof msg.text === 'string' ? msg.text.trim() : '';
+  if (!text) return;
+  if (text.length > MAX_MESSAGE_LENGTH) {
+    send(client, { type: 'error', message: `Messages can be at most ${MAX_MESSAGE_LENGTH} characters.` });
+    return;
+  }
+  const now = Date.now();
+  client.messageTimes = client.messageTimes.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (client.messageTimes.length >= RATE_LIMIT_COUNT) {
+    send(client, { type: 'error', message: 'You are sending messages too fast. Please slow down.' });
+    return;
+  }
+  client.messageTimes.push(now);
+  broadcastRoom(client.room, { type: 'room_message', room: client.room, from: client.profile.username, gender: client.profile.gender, text }, client.id);
+}
+function handleGift(client, msg) {
+  if (!client.partner || !GIFTS.has(msg.gift)) return;
+  send(client.partner, { type: 'gift', gift: msg.gift });
+}
+
 const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/health') {
     const body = JSON.stringify({
       ok: true,
       online: clients.size,
       waiting: queue.length,
+      rooms: Object.fromEntries(ROOMS.map((r) => [r, [...clients].filter((c) => c.room === r).length])),
     });
     res.writeHead(200, {
       'Content-Type': 'application/json',
@@ -314,6 +368,7 @@ wss.on('connection', (ws) => {
     messageTimes: [],
     lastTypingAt: 0,
     alive: true,
+    room: null,
   };
   clients.add(client);
 
@@ -332,6 +387,10 @@ wss.on('connection', (ws) => {
       case 'join': handleJoin(client, msg); break;
       case 'message': handleMessage(client, msg); break;
       case 'typing': handleTyping(client, msg); break;
+      case 'join_room': handleJoinRoom(client, msg); break;
+      case 'room_message': handleRoomMessage(client, msg); break;
+      case 'leave_room': leaveRoom(client); send(client, { type: 'room_left' }); break;
+      case 'gift': handleGift(client, msg); break;
       case 'next':
       case 'stop':
       case 'block':
@@ -347,6 +406,7 @@ wss.on('connection', (ws) => {
     if (!clients.has(client)) return;
     clients.delete(client);
     removeFromQueue(client);
+    leaveRoom(client);
     unpair(client, 'disconnect');
   };
   ws.on('close', cleanup);

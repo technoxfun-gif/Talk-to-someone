@@ -83,13 +83,23 @@ input[type=text],select{width:100%;padding:13px 14px;border:1.5px solid #ddd2fb;
 #stopBtn{background:#fff;color:#dc2626;border:1.5px solid #fecaca}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17112b;color:#fff;padding:12px 20px;border-radius:999px;font-size:.9rem;display:none;z-index:50;max-width:92vw;text-align:center}
 .toast.show{display:block}
+.nav-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.nav-btn{background:#fff;border:1.5px solid #ddd2fb;color:#5b21b6;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer}
+.badge{background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:.75rem;margin-left:6px}
+.list-item{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #e3dcfb;border-radius:16px;padding:14px 16px;margin-bottom:10px;width:100%;text-align:left;cursor:pointer;color:#17112b}
+.list-item .grow{flex:1;min-width:0}.list-item .nm{font-weight:800}.list-item .pv{color:#8a84a3;font-size:.87rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:#8a84a3;text-align:center;padding:26px 10px;line-height:1.6}
+.gift-row{display:none;gap:8px;padding:10px 12px;border-top:1px solid #eeeafc;background:#fff;flex-wrap:wrap}
+.gift-row.show{display:flex}
+.gift-row button{border:1.5px solid #ddd2fb;background:#faf9ff;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer}
+.msg .sender{display:block;font-size:.74rem;font-weight:800;opacity:.75;margin-bottom:2px}
 @media(max-width:520px){.row{grid-template-columns:1fr 1fr 1fr}.hero{padding-top:30px}.chat-card{height:76dvh}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="logo">Chat with <span>Strangers</span></div>
-  <div class="online"><b>●</b> <span id="onlineCount">…</span> online</div>
+  <div class="online"><b>●</b> <span id="onlineCount">…</span> online · ⭐ <span id="karma">0</span> Karma</div>
 </header>
 
 <main id="homeView">
@@ -97,6 +107,10 @@ input[type=text],select{width:100%;padding:13px 14px;border:1.5px solid #ddd2fb;
     <h1>Talk to a <span>random stranger</span> in one click</h1>
     <p>Free anonymous one-to-one chat. No login, no email, no phone number. Create a quick chat name and meet someone new.</p>
     <button class="random-btn" id="randomBtn" type="button">🎲 Random Chat</button>
+    <div class="nav-btns">
+      <button class="nav-btn" id="inboxBtn" type="button">📥 Inbox<span class="badge hidden" id="inboxBadge">0</span></button>
+      <button class="nav-btn" id="roomsBtn" type="button">👥 Group Rooms</button>
+    </div>
     <p class="fine">Free forever · Adults 18+ only · Nothing is stored</p>
   </section>
   <section class="cards">
@@ -150,6 +164,25 @@ input[type=text],select{width:100%;padding:13px 14px;border:1.5px solid #ddd2fb;
   </div>
 </main>
 
+<main id="inboxView" class="hidden">
+  <div class="section">
+    <h2>📥 Inbox</h2>
+    <p class="hint">Your chats from this visit only. They are kept in your browser tab and disappear when you close it — nothing is stored on the server.</p>
+    <div id="friendsBox"></div>
+    <div id="inboxList"></div>
+    <button class="ghost-btn" id="inboxBack" type="button">Back</button>
+  </div>
+</main>
+
+<main id="roomsView" class="hidden">
+  <div class="section">
+    <h2>👥 Group Rooms</h2>
+    <p class="hint">Real group chat with everyone in the room. Pick a topic:</p>
+    <div id="roomsList"></div>
+    <button class="ghost-btn" id="roomsBack" type="button">Back</button>
+  </div>
+</main>
+
 <main id="chatView" class="hidden">
   <div class="chat-wrap">
     <div class="chat-card">
@@ -160,12 +193,20 @@ input[type=text],select{width:100%;padding:13px 14px;border:1.5px solid #ddd2fb;
           <div class="peer-status" id="peerStatus">Looking for a stranger…</div>
         </div>
         <div class="head-actions">
+          <button id="friendBtn" type="button" disabled>➕ Friend</button>
+          <button id="giftBtn" type="button" disabled>🎁 Gift</button>
           <button id="blockBtn" type="button" disabled>Block</button>
           <button id="reportBtn" type="button" disabled>Report</button>
         </div>
       </div>
       <div class="msgs" id="msgs">
         <div class="typing" id="typing">Stranger is typing…</div>
+      </div>
+      <div class="gift-row" id="giftRow">
+        <button type="button" data-gift="Rose">🌹 Rose</button>
+        <button type="button" data-gift="Coffee">☕ Coffee</button>
+        <button type="button" data-gift="Star">⭐ Star</button>
+        <button type="button" data-gift="Heart">❤️ Heart</button>
       </div>
       <form class="composer" id="composer">
         <input type="text" id="msgInput" placeholder="Connecting…" maxlength="500" autocomplete="off" disabled />
@@ -185,15 +226,16 @@ input[type=text],select{width:100%;padding:13px 14px;border:1.5px solid #ddd2fb;
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)};
-var homeView=$('homeView'),setupView=$('setupView'),chatView=$('chatView');
+var homeView=$('homeView'),setupView=$('setupView'),chatView=$('chatView'),inboxView=$('inboxView'),roomsView=$('roomsView');
+var inbox=[],friends=[],karma=0,currentPeer=null,pendingRoom=null,currentRoom=null,roomCounts={};
 var profile=null,pickedGender='',want='Anyone',interests=[];
 var socket=null,state='idle',joinPending=false,lastTyping=0,typingTimer=null;
 
-function show(view){[homeView,setupView,chatView].forEach(function(v){v.classList.toggle('hidden',v!==view)});window.scrollTo(0,0)}
+function show(view){[homeView,setupView,chatView,inboxView,roomsView].forEach(function(v){v.classList.toggle('hidden',v!==view)});window.scrollTo(0,0)}
 function toast(text){var t=$('toast');t.textContent=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3200)}
 
 /* real online count */
-function refreshOnline(){fetch('/health').then(function(r){return r.json()}).then(function(d){$('onlineCount').textContent=d.online}).catch(function(){$('onlineCount').textContent='—'})}
+function refreshOnline(){fetch('/health').then(function(r){return r.json()}).then(function(d){$('onlineCount').textContent=d.online;roomCounts=d.rooms||{};renderRooms()}).catch(function(){$('onlineCount').textContent='—'})}
 refreshOnline();setInterval(refreshOnline,15000);
 
 /* setup */
@@ -213,7 +255,7 @@ $('startBtn').addEventListener('click',function(){
   $('genderErr').classList.toggle('show',!pickedGender);
   if(!ok||!pickedGender)return;
   profile={name:name,gender:pickedGender};
-  show(chatView);startSearch();
+  show(chatView);if(pendingRoom){var r=pendingRoom;pendingRoom=null;joinRoom(r)}else startSearch();
 });
 
 /* chat helpers */
@@ -231,7 +273,7 @@ function searchingUI(note){
   $('peerAvatar').textContent='?';$('peerName').textContent='Searching…';
   $('peerStatus').textContent='Looking for a stranger…';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='Connecting…';
-  $('blockBtn').disabled=true;$('reportBtn').disabled=true;
+  $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;$('giftRow').classList.remove('show');
   $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';
   if(note)sysMsg(note);
 }
@@ -261,20 +303,24 @@ function startSearch(){
 function handle(msg){
   if(msg.type==='waiting'){if(state==='connected')searchingUI('Looking for someone new…');return}
   if(msg.type==='paired'&&msg.peer&&state==='searching'){
-    state='connected';clearMsgs();
+    state='connected';currentRoom=null;clearMsgs();currentPeer=msg.peer.username;inbox.unshift({name:msg.peer.username,gender:msg.peer.gender,msgs:[],time:Date.now()});updateBadge();
     $('peerAvatar').textContent=msg.peer.username.charAt(0).toUpperCase();
     $('peerName').textContent=msg.peer.username;
     $('peerStatus').textContent='Connected · '+genderLabel(msg.peer.gender)+(msg.peer.country?' · '+msg.peer.country:'');
     $('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Type a message…';
-    $('blockBtn').disabled=false;$('reportBtn').disabled=false;
+    $('blockBtn').disabled=false;$('reportBtn').disabled=false;$('friendBtn').disabled=false;$('giftBtn').disabled=false;
     $('nextBtn').classList.remove('hidden');
     var shared=(msg.sharedInterests||[]).join(', ');
     sysMsg(shared?'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!':'Connected with '+msg.peer.username+'. Say hi!');
     $('msgInput').focus();refreshOnline();return;
   }
-  if(msg.type==='message'&&state==='connected'){setTyping(false);addMsg(String(msg.text||''),'them');return}
+  if(msg.type==='message'&&state==='connected'){setTyping(false);addMsg(String(msg.text||''),'them');recordMsg('them',String(msg.text||''));return}
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
   if(msg.type==='partner_left'){if(state==='connected'||state==='searching')searchingUI('Stranger left the chat. Looking for someone new…');return}
+  if(msg.type==='gift'){var icons={Rose:'🌹',Coffee:'☕',Star:'⭐',Heart:'❤️'};sysMsg((icons[msg.gift]||'🎁')+' Stranger sent you a '+msg.gift+'!');karma+=5;$('karma').textContent=karma;recordMsg('them','🎁 '+msg.gift);return}
+  if(msg.type==='room_joined'){state='room';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=msg.room+' room';$('peerStatus').textContent=msg.members+' people here';$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+msg.room+' room. Be kind!');return}
+  if(msg.type==='room_message'&&state==='room'){addRoomMsg(msg.from,msg.text);return}
+  if(msg.type==='room_system'&&state==='room'){sysMsg(msg.text);$('peerStatus').textContent=msg.members+' people here';return}
   if(msg.type==='error'){toast(msg.message||'Chat error.')}
 }
 function endChat(note){
@@ -283,7 +329,8 @@ function endChat(note){
 $('composer').addEventListener('submit',function(ev){
   ev.preventDefault();
   var text=$('msgInput').value.trim();if(!text||state!=='connected')return;
-  if(send({type:'message',text:text})){addMsg(text,'me');$('msgInput').value='';send({type:'typing',isTyping:false})}
+  if(state==='room'){if(send({type:'room_message',text:text})){addMsg(text,'me');$('msgInput').value=''}return}
+  if(send({type:'message',text:text})){addMsg(text,'me');recordMsg('me',text);$('msgInput').value='';send({type:'typing',isTyping:false})}
 });
 $('msgInput').addEventListener('input',function(){
   var now=Date.now();if(now-lastTyping<400)return;lastTyping=now;
@@ -291,9 +338,90 @@ $('msgInput').addEventListener('input',function(){
   clearTimeout(typingTimer);typingTimer=setTimeout(function(){send({type:'typing',isTyping:false})},1500);
 });
 $('nextBtn').addEventListener('click',function(){if(send({type:'next'}))searchingUI('Looking for someone new…')});
-$('stopBtn').addEventListener('click',function(){send({type:'stop'});endChat('Chat ended.')});
+$('stopBtn').addEventListener('click',function(){if(state==='room'){send({type:'leave_room'});currentRoom=null;endChat('Left the room.')}else{send({type:'stop'});endChat('Chat ended.')}});
 $('blockBtn').addEventListener('click',function(){if(send({type:'block'})){toast('Blocked. Finding someone new…');searchingUI('Looking for someone new…')}});
 $('reportBtn').addEventListener('click',function(){if(send({type:'report'})){toast('Reported and blocked. Finding someone new…');searchingUI('Looking for someone new…')}});
+
+function recordMsg(who,text){if(inbox.length&&currentPeer&&inbox[0].name===currentPeer){inbox[0].msgs.push({who:who,text:text});inbox[0].time=Date.now()}}
+function updateBadge(){var b=$('inboxBadge');b.textContent=inbox.length;b.classList.toggle('hidden',inbox.length===0)}
+function addRoomMsg(from,text){var d=document.createElement('div');d.className='msg them';var sp=document.createElement('span');sp.className='sender';sp.textContent=from;d.appendChild(sp);d.appendChild(document.createTextNode(text));$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
+function ensureSocket(cb){
+  if(socket&&socket.readyState===WebSocket.OPEN){cb();return}
+  if(socket&&socket.readyState===WebSocket.CONNECTING){var iv=setInterval(function(){if(socket&&socket.readyState===WebSocket.OPEN){clearInterval(iv);cb()}},200);return}
+  var url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
+  try{socket=new WebSocket(url)}catch(e){toast('Could not connect.');return}
+  socket.addEventListener('open',cb);
+  socket.addEventListener('message',function(ev){var msg;try{msg=JSON.parse(ev.data)}catch(e){return}handle(msg)});
+  socket.addEventListener('close',function(){socket=null;if(state==='searching'||state==='connected'||state==='room')endChat('Connection lost.')});
+  socket.addEventListener('error',function(){});
+}
+function joinRoom(room){
+  state='room';clearMsgs();
+  $('peerAvatar').textContent='👥';$('peerName').textContent=room+' room';$('peerStatus').textContent='Joining…';
+  $('msgInput').disabled=true;$('sendBtn').disabled=true;
+  $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;
+  ensureSocket(function(){send({type:'join_room',room:room,username:profile.name,gender:genderValue(profile.gender),wantGender:'anyone',interests:[],language:'',country:''})});
+}
+function renderRooms(){
+  var box=$('roomsList');if(!box)return;box.innerHTML='';
+  ['Music','Movies','Gaming','Study','Travel','Cricket','Tech','Books'].forEach(function(room){
+    var b=document.createElement('button');b.type='button';b.className='list-item';
+    var av=document.createElement('div');av.className='avatar';av.textContent=room.charAt(0);
+    var grow=document.createElement('div');grow.className='grow';
+    var nm=document.createElement('div');nm.className='nm';nm.textContent=room+' room';
+    var pv=document.createElement('div');pv.className='pv';pv.textContent=(roomCounts[room]||0)+' people here now';
+    grow.appendChild(nm);grow.appendChild(pv);b.appendChild(av);b.appendChild(grow);
+    b.addEventListener('click',function(){
+      if(!profile){pendingRoom=room;show(setupView);$('username').focus();toast('Create your chat name first')}
+      else{show(chatView);joinRoom(room)}
+    });
+    box.appendChild(b);
+  });
+}
+function renderInbox(){
+  var fb=$('friendsBox');fb.innerHTML='';
+  if(friends.length){var h=document.createElement('p');h.className='hint';h.textContent='⭐ Friends this visit: '+friends.join(', ');fb.appendChild(h)}
+  var box=$('inboxList');box.innerHTML='';
+  if(!inbox.length){box.innerHTML='<div class="empty">No chats yet.<br>Tap Random Chat and your chats will appear here.</div>';return}
+  inbox.forEach(function(chat){
+    var b=document.createElement('button');b.type='button';b.className='list-item';
+    var av=document.createElement('div');av.className='avatar';av.textContent=chat.name.charAt(0).toUpperCase();
+    var grow=document.createElement('div');grow.className='grow';
+    var nm=document.createElement('div');nm.className='nm';nm.textContent=chat.name+(friends.indexOf(chat.name)>=0?' ⭐':'');
+    var last=chat.msgs.length?chat.msgs[chat.msgs.length-1].text:'Connected — no messages';
+    var pv=document.createElement('div');pv.className='pv';pv.textContent=last;
+    grow.appendChild(nm);grow.appendChild(pv);b.appendChild(av);b.appendChild(grow);
+    b.addEventListener('click',function(){openInboxChat(chat)});
+    box.appendChild(b);
+  });
+}
+function openInboxChat(chat){
+  show(chatView);state='idle';clearMsgs();
+  $('peerAvatar').textContent=chat.name.charAt(0).toUpperCase();
+  $('peerName').textContent=chat.name;$('peerStatus').textContent='Past chat from this visit';
+  $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='This chat has ended';
+  $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;
+  $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Back';
+  if(!chat.msgs.length)sysMsg('No messages in this chat.');
+  chat.msgs.forEach(function(m){addMsg(m.text,m.who)});
+}
+$('inboxBtn').addEventListener('click',function(){renderInbox();show(inboxView)});
+$('roomsBtn').addEventListener('click',function(){refreshOnline();renderRooms();show(roomsView)});
+$('inboxBack').addEventListener('click',function(){show(homeView)});
+$('roomsBack').addEventListener('click',function(){show(homeView)});
+$('friendBtn').addEventListener('click',function(){
+  if(!currentPeer)return;
+  if(friends.indexOf(currentPeer)<0){friends.push(currentPeer);karma+=2;$('karma').textContent=karma;toast('⭐ '+currentPeer+' added to friends')}
+  else toast(currentPeer+' is already your friend');
+});
+$('giftBtn').addEventListener('click',function(){$('giftRow').classList.toggle('show')});
+document.querySelectorAll('#giftRow button').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(send({type:'gift',gift:b.dataset.gift})){sysMsg('You sent a '+b.dataset.gift+' 🎁');recordMsg('me','🎁 '+b.dataset.gift);karma+=1;$('karma').textContent=karma}
+    $('giftRow').classList.remove('show');
+  });
+});
+renderRooms();
 })();
 </script>
 </body>
