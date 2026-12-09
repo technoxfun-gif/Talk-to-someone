@@ -1,0 +1,20 @@
+# Anybuild file for Wasmer deployment.
+# The install command creates package.json first because Anybuild stages
+# the install step before copying the full source tree.
+
+load("//anybuild/tools:node.bzl", "node_build", "node_config", "node_serve")
+
+config = node_config(
+    schema = 1,
+    commands = {
+        "install": "test -f package.json || printf '%s' '{\"name\":\"talk-to-someone-chat-server\",\"version\":\"1.0.0\",\"private\":true,\"dependencies\":{\"ws\":\"^8.18.0\"}}' > package.json; npm install",
+        "start": "npm start",
+    },
+    node_package_manager = "npm",
+    node_server = "node",
+    node_version = "24",
+)
+
+build = node_build(config)
+
+node_serve(config, build, name = "talk-to-someone")
