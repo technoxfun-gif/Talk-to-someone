@@ -279,6 +279,46 @@ async function main() {
     console.log('ok - confessions + scrollx feed');
     m.close(); n.close();
 
+
+    // Voice relay (partner + room) and validation; PWA manifest + sitemap.
+    const manifestRes = await fetch(`http://127.0.0.1:${PORT}/manifest.webmanifest`);
+    assert.strictEqual(manifestRes.status, 200);
+    const manifest = await manifestRes.json();
+    assert.strictEqual(manifest.display, 'standalone');
+    assert.ok(manifest.icons.some((i) => i.src === '/icon.svg'));
+    const sitemap = await (await fetch(`http://127.0.0.1:${PORT}/sitemap.xml`)).text();
+    assert.ok(sitemap.includes('<lastmod>'), 'sitemap has lastmod');
+    const v = connect('V'); const w = connect('W'); const vOut = connect('VOut');
+    await Promise.all([v, w, vOut].map((c) => new Promise((r) => c.ws.on('open', r))));
+    v.send({ type: 'join', username: 'Veena_1', gender: 'female', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });
+    await v.waitFor('waiting');
+    w.send({ type: 'join', username: 'Wasim_2', gender: 'male', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });
+    await Promise.all([v.waitFor('paired'), w.waitFor('paired')]);
+    const voice = 'data:audio/webm;codecs=opus;base64,' + Buffer.from('fakevoice').toString('base64');
+    v.send({ type: 'voice', data: voice, duration: 5 });
+    const gotVoice = await w.waitFor('voice');
+    assert.strictEqual(gotVoice.data, voice);
+    assert.strictEqual(gotVoice.duration, 5);
+    v.send({ type: 'voice', data: 'data:text/html;base64,PHNjcmlwdD4=', duration: 1 });
+    await v.waitFor('error'); // wrong mime rejected
+    v.send({ type: 'voice', data: 'data:audio/webm;base64,' + 'A'.repeat(400001), duration: 1 });
+    await v.waitFor('error'); // oversize rejected
+    await sleep(150);
+    assert.strictEqual(vOut.has('voice'), false, 'voice must relay only to partner');
+    v.close(); w.close(); vOut.close();
+    const vr1 = connect('VR1'); const vr2 = connect('VR2');
+    await Promise.all([vr1, vr2].map((c) => new Promise((r) => c.ws.on('open', r))));
+    vr1.send({ type: 'join_room', room: 'Global', username: 'Vani_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await vr1.waitFor('room_joined');
+    vr2.send({ type: 'join_room', room: 'Global', username: 'Vikram_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    await vr2.waitFor('room_joined'); await vr1.waitFor('room_system');
+    vr2.send({ type: 'voice', data: voice, duration: 99 });
+    const roomVoice = await vr1.waitFor('voice');
+    assert.strictEqual(roomVoice.from, 'Vikram_2');
+    assert.strictEqual(roomVoice.duration, 30, 'duration clamped to 30');
+    console.log('ok - voice relay + validation + manifest/sitemap');
+    vr1.close(); vr2.close();
+
     // Strike ban: 3 abusive messages = removed.
     const o = connect('O'); const q = connect('Q');
     await Promise.all([o, q].map((c) => new Promise((r) => c.ws.on('open', r))));

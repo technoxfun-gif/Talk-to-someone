@@ -35,7 +35,7 @@ const { WebSocketServer, WebSocket } = require('ws');
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_USERNAME_LENGTH = 20;
-const MAX_INTERESTS = 10;
+const MAX_INTERESTS = 20;
 const RATE_LIMIT_COUNT = 20; // chat messages...
 const RATE_LIMIT_WINDOW_MS = 10_000; // ...per 10 seconds, per connection
 const TYPING_MIN_INTERVAL_MS = 300;
@@ -51,6 +51,7 @@ const ROOMS = ['Global','Music','Movies','Gaming','Study','Travel','Cricket','Te
 const GIFTS = new Set(['Rose','Coffee','Star','Heart']);
 const STICKERS = new Set(['😂','❤️','🔥','👍','🎉','😍','😮','👏']);
 const MAX_IMAGE_LENGTH = 260000; // base64 chars (~195 KB)
+const MAX_VOICE_LENGTH = 400000; // data-URL chars (~300 KB audio)
 const dynamicRooms = new Map(); // id -> {id,name,private,code,createdAt}
 let nextRoomId = 1;
 const confessions = []; // in-memory only, max 50, lost on restart
@@ -433,6 +434,24 @@ function handleMedia(client, msg) {
   if (client.partner) send(client.partner, payload);
   else broadcastRoom(client.room, { ...payload, room: client.room, from: client.profile ? client.profile.username : 'Someone' }, client.id);
 }
+
+// Voice message relay to partner or room. Nothing stored.
+function handleVoice(client, msg) {
+  if (typeof msg.data !== 'string' || msg.data.length > MAX_VOICE_LENGTH ||
+      !/^data:audio\/(webm|ogg|mp4|mpeg|wav|x-m4a|aac)(;codecs=[^;,]+)?;base64,[A-Za-z0-9+/=]+$/.test(msg.data)) {
+    send(client, { type: 'error', message: 'Voice message too large or not supported.' });
+    return;
+  }
+  if (!client.partner && !client.room) return;
+  if (rateLimited(client)) {
+    send(client, { type: 'error', message: 'You are sending too fast. Please slow down.' });
+    return;
+  }
+  const duration = Math.min(30, Math.max(0, Number(msg.duration) || 0));
+  const payload = { type: 'voice', data: msg.data, duration };
+  if (client.partner) send(client.partner, payload);
+  else broadcastRoom(client.room, { ...payload, room: client.room, from: client.profile ? client.profile.username : 'Someone' }, client.id);
+}
 // WebRTC signaling relay: only between paired partners, size-guarded.
 function handleRtc(client, msg) {
   if (!client.partner) return;
@@ -499,7 +518,24 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === 'GET' && req.url === '/sitemap.xml') {
     res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' });
-    res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://talk-to-someone.onrender.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n</urlset>\n');
+    const lastmod = new Date().toISOString().slice(0, 10);
+    res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://talk-to-someone.onrender.com/</loc><lastmod>' + lastmod + '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n</urlset>\n');
+    return;
+  }
+
+  if (req.method === 'GET' && req.url === '/manifest.webmanifest') {
+    res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({
+      name: 'Chat with Strangers — Free Anonymous Random Chat',
+      short_name: 'Chat Strangers',
+      description: 'Free anonymous random chat, video chat and group rooms. No login, no email, no phone number. Adults 18+.',
+      start_url: '/',
+      scope: '/',
+      display: 'standalone',
+      background_color: '#fff3d6',
+      theme_color: '#3a0d16',
+      icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+    }));
     return;
   }
   // INDEXNOW key file for Bing/Yandex instant indexing
@@ -532,7 +568,7 @@ const server = http.createServer((req, res) => {
   res.end('Not found\n');
 });
 
-const wss = new WebSocketServer({ server, maxPayload: 300000 });
+const wss = new WebSocketServer({ server, maxPayload: 600000 });
 
 wss.on('connection', (ws) => {
   const client = {
@@ -563,7 +599,7 @@ wss.on('connection', (ws) => {
       return;
     }
     if (!msg || typeof msg.type !== 'string' || client.banned) return;
-    if (data.length > 8192 && !['image', 'rtc_offer', 'rtc_answer', 'rtc_ice'].includes(msg.type)) return;
+    if (data.length > 8192 && !['image', 'voice', 'rtc_offer', 'rtc_answer', 'rtc_ice'].includes(msg.type)) return;
     switch (msg.type) {
       case 'join': handleJoin(client, msg); break;
       case 'message': handleMessage(client, msg); break;
@@ -574,6 +610,7 @@ wss.on('connection', (ws) => {
       case 'gift': handleGift(client, msg); break;
       case 'image':
       case 'sticker': handleMedia(client, msg); break;
+      case 'voice': handleVoice(client, msg); break;
       case 'rtc_offer':
       case 'rtc_answer':
       case 'rtc_ice':

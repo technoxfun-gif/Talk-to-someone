@@ -19,9 +19,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <meta name="author" content="Chat with Strangers" />
 <meta name="rating" content="adult" />
-<meta name="keywords" content="chat with strangers, anonymous chat, random chat, talk to strangers online, free stranger chat, chat without login, anonymous chat no registration, talk to someone online, stranger chat India, online chat with strangers" />
+<meta name="keywords" content="chat with strangers, anonymous chat, random chat, talk to strangers online, free stranger chat, chat without login, anonymous chat no registration, talk to someone online, stranger chat India, online chat with strangers, video chat with strangers, random chat India, Hindi chat, talk to strangers online free no login, voice chat with strangers, Omegle alternative" />
 <meta name="theme-color" content="#3a0d16" />
 <link rel="canonical" href="https://talk-to-someone.onrender.com/" />
+<link rel="alternate" hreflang="en" href="https://talk-to-someone.onrender.com/" />
+<link rel="alternate" hreflang="hi" href="https://talk-to-someone.onrender.com/" />
+<link rel="alternate" hreflang="x-default" href="https://talk-to-someone.onrender.com/" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Chat Strangers" />
+<link rel="apple-touch-icon" href="/icon.svg" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Chat with Strangers — Free Anonymous Random Chat" />
 <meta property="og:description" content="Talk to a random stranger in one click. No login, no email, no phone number. Adults 18+." />
@@ -34,11 +43,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebSite","name":"Chat with Strangers","alternateName":"Talk to Someone","url":"https://talk-to-someone.onrender.com/","description":"Free anonymous one-to-one random chat with strangers online. No login, email or phone number.","inLanguage":"en"},
-{"@type":"WebApplication","name":"Chat with Strangers","url":"https://talk-to-someone.onrender.com/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":"Anonymous random chat, one-to-one stranger chat, Male/Female filter, country filter, language filter, interest matching, group chat rooms, inbox, friends, gifts, Next stranger, block and report"},
+{"@type":"WebApplication","name":"Chat with Strangers","url":"https://talk-to-someone.onrender.com/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":"Anonymous random chat, one-to-one stranger chat, video chat with strangers, voice messages, emoji, message translate, Male/Female filter, country filter, language filter, interest matching, group chat rooms, global chat room, confessions, inbox, friends, gifts, Next stranger, block and report"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How can I chat with strangers online for free?","acceptedAnswer":{"@type":"Answer","text":"Tap Random Chat, create a quick chat name, choose Male, Female or Private, and you are connected one-to-one with a random stranger. It is completely free."}},
 {"@type":"Question","name":"Do I need to log in or register to chat?","acceptedAnswer":{"@type":"Answer","text":"No. There is no login, no email, no phone number and no registration. Your chat name lasts only for your visit."}},
 {"@type":"Question","name":"Can I choose to chat with a boy or a girl?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free filters let you choose Anyone, Male or Female, plus country, language and interests. If no match is online within 10 seconds, you are connected with anyone waiting so you never get stuck."}},
+{"@type":"Question","name":"Can I video chat with strangers for free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Connect in random chat, tap Video, and both people allow camera for a free peer-to-peer video call. No login is needed and video is never recorded."}},
+{"@type":"Question","name":"Can I random chat in India and chat in Hindi?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose India as country and Hindi as language in the free filters, or chat with anyone worldwide. You can also send voice messages and translate received messages."}},
+{"@type":"Question","name":"How do I talk to strangers online free with no login?","acceptedAnswer":{"@type":"Answer","text":"Tap Random Chat, invent a chat name, choose Male, Female or Private, and start talking. No login, email, phone number or registration is required. Adults 18+ only."}},
 {"@type":"Question","name":"Is anonymous chat safe?","acceptedAnswer":{"@type":"Answer","text":"Never share your real name, phone number or address. Use Block and Report for rude people, and tap Next anytime for a new stranger. Chat messages are not stored. Adults 18+ only."}}
 ]}
 ]}
@@ -239,6 +251,17 @@ textarea{font-family:inherit;resize:vertical}
  .doodles{display:none}
  .feature-grid .nav-btn,.card,.feed-post,.hero p,.hero h1 span{transform:none}
 }
+
+
+/* Emoji picker, voice messages, translate */
+.msg audio{display:block;width:min(260px,72vw);margin-top:4px}
+.msg .translate-btn{display:block;margin-top:7px;border:2px solid #241014;background:#e0f2fe;color:#241014;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 #241014}
+.msg .translate-btn:disabled{opacity:.55;cursor:default}
+.msg .translation{margin-top:7px;padding-top:7px;border-top:2px dashed rgba(36,16,20,.35);font-size:.92rem}
+#emojiRow button{font-size:1.25rem;padding:6px 11px}
+.composer .icon-btn.recording{background:#dc2626;color:#fff;animation:recordPulse 1s ease-in-out infinite}
+@keyframes recordPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media(max-width:640px){.composer .icon-btn{width:40px;height:44px;font-size:.85rem}.composer button{padding:0 11px}}
 
 /* ===== Motion graphics layer ===== */
 .logo span{background:linear-gradient(90deg,#bbf7d0,#2ee66b,#fde68a,#f9a8d4,#bbf7d0);background-size:250% 100%;animation:gradText 5s linear infinite}
@@ -510,12 +533,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>Free Omegle alternative — chat with strangers</h2>
     <p class="hint" style="font-size:.98rem;color:#5b5470">Omegle shut down, but random chat lives on. Chat with Strangers is a free Omegle alternative and Chatroulette alternative for text chat: anonymous one-to-one matching, free Male/Female, country and language filters, interest matching, group rooms, gifts and Karma — with no login, no email and no phone number. Unlike Emerald Chat and Shagle, every filter here is free.</p>
   </section>
+  <section class="section">
+    <h2>📹 Video chat with strangers — free, no login</h2>
+    <p class="hint" style="font-size:.98rem;color:#5b5470">Want face-to-face random video chat? Connect one-to-one in text first, then tap 📹 Video. If the stranger accepts and both of you allow camera and microphone, your free video call starts peer-to-peer — nothing is recorded or stored. Not comfortable on camera? Send a 🎤 voice message, an image, a GIF sticker or an emoji instead, and tap Next anytime for someone new.</p>
+    <h2>🇮🇳 Random chat India — Hindi chat with strangers</h2>
+    <p class="hint" style="font-size:.98rem;color:#5b5470">Chat with strangers in India or anywhere in the world. Pick India in the country filter and Hindi in the language filter for Hindi chat, or choose Tamil, Telugu, Bengali, Marathi, Urdu and many more languages. Talking to someone in another language? Tap 🌐 Translate under their message to read it in English.</p>
+    <h2>Talk to strangers online free — no login, no registration</h2>
+    <p class="hint" style="font-size:.98rem;color:#5b5470">No login, no email, no phone number and no app download. Invent a chat name, choose Male, Female or Private, add interests like Anime, Bollywood, Cricket, Coding or Memes, and meet a random stranger in one click. Prefer a crowd? Join the 🌍 Global Chat room, a topic room, anonymous Confessions or the ScrollX feed — all free, adults 18+ only.</p>
+  </section>
   <section class="section sky-section">
     <h2>Frequently asked questions</h2>
     <details><summary>How can I chat with strangers online for free?</summary><p>Tap Random Chat, create a quick chat name, choose Male, Female or Private, and you are connected one-to-one with a random stranger. It is completely free.</p></details>
     <details><summary>Do I need to log in or register?</summary><p>No. No login, no email, no phone number, no registration. Your chat name lasts only for your visit.</p></details>
     <details><summary>Can I video call, send images and GIFs?</summary><p>Yes. When connected, tap 📹 Video (both people must allow camera), send an image with the 🖼️ button, or send an animated GIF sticker. Video is peer-to-peer and never recorded.</p></details>
     <details><summary>What are Confessions, ScrollX and AI Friend?</summary><p>🤫 Confessions and 📱 ScrollX are anonymous feeds — posts show no username and are kept only in server memory (latest 50, gone on restart). 🤖 AI Friend is a friendly bot you can chat with anytime.</p></details>
+    <details><summary>Can I send voice messages and translate messages?</summary><p>Yes. Tap 🎤 in chat to record a voice message up to 30 seconds (your browser will ask for microphone permission). Tap 🌐 Translate under a received message to translate it to English free.</p></details>
+    <details><summary>Can I chat in Hindi with people in India?</summary><p>Yes — choose India and Hindi in the free filters before you start, or leave them open to meet strangers worldwide.</p></details>
     <details><summary>Can I chat with a boy or a girl?</summary><p>Yes — free filters let you choose Anyone, Male or Female, plus country, language and interests. If no match is online in 10 seconds, we connect you with anyone waiting.</p></details>
   </section>
   <section class="section">
@@ -560,11 +593,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <label class="fl" for="country">Country / region</label>
     <select id="country">
       <option>Anywhere</option><option>India</option><option>Pakistan</option><option>Bangladesh</option>
-      <option>Nepal</option><option>UAE</option><option>USA</option><option>UK</option>
+      <option>Nepal</option><option>Sri Lanka</option><option>UAE</option><option>Saudi Arabia</option><option>Qatar</option><option>Kuwait</option>
+      <option>Singapore</option><option>Malaysia</option><option>Indonesia</option><option>Philippines</option>
+      <option>USA</option><option>UK</option><option>Canada</option><option>Australia</option>
+      <option>Germany</option><option>France</option><option>Turkey</option><option>Egypt</option>
+      <option>Nigeria</option><option>South Africa</option><option>Brazil</option><option>Japan</option><option>South Korea</option>
     </select>
     <label class="fl" for="language">Language</label>
     <select id="language">
       <option>Any language</option><option>English</option><option>Hindi</option><option>Urdu</option><option>Bengali</option>
+      <option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Malayalam</option>
+      <option>Marathi</option><option>Gujarati</option><option>Punjabi</option><option>Assamese</option><option>Odia</option>
+      <option>Arabic</option><option>Spanish</option><option>French</option><option>Portuguese</option>
+      <option>Russian</option><option>Indonesian</option>
     </select>
     <label class="fl">Interests (optional)</label>
     <div class="chips" id="interestChips"></div>
@@ -590,6 +631,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>👥 Group Rooms</h2>
     <p class="hint">Real group chat with everyone in the room. Pick a topic:</p>
     <div id="roomsList"></div>
+    <button class="ghost-btn" id="inviteRoomsBtn" type="button">🔗 Copy invite link for friends</button>
     <h3>Create your own room</h3>
     <input type="text" id="newRoomName" placeholder="Room name, e.g. Cricket Fans" maxlength="40" autocomplete="off" />
     <label class="check-row"><input type="checkbox" id="newRoomPrivate" /> 🔒 Private room (join by code only)</label>
@@ -680,9 +722,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button type="button" data-sticker="😮">😮</button>
         <button type="button" data-sticker="👏">👏</button>
       </div>
+      <div class="gift-row" id="emojiRow">
+        <button type="button" data-emoji="😀">😀</button>
+        <button type="button" data-emoji="😂">😂</button>
+        <button type="button" data-emoji="🥰">🥰</button>
+        <button type="button" data-emoji="😍">😍</button>
+        <button type="button" data-emoji="😎">😎</button>
+        <button type="button" data-emoji="🤔">🤔</button>
+        <button type="button" data-emoji="😴">😴</button>
+        <button type="button" data-emoji="😭">😭</button>
+        <button type="button" data-emoji="🔥">🔥</button>
+        <button type="button" data-emoji="❤️">❤️</button>
+        <button type="button" data-emoji="👍">👍</button>
+        <button type="button" data-emoji="👏">👏</button>
+        <button type="button" data-emoji="🎉">🎉</button>
+        <button type="button" data-emoji="🙏">🙏</button>
+        <button type="button" data-emoji="💯">💯</button>
+        <button type="button" data-emoji="🤣">🤣</button>
+        <button type="button" data-emoji="😅">😅</button>
+        <button type="button" data-emoji="🥳">🥳</button>
+        <button type="button" data-emoji="😜">😜</button>
+        <button type="button" data-emoji="🫡">🫡</button>
+      </div>
       <form class="composer" id="composer">
         <button class="icon-btn" id="imageBtn" type="button" disabled title="Send image">🖼️</button>
         <button class="icon-btn" id="gifBtn" type="button" disabled title="Send GIF sticker">GIF</button>
+        <button class="icon-btn" id="emojiBtn" type="button" disabled title="Emoji">😊</button>
+        <button class="icon-btn" id="voiceBtn" type="button" disabled title="Voice message (max 30 seconds)">🎤</button>
         <input type="file" id="imageFile" accept="image/*" class="hidden" />
         <input type="text" id="msgInput" placeholder="Connecting…" maxlength="500" autocomplete="off" disabled />
         <button id="sendBtn" type="submit" disabled>Send</button>
@@ -707,6 +773,7 @@ var profile=null,pickedGender='',want='Anyone',interests=[];
 var socket=null,state='idle',joinPending=false,lastTyping=0,typingTimer=null;
 var dynamicRooms=[],pendingAction=null,feedKind='confession',feedPosts={confession:[],scrollx:[]};
 var pc=null,localStream=null,pendingOffer=null;
+var mediaRecorder=null,voiceChunks=[],voiceStream=null,voiceTimer=null,voiceStartedAt=0,voiceCancelled=false;
 
 function show(view){[homeView,setupView,chatView,inboxView,roomsView,feedView,aiView].forEach(function(v){v.classList.toggle('hidden',v!==view)});window.scrollTo(0,0)}
 function toast(text){var t=$('toast');t.textContent=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3200)}
@@ -720,7 +787,7 @@ $('randomBtn').addEventListener('click',function(){show(setupView);$('username')
 $('backBtn').addEventListener('click',function(){show(homeView)});
 document.querySelectorAll('#genderRow .pill').forEach(function(p){p.addEventListener('click',function(){pickedGender=p.dataset.gender;document.querySelectorAll('#genderRow .pill').forEach(function(x){x.setAttribute('aria-pressed',String(x===p))});$('genderErr').classList.remove('show')})});
 document.querySelectorAll('#wantRow .pill').forEach(function(p){p.addEventListener('click',function(){want=p.dataset.want;document.querySelectorAll('#wantRow .pill').forEach(function(x){x.setAttribute('aria-pressed',String(x===p))})})});
-['Music','Movies','Gaming','Study','Travel','Books','Cricket','Tech'].forEach(function(name){
+['Music','Movies','Gaming','Study','Travel','Books','Cricket','Tech','Anime','Bollywood','Fitness','Food','Memes','Friendship','Photography','Coding','Cars','Fashion'].forEach(function(name){
   var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=name;b.setAttribute('aria-pressed','false');
   b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',String(!on));interests=on?interests.filter(function(i){return i!==name}):interests.concat(name)});
   $('interestChips').appendChild(b);
@@ -738,7 +805,25 @@ $('startBtn').addEventListener('click',function(){
 
 /* chat helpers */
 function sysMsg(text){var d=document.createElement('div');d.className='sys';d.textContent=text;$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
-function addMsg(text,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
+function addTranslateBtn(box,text){
+  if(!text||!String(text).trim())return;
+  var b=document.createElement('button');b.type='button';b.className='translate-btn';b.textContent='🌐 Translate';
+  b.addEventListener('click',function(){
+    b.disabled=true;b.textContent='🌐 Translating…';
+    var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(String(text).slice(0,500))+'&langpair=Autodetect|en';
+    fetch(url).then(function(r){return r.json()}).then(function(d){
+      var t=d&&d.responseData&&d.responseData.translatedText;
+      if(!t||/INVALID|QUERY LENGTH|MYMEMORY WARNING/i.test(t))throw new Error('no translation');
+      var out=document.createElement('div');out.className='translation';out.textContent='🌐 '+t;
+      box.appendChild(out);b.remove();scrollMsgs();
+    }).catch(function(){
+      b.disabled=false;b.textContent='🌐 Translate';
+      toast('Translation failed. Please try again.');
+    });
+  });
+  box.appendChild(b);
+}
+function addMsg(text,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=text;if(who==='them')addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
 function scrollMsgs(){var m=$('msgs');m.scrollTop=m.scrollHeight}
 function setTyping(on){$('typing').classList.toggle('show',on);if(on)scrollMsgs()}
 function clearMsgs(){$('msgs').querySelectorAll('.msg,.sys').forEach(function(el){el.remove()});setTyping(false)}
@@ -747,12 +832,13 @@ function genderLabel(g){return g==='male'?'Male':g==='female'?'Female':'Private'
 function send(payload){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify(payload));return true}return false}
 
 function searchingUI(note){
+  cancelVoice();
   state='searching';clearMsgs();
   $('peerAvatar').textContent='?';$('peerName').textContent='Searching…';
   $('peerStatus').textContent='Looking for a stranger…';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='Connecting…';
   $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;$('giftRow').classList.remove('show');
-  $('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('stickerRow').classList.remove('show');endVideo(false);
+  $('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;$('emojiRow').classList.remove('show');$('stickerRow').classList.remove('show');endVideo(false);
   $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';
   if(note)sysMsg(note);
 }
@@ -787,7 +873,7 @@ function handle(msg){
     $('peerName').textContent=msg.peer.username;
     $('peerStatus').textContent='Connected · '+genderLabel(msg.peer.gender)+(msg.peer.country?' · '+msg.peer.country:'');
     $('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Type a message…';
-    $('blockBtn').disabled=false;$('reportBtn').disabled=false;$('friendBtn').disabled=false;$('giftBtn').disabled=false;$('videoBtn').disabled=false;$('imageBtn').disabled=false;$('gifBtn').disabled=false;
+    $('blockBtn').disabled=false;$('reportBtn').disabled=false;$('friendBtn').disabled=false;$('giftBtn').disabled=false;$('videoBtn').disabled=false;$('imageBtn').disabled=false;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=false;
     $('nextBtn').classList.remove('hidden');
     var shared=(msg.sharedInterests||[]).join(', ');
     sysMsg(shared?'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!':'Connected with '+msg.peer.username+'. Say hi!');
@@ -797,11 +883,12 @@ function handle(msg){
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
   if(msg.type==='partner_left'){if(state==='connected'||state==='searching')searchingUI('Stranger left the chat. Looking for someone new…');return}
   if(msg.type==='gift'){var icons={Rose:'🌹',Coffee:'☕',Star:'⭐',Heart:'❤️'};sysMsg((icons[msg.gift]||'🎁')+' Stranger sent you a '+msg.gift+'!');karma+=5;$('karma').textContent=karma;recordMsg('them','🎁 '+msg.gift);return}
-  if(msg.type==='room_joined'){state='room';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+' people here';$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=false;$('gifBtn').disabled=false;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
+  if(msg.type==='room_joined'){state='room';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+' people here';$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=false;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=false;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
   if(msg.type==='room_message'&&state==='room'){addRoomMsg(msg.from,msg.text);return}
   if(msg.type==='room_system'&&state==='room'){sysMsg(msg.text);$('peerStatus').textContent=msg.members+' people here';return}
   if(msg.type==='image'&&(state==='connected'||state==='room')){addImageMsg(msg.data,'them',msg.from);return}
   if(msg.type==='sticker'&&(state==='connected'||state==='room')){addStickerMsg(msg.sticker,'them',msg.from);return}
+  if(msg.type==='voice'&&(state==='connected'||state==='room')){addVoiceMsg(msg.data,'them',msg.from);return}
   if(msg.type==='rtc_offer'&&state==='connected'){pendingOffer=msg.sdp;sysMsg('📹 Stranger wants a video call.');var vb=document.createElement('button');vb.type='button';vb.className='nav-btn';vb.textContent='Accept video call';vb.addEventListener('click',function(){vb.remove();acceptVideo()});$('msgs').insertBefore(vb,$('typing'));scrollMsgs();return}
   if(msg.type==='rtc_answer'&&pc){pc.setRemoteDescription(new RTCSessionDescription(msg.sdp)).catch(function(){});return}
   if(msg.type==='rtc_ice'&&pc&&msg.candidate){pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(function(){});return}
@@ -836,7 +923,7 @@ $('reportBtn').addEventListener('click',function(){if(send({type:'report'})){toa
 
 function recordMsg(who,text){if(inbox.length&&currentPeer&&inbox[0].name===currentPeer){inbox[0].msgs.push({who:who,text:text});inbox[0].time=Date.now()}}
 function updateBadge(){var b=$('inboxBadge');b.textContent=inbox.length;b.classList.toggle('hidden',inbox.length===0)}
-function addRoomMsg(from,text){var d=document.createElement('div');d.className='msg them';var sp=document.createElement('span');sp.className='sender';sp.textContent=from;d.appendChild(sp);d.appendChild(document.createTextNode(text));$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
+function addRoomMsg(from,text){var d=document.createElement('div');d.className='msg them';var sp=document.createElement('span');sp.className='sender';sp.textContent=from;d.appendChild(sp);d.appendChild(document.createTextNode(text));addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
 function ensureSocket(cb){
   if(socket&&socket.readyState===WebSocket.OPEN){cb();return}
   if(socket&&socket.readyState===WebSocket.CONNECTING){var iv=setInterval(function(){if(socket&&socket.readyState===WebSocket.OPEN){clearInterval(iv);cb()}},200);return}
@@ -851,7 +938,7 @@ function joinRoom(room,code,name){
   state='room';clearMsgs();endVideo(false);
   $('peerAvatar').textContent='👥';$('peerName').textContent=(name||room)+' room';$('peerStatus').textContent='Joining…';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;
-  $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;$('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;
+  $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;$('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;$('emojiRow').classList.remove('show');
   ensureSocket(function(){send({type:'join_room',room:room,code:code||'',username:profile.name,gender:genderValue(profile.gender),wantGender:'anyone',interests:[],language:'',country:''})});
 }
 function requireProfile(action){
@@ -906,7 +993,7 @@ function openInboxChat(chat){
   $('peerAvatar').textContent=chat.name.charAt(0).toUpperCase();
   $('peerName').textContent=chat.name;$('peerStatus').textContent='Past chat from this visit';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='This chat has ended';
-  $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;
+  $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;$('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;
   $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Back';
   if(!chat.msgs.length)sysMsg('No messages in this chat.');
   chat.msgs.forEach(function(m){addMsg(m.text,m.who)});
@@ -947,6 +1034,80 @@ document.querySelectorAll('#stickerRow button').forEach(function(b){
     $('stickerRow').classList.remove('show');
   });
 });
+
+/* ---- emoji picker ---- */
+$('emojiBtn').addEventListener('click',function(){$('emojiRow').classList.toggle('show')});
+document.querySelectorAll('#emojiRow button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var input=$('msgInput');
+    input.value=(input.value+b.dataset.emoji).slice(0,500);
+    input.focus();
+  });
+});
+
+/* ---- voice messages (max 30 seconds) ---- */
+function addVoiceMsg(data,who,from){
+  var d=document.createElement('div');d.className='msg '+who;
+  if(from){var sp=document.createElement('span');sp.className='sender';sp.textContent=from;d.appendChild(sp)}
+  var label=document.createElement('div');label.textContent='🎤 Voice message';d.appendChild(label);
+  var audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=data;
+  d.appendChild(audio);
+  $('msgs').insertBefore(d,$('typing'));scrollMsgs();
+}
+function stopVoiceTracks(){
+  if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
+  clearTimeout(voiceTimer);voiceTimer=null;
+  var b=$('voiceBtn');b.textContent='🎤';b.classList.remove('recording');
+}
+function cancelVoice(){
+  if(mediaRecorder&&mediaRecorder.state!=='inactive'){
+    voiceCancelled=true;
+    try{mediaRecorder.stop()}catch(e){}
+  }
+  stopVoiceTracks();
+}
+$('voiceBtn').addEventListener('click',function(){
+  if(state!=='connected'&&state!=='room')return;
+  if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+    toast('Voice messages are not supported in this browser.');return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    if(state!=='connected'&&state!=='room'){stream.getTracks().forEach(function(t){t.stop()});return}
+    voiceStream=stream;voiceChunks=[];voiceCancelled=false;
+    var mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus']
+      .filter(function(m){return MediaRecorder.isTypeSupported(m)})[0];
+    try{
+      mediaRecorder=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+    }catch(e){mediaRecorder=new MediaRecorder(stream)}
+    mediaRecorder.addEventListener('dataavailable',function(ev){if(ev.data&&ev.data.size)voiceChunks.push(ev.data)});
+    mediaRecorder.addEventListener('stop',function(){
+      var seconds=Math.min(30,Math.round((Date.now()-voiceStartedAt)/1000));
+      var type=(mediaRecorder&&mediaRecorder.mimeType)||mime||'audio/webm';
+      var chunks=voiceChunks;voiceChunks=[];
+      stopVoiceTracks();
+      if(voiceCancelled||!chunks.length)return;
+      var blob=new Blob(chunks,{type:type});
+      var reader=new FileReader();
+      reader.onload=function(){
+        var data=String(reader.result||'');
+        if(data.length>400000){toast('Voice message too large. Record a shorter one.');return}
+        if(send({type:'voice',data:data,duration:seconds}))addVoiceMsg(data,'me');
+        else toast('Not connected yet.');
+      };
+      reader.onerror=function(){toast('Could not read the voice message.')};
+      reader.readAsDataURL(blob);
+    });
+    voiceStartedAt=Date.now();
+    mediaRecorder.start();
+    var b=$('voiceBtn');b.textContent='⏹️';b.classList.add('recording');
+    toast('🎤 Recording… tap ⏹️ to send (max 30 seconds)');
+    voiceTimer=setTimeout(function(){
+      if(mediaRecorder&&mediaRecorder.state==='recording')mediaRecorder.stop();
+    },30000);
+  }).catch(function(){toast('Microphone permission denied. Allow mic to send voice messages.')});
+});
+
 $('imageBtn').addEventListener('click',function(){$('imageFile').click()});
 $('imageFile').addEventListener('change',function(){
   var file=this.files&&this.files[0];this.value='';if(!file)return;
@@ -1115,6 +1276,14 @@ $('aiComposer').addEventListener('submit',function(ev){
 });
 
 renderRooms();
+$('inviteRoomsBtn').addEventListener('click',function(){
+  var link=location.origin+'/#rooms';
+  var text='Join my free anonymous group chat room — no login: '+link;
+  if(navigator.share){navigator.share({title:'Chat with Strangers rooms',text:text,url:link}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){toast('Invite link copied! Share it with friends')}).catch(function(){toast(link)})}
+  else toast(link);
+});
+if(location.hash==='#rooms'){refreshOnline();renderRooms();show(roomsView)}
 $('copyLinkBtn').addEventListener('click',function(){
   var link='https://talk-to-someone.onrender.com';
   if(navigator.share){navigator.share({title:'Chat with Strangers',text:'Chat with strangers online free — anonymous random chat, no login',url:link}).catch(function(){})}
