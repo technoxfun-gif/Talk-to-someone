@@ -156,6 +156,17 @@ input[type=text],select{width:100%;padding:13px 14px;border:1.5px solid #ddd2fb;
     <details><summary>How do filters work?</summary><p>Filters are a preference. We first look for your match. If nobody matching is online within 10 seconds, we connect you with anyone waiting.</p></details>
     <details><summary>What if someone is rude?</summary><p>Tap Block or Report. You will never be matched with that person again in your session, and you will be connected to someone new.</p></details>
   </section>
+  <section class="section" style="text-align:center">
+    <h2>Share with friends 📣</h2>
+    <p class="hint" style="font-size:.98rem;color:#5b5470">More people = faster matching. Invite your friends to chat free, no login:</p>
+    <div class="nav-btns">
+      <a class="nav-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=Chat%20with%20strangers%20online%20free%20%F0%9F%8E%B2%20Anonymous%20random%20chat%2C%20no%20login%3A%20https%3A%2F%2Ftalk-to-someone.onrender.com">WhatsApp</a>
+      <a class="nav-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Ftalk-to-someone.onrender.com&text=Chat%20with%20strangers%20online%20free%20-%20anonymous%20random%20chat%2C%20no%20login">Telegram</a>
+      <a class="nav-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=Chat%20with%20strangers%20online%20free%20%F0%9F%8E%B2%20Anonymous%20random%20chat%2C%20no%20login&url=https%3A%2F%2Ftalk-to-someone.onrender.com">X / Twitter</a>
+      <a class="nav-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Ftalk-to-someone.onrender.com">Facebook</a>
+      <button class="nav-btn" id="copyLinkBtn" type="button">🔗 Copy link</button>
+    </div>
+  </section>
 </main>
 
 <main id="setupView" class="hidden">
@@ -454,6 +465,12 @@ document.querySelectorAll('#giftRow button').forEach(function(b){
   });
 });
 renderRooms();
+$('copyLinkBtn').addEventListener('click',function(){
+  var link='https://talk-to-someone.onrender.com';
+  if(navigator.share){navigator.share({title:'Chat with Strangers',text:'Chat with strangers online free — anonymous random chat, no login',url:link}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){toast('Link copied! Share it with friends')})}
+  else toast(link);
+});
 })();
 </script>
 </body>
