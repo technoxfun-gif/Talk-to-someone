@@ -1,13 +1,14 @@
 # Anybuild file for Wasmer deployment.
 # node_install_requires_all_files makes Anybuild copy the full source
 # (including package.json) before running npm install.
+# Start uses node directly so npm is build-only, not a Wasmer runtime binary.
 
 load("//anybuild/tools:node.bzl", "node_build", "node_config", "node_serve")
 
 config = node_config(
     schema = 1,
     commands = {
-        "start": "npm start",
+        "start": "node server.js",
     },
     node_install_requires_all_files = True,
     node_package_manager = "npm",
