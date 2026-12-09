@@ -1333,12 +1333,12 @@
         var chatCard = document.getElementById('chatCard');
 
         /* ============================================================
-           REAL CHAT SERVER — set this after hosting server.js.
-           Example: const CHAT_SERVER_URL = 'wss://your-server-host';
-           While it is empty (''), the site stays in demo mode with
-           sample strangers and demo labelling, exactly as now.
+           REAL CHAT SERVER — server.js serves this page and the
+           WebSocket chat from the same host (Render/Railway), so the
+           socket address is derived from the page address. No
+           hardcoded host: https pages use wss://, local http uses ws://.
            ============================================================ */
-        const CHAT_SERVER_URL = 'wss://talk-to-someone.wasmer.app';
+        const CHAT_SERVER_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
         var realSocket = null;
         var realJoinPending = false;
         var lastTypingSent = 0;
