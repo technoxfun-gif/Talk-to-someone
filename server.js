@@ -342,11 +342,18 @@ const server = http.createServer((req, res) => {
     res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://talk-to-someone.onrender.com/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n</urlset>\n');
     return;
   }
+  // INDEXNOW key file for Bing/Yandex instant indexing
+  if (req.method === 'GET' && req.url === '/256f189f783da6ebf092a0e2e4880eaf.txt') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('256f189f783da6ebf092a0e2e4880eaf');
+    return;
+  }
   const staticFiles = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/index.html': ['index.html', 'text/html; charset=utf-8'],
     '/ads.txt': ['ads.txt', 'text/plain; charset=utf-8'],
     '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
+    '/icon.svg': ['icon.svg', 'image/svg+xml'],
   };
   const entry = req.method === 'GET' ? staticFiles[req.url] : null;
   if (entry) {
