@@ -239,6 +239,116 @@ textarea{font-family:inherit;resize:vertical}
  .doodles{display:none}
  .feature-grid .nav-btn,.card,.feed-post,.hero p,.hero h1 span{transform:none}
 }
+
+/* ===== Motion graphics layer ===== */
+.logo span{background:linear-gradient(90deg,#bbf7d0,#2ee66b,#fde68a,#f9a8d4,#bbf7d0);background-size:250% 100%;animation:gradText 5s linear infinite}
+@keyframes gradText{to{background-position:250% 0}}
+.online b{display:inline-block;animation:dotPulse 1.6s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
+.doodles span{animation:doodleFloat 5s ease-in-out infinite alternate}
+.doodles span:nth-child(2n){animation-duration:6.5s;animation-delay:-2s}
+.doodles span:nth-child(3n){animation-duration:7.5s;animation-delay:-4s}
+@keyframes doodleFloat{from{translate:0 -7px;rotate:-3deg}to{translate:0 9px;rotate:3deg}}
+
+/* Hero 3D + parallax */
+.hero{transform-style:preserve-3d;will-change:transform}
+.hero-art .layer{will-change:transform}
+.hero-art .layer-clouds{animation:cloudDrift 26s ease-in-out infinite alternate}
+@keyframes cloudDrift{from{translate:-16px 0}to{translate:20px 0}}
+.hero-art .sun-core{transform-box:fill-box;transform-origin:center;animation:sunPulse 3.6s ease-in-out infinite}
+.hero-art .sun-halo{transform-box:fill-box;transform-origin:center;animation:sunHalo 3.6s ease-in-out infinite}
+@keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes sunHalo{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.14);opacity:.55}}
+.fireflies{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.fireflies i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff7ae;box-shadow:0 0 10px 3px rgba(255,214,90,.85);opacity:0;animation:firefly linear infinite}
+@keyframes firefly{0%{transform:translate(0,12px) scale(.6);opacity:0}18%{opacity:.95}55%{transform:translate(18px,-42px) scale(1.1);opacity:.8}100%{transform:translate(-12px,-95px) scale(.5);opacity:0}}
+.hero h1 .kw{display:inline-block;opacity:0;animation:kwIn .65s cubic-bezier(.2,1.5,.35,1) forwards;animation-delay:calc(var(--i)*.11s)}
+@keyframes kwIn{from{opacity:0;transform:translateY(34px) rotate(-4deg) scale(.85)}to{opacity:1;transform:none}}
+.hero h1 span.kw{transform:rotate(-1.2deg)}
+.rotator-line{position:relative;z-index:1;margin:-8px auto 18px;font-weight:950;text-transform:uppercase;letter-spacing:.05em;color:#fff3d6;text-shadow:2px 2px 0 #241014;font-size:clamp(.92rem,3.4vw,1.12rem)}
+.rotator-line .rot-word{display:inline-block;min-width:7.5ch;text-align:left;color:#10240f;background:#fde68a;border:2.5px solid #241014;border-radius:10px;padding:1px 9px;box-shadow:4px 4px 0 #241014;text-shadow:none}
+.rot-word::after{content:"▌";margin-left:2px;animation:caretBlink .8s steps(1) infinite}
+@keyframes caretBlink{50%{opacity:0}}
+
+/* Random button: animated ring + shine + magnetic (JS) */
+.random-btn{overflow:hidden;isolation:isolate}
+.random-btn::before{content:"";position:absolute;inset:-4px;border-radius:20px;padding:3px;background:conic-gradient(from var(--ring,0deg),#2ee66b,#ffb703,#ff4fa3,#38bdf8,#2ee66b);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ringSpin 3.2s linear infinite;z-index:-1}
+@property --ring{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes ringSpin{to{--ring:360deg}}
+.random-btn::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-25%;width:32%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);animation:shineSweep 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes shineSweep{0%,55%{left:-30%}85%,100%{left:115%}}
+.ripple-host{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);pointer-events:none;animation:rippleGo .55s ease-out forwards}
+@keyframes rippleGo{to{transform:scale(2.6);opacity:0}}
+
+/* Marquee ticker */
+.marquee{max-width:900px;margin:14px auto 2px;overflow:hidden;background:#241014;color:#fff3d6;border:3px solid #241014;border-radius:999px;box-shadow:6px 6px 0 rgba(36,16,20,.85);padding:9px 0;transform:rotate(-.5deg)}
+.marquee-track{display:flex;width:max-content;animation:marqueeGo 22s linear infinite;font-weight:950;text-transform:uppercase;letter-spacing:.06em;font-size:.86rem;white-space:nowrap}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track>div{display:flex}.marquee-track span{padding:0 14px}
+.marquee-track b{color:#2ee66b}
+@keyframes marqueeGo{to{transform:translateX(-50%)}}
+@media(max-width:640px){.marquee{margin:12px 10px 0}}
+
+/* Scroll reveals (translate property keeps sticker rotations) */
+.reveal{opacity:0;translate:0 34px}
+.reveal.in{opacity:1;translate:0 0;transition:opacity .6s ease,translate .6s cubic-bezier(.2,1.25,.35,1);transition-delay:var(--d,0s)}
+
+/* 3D tilt + glow + shine on tiles/cards */
+.tilt{transform-style:preserve-3d;will-change:transform;position:relative}
+.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.5),transparent 55%);opacity:0;transition:opacity .25s;pointer-events:none}
+.tilt:hover::after{opacity:1}
+.card:hover,.feature-grid .nav-btn:hover{box-shadow:10px 12px 0 #241014,0 0 22px rgba(255,138,0,.45)}
+
+/* Searching radar + equalizer + skeleton */
+.radar{display:none;align-self:center;flex-direction:column;align-items:center;gap:12px;padding:22px 10px 8px;text-align:center}
+.radar.show{display:flex}
+.radar-dish{position:relative;width:104px;height:104px;border-radius:50%;border:3px solid #241014;background:radial-gradient(circle,#bbf7d0 0 18%,#86efac 19% 38%,#4ade80 39% 60%,#22c55e 61% 100%);box-shadow:6px 6px 0 #241014;overflow:hidden}
+.radar-dish::before,.radar-dish::after{content:"";position:absolute;inset:22%;border:2px dashed rgba(36,16,20,.55);border-radius:50%}
+.radar-dish::after{inset:38%}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,243,214,.95),transparent 70deg);animation:radarSpin 1.7s linear infinite}
+@keyframes radarSpin{to{transform:rotate(360deg)}}
+.radar-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(22,163,74,.75);animation:radarRing 1.8s ease-out infinite}
+.radar-ring.r2{animation-delay:.9s}
+@keyframes radarRing{from{transform:scale(.45);opacity:1}to{transform:scale(1.35);opacity:0}}
+.radar-label{font-weight:950;text-transform:uppercase;letter-spacing:.05em;color:#3a0d16}
+.eq{display:flex;gap:4px;align-items:flex-end;height:26px}
+.eq i{width:6px;border-radius:3px;background:linear-gradient(180deg,#ff4fa3,#ff8a00);border:1.5px solid #241014;animation:eqBounce .7s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:-.15s}.eq i:nth-child(3){animation-delay:-.3s}.eq i:nth-child(4){animation-delay:-.45s}.eq i:nth-child(5){animation-delay:-.6s}
+@keyframes eqBounce{from{height:7px}to{height:25px}}
+.skeleton{width:min(300px,80vw);height:15px;border-radius:999px;border:2px solid #241014;background:linear-gradient(100deg,#fde68a 35%,#fff8e7 50%,#fde68a 65%);background-size:220% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-220% 0}}
+
+/* Chat micro-motion */
+.msg{animation:msgPop .34s cubic-bezier(.2,1.6,.4,1) both}
+.msg.me{transform-origin:bottom right}.msg.them{transform-origin:bottom left}
+@keyframes msgPop{from{opacity:0;transform:translateY(14px) scale(.88)}to{opacity:1;transform:none}}
+.sys{animation:msgPop .34s ease both}
+.typing.show{display:inline-flex;gap:4px;align-items:center;background:#fff;border:2.5px solid #241014;border-radius:999px;padding:7px 13px;box-shadow:3px 3px 0 #241014}
+.typing .tdot{width:7px;height:7px;border-radius:50%;background:#ff6b35;border:1.5px solid #241014;animation:tdotBounce .85s ease-in-out infinite}
+.typing .tdot:nth-child(2){animation-delay:.15s}.typing .tdot:nth-child(3){animation-delay:.3s}
+@keyframes tdotBounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}}
+body.is-connected #peerAvatar{animation:avatarGlow 1.8s ease-in-out infinite}
+@keyframes avatarGlow{0%,100%{box-shadow:3px 3px 0 #241014,0 0 0 0 rgba(46,230,107,.75)}50%{box-shadow:3px 3px 0 #241014,0 0 0 9px rgba(46,230,107,0)}}
+.confetti-bit{position:fixed;z-index:80;pointer-events:none;border:1.5px solid rgba(36,16,20,.65);border-radius:3px;will-change:transform,opacity}
+
+/* Toast / accordion / views */
+.toast.show{animation:toastIn .42s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,26px) rotate(2deg) scale(.9)}to{opacity:1;transform:translate(-50%,0) rotate(-1deg) scale(1)}}
+details summary::marker{color:#16a34a}
+details[open ] p{animation:accIn .35s ease both}
+@keyframes accIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+main{animation:viewIn .45s cubic-bezier(.2,1.2,.35,1) both}
+.feed-post{animation:msgPop .4s ease both}
+.list-item{animation:msgPop .38s ease both}
+
+@media(prefers-reduced-motion:reduce){
+ .marquee-track,.fireflies,.radar-sweep,.radar-ring,.eq i,.random-btn::before,.random-btn::after,.hero-art .layer-clouds,.hero-art .sun-core,.hero-art .sun-halo,.doodles span,.logo span,.online b,.typing .tdot,body.is-connected #peerAvatar{animation:none!important}
+ .fireflies,.radar-ring{display:none!important}
+ .reveal{opacity:1;translate:none}
+ .hero h1 .kw{opacity:1;animation:none}
+ .rot-word::after{content:""}
+}
 </style>
 </head>
 <body>
@@ -262,21 +372,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <path id="pine" d="M0-46 L13-16 L6-16 L18 8 L8 8 L20 34 L-20 34 L-8 8 L-18 8 L-6-16 L-13-16 Z M-3 34 h6 v14 h-6 Z"/>
       </defs>
       <rect width="900" height="620" fill="url(#sky)"/>
-      <g fill="#ffd166" opacity=".75">
+      <g class="layer layer-clouds" fill="#ffd166" opacity=".75">
         <ellipse cx="150" cy="105" rx="120" ry="26"/><ellipse cx="735" cy="82" rx="140" ry="30"/>
         <ellipse cx="610" cy="150" rx="95" ry="20"/><ellipse cx="255" cy="175" rx="80" ry="17"/>
       </g>
-      <circle cx="450" cy="330" r="92" fill="#ffe29a"/>
-      <circle cx="450" cy="330" r="118" fill="#ffd166" opacity=".35"/>
-      <path fill="#c6532e" d="M0 350 L130 255 L245 330 L360 240 L500 345 L625 250 L760 340 L900 260 L900 620 L0 620 Z"/>
-      <path fill="#8a3324" d="M0 425 L110 340 L235 420 L355 330 L485 430 L610 345 L735 425 L900 350 L900 620 L0 620 Z"/>
-      <path fill="#571c1e" d="M0 500 L150 420 L300 495 L455 415 L610 500 L745 430 L900 505 L900 620 L0 620 Z"/>
-      <g fill="#571c1e">
+      <circle class="layer sun-core" cx="450" cy="330" r="92" fill="#ffe29a"/>
+      <circle class="layer sun-halo" cx="450" cy="330" r="118" fill="#ffd166" opacity=".35"/>
+      <path class="layer" fill="#c6532e" d="M0 350 L130 255 L245 330 L360 240 L500 345 L625 250 L760 340 L900 260 L900 620 L0 620 Z"/>
+      <path class="layer" fill="#8a3324" d="M0 425 L110 340 L235 420 L355 330 L485 430 L610 345 L735 425 L900 350 L900 620 L0 620 Z"/>
+      <path class="layer" fill="#571c1e" d="M0 500 L150 420 L300 495 L455 415 L610 500 L745 430 L900 505 L900 620 L0 620 Z"/>
+      <g class="layer" fill="#571c1e">
         <use href="#pine" transform="translate(70 455) scale(1.15)"/><use href="#pine" transform="translate(185 480) scale(.9)"/>
         <use href="#pine" transform="translate(700 465) scale(1.05)"/><use href="#pine" transform="translate(815 490) scale(.85)"/>
       </g>
-      <path fill="#2b0a12" d="M0 560 L170 500 L340 555 L520 500 L690 558 L900 510 L900 620 L0 620 Z"/>
-      <g fill="#2b0a12">
+      <path class="layer" fill="#2b0a12" d="M0 560 L170 500 L340 555 L520 500 L690 558 L900 510 L900 620 L0 620 Z"/>
+      <g class="layer" fill="#2b0a12">
         <use href="#pine" transform="translate(45 545) scale(1.5)"/><use href="#pine" transform="translate(125 565) scale(1.15)"/>
         <use href="#pine" transform="translate(770 550) scale(1.35)"/><use href="#pine" transform="translate(855 570) scale(1.05)"/>
         <use href="#pine" transform="translate(255 575) scale(.95)"/><use href="#pine" transform="translate(645 578) scale(.9)"/>
@@ -284,6 +394,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </svg>
         <h1>Talk to a <span>random stranger</span> in one click</h1>
     <p>Free anonymous one-to-one chat. No login, no email, no phone number. Create a quick chat name and meet someone new.</p>
+    <div class="rotator-line" aria-hidden="true">Meet a <span class="rot-word" id="rotWord">stranger</span></div>
     <button class="random-btn" id="randomBtn" type="button">🎲 Random Chat</button>
     <div class="nav-btns feature-grid">
       <button class="nav-btn" id="inboxBtn" type="button">📥 Inbox<span class="badge hidden" id="inboxBadge">0</span></button>
@@ -294,6 +405,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <p class="fine">Free forever · Adults 18+ only · Nothing is stored</p>
   </section>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track"><div><span>🎲 Random Chat <b>✦</b></span><span>📹 Video Call <b>✦</b></span><span>🌍 Global Room <b>✦</b></span><span>🤫 Confessions <b>✦</b></span><span>📱 ScrollX <b>✦</b></span><span>🎁 Gifts <b>✦</b></span><span>🤖 AI Friend <b>✦</b></span><span>🕶️ No Login <b>✦</b></span></div><div><span>🎲 Random Chat <b>✦</b></span><span>📹 Video Call <b>✦</b></span><span>🌍 Global Room <b>✦</b></span><span>🤫 Confessions <b>✦</b></span><span>📱 ScrollX <b>✦</b></span><span>🎁 Gifts <b>✦</b></span><span>🤖 AI Friend <b>✦</b></span><span>🕶️ No Login <b>✦</b></span></div></div></div>
   <section class="cards">
     <div class="card"><h3>🕶️ Fully anonymous</h3><p>Use any chat name you invent. Never share your real name, number, or address.</p></div>
     <div class="card"><h3>🎛️ Free filters</h3><p>Choose who you want to meet, country, language and interests. If no match is online, we connect you with anyone waiting so you never get stuck.</p></div>
@@ -455,6 +567,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="end-video" id="endVideoBtn" type="button">End video</button>
       </div>
       <div class="msgs" id="msgs">
+        <div class="radar" id="searchRadar" aria-hidden="true">
+          <div class="radar-dish"><span class="radar-sweep"></span><span class="radar-ring"></span><span class="radar-ring r2"></span></div>
+          <div class="radar-label">Finding your stranger…</div>
+          <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="skeleton"></div>
+        </div>
         <div class="typing" id="typing">Stranger is typing…</div>
       </div>
       <div class="gift-row" id="giftRow">
@@ -914,6 +1032,229 @@ $('copyLinkBtn').addEventListener('click',function(){
   else if(navigator.clipboard){navigator.clipboard.writeText(link).then(function(){toast('Link copied! Share it with friends')})}
   else toast(link);
 });
+})();
+</script>
+<script>
+/* Motion graphics layer: parallax, kinetic type, tilt, confetti, counters.
+   Additive only — does not touch chat logic. Respects reduced motion. */
+(function(){
+'use strict';
+var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var finePointer=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+function $(id){return document.getElementById(id)}
+
+/* Kinetic headline: stagger words, keep inner span styling */
+var h1=document.querySelector('.hero h1');
+if(h1&&!reduced){
+  var idx=0;
+  Array.prototype.slice.call(h1.childNodes).forEach(function(node){
+    if(node.nodeType===3){
+      var frag=document.createDocumentFragment();
+      node.textContent.split(/(\s+)/).forEach(function(part){
+        if(!part)return;
+        if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(' '));return}
+        var s=document.createElement('span');s.className='kw';s.textContent=part;
+        s.style.setProperty('--i',idx++);frag.appendChild(s);
+      });
+      h1.replaceChild(frag,node);
+    }else if(node.nodeType===1){
+      node.classList.add('kw');node.style.setProperty('--i',idx++);
+    }
+  });
+}
+
+/* Rotating typewriter word */
+var rot=$('rotWord');
+if(rot){
+  var words=['stranger','friend','global room','confession','video call'];
+  if(reduced){rot.textContent=words[0]}
+  else{
+    var wi=0,ci=words[0].length,del=false;
+    rot.textContent=words[0];
+    (function tick(){
+      var w=words[wi],delay=del?48:92;
+      if(!del){ci++;if(ci>=w.length){ci=w.length;del=true;delay=1500}}
+      else{ci--;if(ci<=0){ci=0;del=false;wi=(wi+1)%words.length;delay=320}}
+      rot.textContent=words[wi].slice(0,ci)||'\u00a0';
+      setTimeout(tick,delay);
+    })();
+  }
+}
+
+/* Fireflies in hero */
+var hero=document.querySelector('.hero');
+if(hero&&!reduced){
+  var ff=document.createElement('div');ff.className='fireflies';ff.setAttribute('aria-hidden','true');
+  for(var i=0;i<18;i++){
+    var p=document.createElement('i');
+    p.style.left=(4+Math.random()*92)+'%';
+    p.style.top=(38+Math.random()*55)+'%';
+    p.style.animationDuration=(4.5+Math.random()*5)+'s';
+    p.style.animationDelay=(-Math.random()*7)+'s';
+    var sz=4+Math.random()*4;p.style.width=sz+'px';p.style.height=sz+'px';
+    ff.appendChild(p);
+  }
+  hero.appendChild(ff);
+}
+
+/* Hero parallax: scroll + pointer 3D tilt, layers at different rates */
+var layers=hero?hero.querySelectorAll('.hero-art .layer'):[];
+var rates=[6,14,22,32,44,58];
+var px=0,py=0,scrollP=0,ticking=false;
+function applyParallax(){
+  ticking=false;
+  if(!hero||reduced)return;
+  hero.style.transform='perspective(950px) rotateX('+(-py*2.4)+'deg) rotateY('+(px*3.2)+'deg)';
+  layers.forEach(function(l,i){
+    var r=rates[Math.min(i,rates.length-1)];
+    l.style.transform='translate('+(-px*r*.55)+'px,'+((-py*r*.3)+(scrollP*r*.9))+'px)';
+  });
+}
+function queueParallax(){if(!ticking){ticking=true;requestAnimationFrame(applyParallax)}}
+if(hero&&!reduced){
+  if(finePointer){
+    hero.addEventListener('pointermove',function(e){
+      var r=hero.getBoundingClientRect();
+      px=((e.clientX-r.left)/r.width-.5)*2;
+      py=((e.clientY-r.top)/r.height-.5)*2;
+      queueParallax();
+    });
+    hero.addEventListener('pointerleave',function(){px=0;py=0;queueParallax()});
+  }
+  window.addEventListener('scroll',function(){
+    var r=hero.getBoundingClientRect();
+    scrollP=Math.max(-1,Math.min(1,-r.top/Math.max(1,r.height)));
+    queueParallax();
+  },{passive:true});
+}
+
+/* Scroll-triggered staggered reveals */
+var revealEls=document.querySelectorAll('.card,.section,.feature-grid .nav-btn,.marquee');
+if('IntersectionObserver' in window&&!reduced){
+  revealEls.forEach(function(el,i){el.classList.add('reveal');el.style.setProperty('--d',((i%5)*.08)+'s')});
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}});
+  },{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+  revealEls.forEach(function(el){io.observe(el)});
+}
+
+/* 3D tilt + glow tracking on tiles/cards (desktop pointer) */
+if(finePointer&&!reduced){
+  document.querySelectorAll('.feature-grid .nav-btn,.card').forEach(function(el){
+    el.classList.add('tilt');
+    el.addEventListener('pointermove',function(e){
+      var r=el.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      el.style.setProperty('--mx',(x*100)+'%');
+      el.style.setProperty('--my',(y*100)+'%');
+      el.style.transform='perspective(620px) rotateX('+((.5-y)*11)+'deg) rotateY('+((x-.5)*13)+'deg) translateY(-4px) scale(1.03)';
+    });
+    el.addEventListener('pointerleave',function(){el.style.transform=''});
+  });
+}
+
+/* Magnetic Random Chat button */
+var randomBtn=$('randomBtn');
+if(randomBtn&&finePointer&&!reduced){
+  randomBtn.addEventListener('pointermove',function(e){
+    var r=randomBtn.getBoundingClientRect();
+    var x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    randomBtn.style.transform='translate('+(x*.16)+'px,'+(y*.28-2)+'px) rotate(-.6deg) scale(1.03)';
+  });
+  randomBtn.addEventListener('pointerleave',function(){randomBtn.style.transform=''});
+}
+
+/* Ripple on primary buttons */
+document.addEventListener('pointerdown',function(e){
+  if(reduced)return;
+  var btn=e.target.closest?e.target.closest('.random-btn,.big-btn,#sendBtn,#nextBtn,.feed-tabs button'):null;
+  if(!btn||btn.disabled)return;
+  btn.classList.add('ripple-host');
+  var r=btn.getBoundingClientRect(),d=Math.max(r.width,r.height);
+  var rip=document.createElement('span');rip.className='ripple';
+  rip.style.width=rip.style.height=d+'px';
+  rip.style.left=(e.clientX-r.left-d/2)+'px';
+  rip.style.top=(e.clientY-r.top-d/2)+'px';
+  btn.appendChild(rip);
+  setTimeout(function(){rip.remove()},600);
+});
+
+/* Animated online counter */
+var onlineEl=$('onlineCount'),shownOnline=null,animatingOnline=false;
+if(onlineEl&&'MutationObserver' in window){
+  new MutationObserver(function(){
+    if(animatingOnline||reduced)return;
+    var target=parseInt(onlineEl.textContent,10);
+    if(isNaN(target))return;
+    var from=shownOnline===null?0:shownOnline;
+    shownOnline=target;
+    if(from===target)return;
+    animatingOnline=true;
+    var start=performance.now(),dur=650;
+    (function step(now){
+      var t=Math.min(1,(now-start)/dur),ease=1-Math.pow(1-t,3);
+      onlineEl.textContent=Math.round(from+(target-from)*ease);
+      if(t<1)requestAnimationFrame(step);
+      else{onlineEl.textContent=target;animatingOnline=false}
+    })(start);
+  }).observe(onlineEl,{childList:true,characterData:true,subtree:true});
+}
+
+/* Typing dots */
+var typing=$('typing');
+if(typing&&!typing.querySelector('.tdot')){
+  for(var d=0;d<3;d++){var dot=document.createElement('span');dot.className='tdot';typing.appendChild(dot)}
+}
+
+/* Searching radar + connected avatar glow, driven by peer status text */
+var peerName=$('peerName'),peerStatus=$('peerStatus'),radar=$('searchRadar');
+function syncChatMotion(){
+  var name=peerName?peerName.textContent:'',status=peerStatus?peerStatus.textContent:'';
+  var searching=/Searching/.test(name);
+  if(radar)radar.classList.toggle('show',searching);
+  document.body.classList.toggle('is-connected',/^Connected/.test(status));
+}
+if(peerName&&'MutationObserver' in window){
+  var mo=new MutationObserver(syncChatMotion);
+  mo.observe(peerName,{childList:true,characterData:true,subtree:true});
+  if(peerStatus)mo.observe(peerStatus,{childList:true,characterData:true,subtree:true});
+  syncChatMotion();
+}
+
+/* Confetti burst (DOM particles, self-cleaning) */
+var confettiColors=['#2ee66b','#ffb703','#ff4fa3','#38bdf8','#ff6b35','#c4b5fd'];
+function confetti(x,y,count){
+  if(reduced)return;
+  for(var i=0;i<count;i++){
+    var bit=document.createElement('span');bit.className='confetti-bit';
+    var s=6+Math.random()*7;
+    bit.style.width=s+'px';bit.style.height=(s*.55)+'px';
+    bit.style.left=x+'px';bit.style.top=y+'px';
+    bit.style.background=confettiColors[i%confettiColors.length];
+    document.body.appendChild(bit);
+    var ang=Math.random()*Math.PI*2,vel=90+Math.random()*210;
+    var dx=Math.cos(ang)*vel,dy=Math.sin(ang)*vel-150;
+    bit.animate([
+      {transform:'translate(0,0) rotate(0deg)',opacity:1},
+      {transform:'translate('+dx+'px,'+(dy+260)+'px) rotate('+(360+Math.random()*540)+'deg)',opacity:0}
+    ],{duration:950+Math.random()*650,easing:'cubic-bezier(.15,.8,.4,1)'}).onfinish=(function(el){return function(){el.remove()}})(bit);
+  }
+}
+var msgs=$('msgs');
+if(msgs&&'MutationObserver' in window){
+  new MutationObserver(function(records){
+    records.forEach(function(rec){
+      rec.addedNodes.forEach(function(node){
+        if(node.nodeType!==1||!node.classList||!node.classList.contains('sys'))return;
+        var text=node.textContent||'';
+        var r=node.getBoundingClientRect();
+        var cx=r.left+r.width/2,cy=Math.max(70,r.top);
+        if(/^Connected with/.test(text))confetti(cx,cy,42);
+        else if(/sent you a/.test(text))confetti(cx,cy,30);
+      });
+    });
+  }).observe(msgs,{childList:true});
+}
 })();
 </script>
 </body>
