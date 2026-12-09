@@ -28,6 +28,8 @@
  */
 
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { WebSocketServer, WebSocket } = require('ws');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -242,8 +244,27 @@ const server = http.createServer((req, res) => {
     res.end(body);
     return;
   }
-  res.writeHead(200, { 'Content-Type': 'text/plain' });
-  res.end('Chat with Strangers server is running. Connect by WebSocket.\n');
+  const staticFiles = {
+    '/': ['index.html', 'text/html; charset=utf-8'],
+    '/index.html': ['index.html', 'text/html; charset=utf-8'],
+    '/ads.txt': ['ads.txt', 'text/plain; charset=utf-8'],
+    '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
+  };
+  const entry = req.method === 'GET' ? staticFiles[req.url] : null;
+  if (entry) {
+    fs.readFile(path.join(__dirname, entry[0]), (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('Not found\n');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': entry[1], 'Cache-Control': 'no-cache' });
+      res.end(data);
+    });
+    return;
+  }
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not found\n');
 });
 
 const wss = new WebSocketServer({ server, maxPayload: 4096 });
