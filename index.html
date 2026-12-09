@@ -1332,6 +1332,18 @@
         var toast = document.getElementById('toast');
         var chatCard = document.getElementById('chatCard');
 
+        /* ============================================================
+           REAL CHAT SERVER — set this after hosting server.js.
+           Example: const CHAT_SERVER_URL = 'wss://your-server-host';
+           While it is empty (''), the site stays in demo mode with
+           sample strangers and demo labelling, exactly as now.
+           ============================================================ */
+        const CHAT_SERVER_URL = '';
+        var realSocket = null;
+        var realJoinPending = false;
+        var lastTypingSent = 0;
+        var typingOffTimer = null;
+
         var state = 'idle'; // idle | searching | connected
         var timers = [];
         var lastReply = -1;
@@ -1791,8 +1803,8 @@
           friends.push({ name: currentPeer.name, gender: currentPeer.gender, color: currentPeer.color });
           renderFriends();
           friendBtn.classList.add('active');
-          showToast(currentPeer.name + ' added to your Friends (demo). See the Inbox tab!');
-          strangerSays('Yay, friends now! This was a good chat.', 900);
+          showToast(currentPeer.name + ' added to your Friends' + (CHAT_SERVER_URL ? '.' : ' (demo).') + ' See the Inbox tab!');
+          if (!CHAT_SERVER_URL) strangerSays('Yay, friends now! This was a good chat.', 900);
         });
 
         /* ----- Gifts ----- */
@@ -1811,7 +1823,11 @@
           scrollDown();
           currentThread.push({ who: 'me', text: 'Sent a ' + gift + ' gift' });
           giftRow.classList.remove('show');
-          strangerSays('A ' + gift + '? That is so sweet, thank you!', 700);
+          if (CHAT_SERVER_URL) {
+            sendReal({ type: 'message', text: 'Sent you a ' + gift + ' gift' });
+          } else {
+            strangerSays('A ' + gift + '? That is so sweet, thank you!', 700);
+          }
         });
 
         /* ----- Mode selector ----- */
@@ -1924,7 +1940,161 @@
           }, delay || 350);
         }
 
+        /* ----- Real chat server mode (only when CHAT_SERVER_URL is set) ----- */
+        function sendReal(payload) {
+          if (realSocket && realSocket.readyState === WebSocket.OPEN) {
+            realSocket.send(JSON.stringify(payload));
+            return true;
+          }
+          return false;
+        }
+        function realGenderValue(g) {
+          if (g === 'Male') return 'male';
+          if (g === 'Female') return 'female';
+          return 'unspecified';
+        }
+        function realGenderLabel(g) {
+          if (g === 'male') return 'Male';
+          if (g === 'female') return 'Female';
+          return 'Prefer not to say';
+        }
+        function showRealSearching(note) {
+          clearTimers();
+          setTyping(false);
+          state = 'searching';
+          hideSetup();
+          startPanel.style.display = 'none';
+          switchView('chat');
+          body.querySelectorAll('.msg, .sys').forEach(function (el) { el.remove(); });
+          currentRoom = null;
+          currentPeer = null;
+          currentThread = [];
+          avatar.textContent = '?';
+          avatar.classList.remove('live');
+          avatar.style.removeProperty('--av');
+          peerName.textContent = 'Searching…';
+          statusDot.className = 'dot search';
+          statusText.textContent = 'Looking for a stranger…';
+          input.disabled = true; sendBtn.disabled = true;
+          input.placeholder = 'Connecting…';
+          nextBtn.classList.remove('show');
+          stopBtn.classList.add('show');
+          stopBtn.textContent = 'Stop';
+          reportBtn.disabled = true; blockBtn.disabled = true;
+          friendBtn.disabled = true; giftBtn.disabled = true;
+          friendBtn.classList.remove('active');
+          giftRow.classList.remove('show');
+          if (note) sysMsg(note);
+        }
+        function joinRealQueue() {
+          var sent = sendReal({
+            type: 'join',
+            username: userProfile ? userProfile.name : 'Guest',
+            gender: realGenderValue(userProfile ? userProfile.gender : ''),
+            wantGender: prefs.want === 'Anyone' ? 'anyone' : realGenderValue(prefs.want),
+            interests: chosenInterests.slice(),
+            language: prefs.lang === 'Any language' ? '' : prefs.lang,
+            country: prefs.country === 'Anywhere' ? '' : prefs.country
+          });
+          realJoinPending = !sent;
+        }
+        function handleRealMessage(msg) {
+          if (msg.type === 'waiting') {
+            if (state !== 'searching' && state !== 'connected') return;
+            if (state === 'connected') showRealSearching('Looking for someone to chat with…');
+            return;
+          }
+          if (msg.type === 'paired' && msg.peer && state === 'searching') {
+            var color = AV_COLORS[Math.abs(msg.peer.username.split('').reduce(function (n, ch) { return n + ch.charCodeAt(0); }, 0)) % AV_COLORS.length];
+            currentPeer = {
+              name: msg.peer.username,
+              gender: realGenderLabel(msg.peer.gender),
+              color: color,
+              country: msg.peer.country || '',
+              lang: msg.peer.language || ''
+            };
+            currentThread = [];
+            state = 'connected';
+            setTyping(false);
+            avatar.textContent = currentPeer.name.charAt(0).toUpperCase();
+            avatar.classList.add('live');
+            avatar.style.setProperty('--av', color);
+            peerName.textContent = currentPeer.name;
+            statusDot.className = 'dot on';
+            statusText.textContent = 'Connected · ' + currentPeer.gender + (currentPeer.country ? ' · ' + currentPeer.country : '');
+            input.disabled = false; sendBtn.disabled = false;
+            input.placeholder = 'Type a message…';
+            nextBtn.classList.add('show');
+            stopBtn.classList.add('show');
+            reportBtn.disabled = false; blockBtn.disabled = false;
+            friendBtn.disabled = false; giftBtn.disabled = false;
+            var shared = (msg.sharedInterests || []).join(', ');
+            sysMsg(shared
+              ? 'Connected with ' + currentPeer.name + '. You both like ' + shared + '. Say hi!'
+              : 'Connected with ' + currentPeer.name + '. Say hi!');
+            input.focus({ preventScroll: true });
+            return;
+          }
+          if (msg.type === 'message' && state === 'connected') {
+            setTyping(false);
+            addMsg(String(msg.text || ''), 'them');
+            return;
+          }
+          if (msg.type === 'typing' && state === 'connected') {
+            setTyping(msg.isTyping === true);
+            return;
+          }
+          if (msg.type === 'partner_left') {
+            if (state !== 'connected' && state !== 'searching') return;
+            saveCurrentToInbox();
+            showRealSearching('Stranger left the chat. Looking for someone new…');
+            return;
+          }
+          if (msg.type === 'error') {
+            showToast(msg.message || 'Chat server error.');
+          }
+          // 'stopped' needs no action: the Stop button already reset the UI.
+        }
+        function startRealSearch() {
+          saveCurrentToInbox();
+          var filterBits = [];
+          if (prefs.want !== 'Anyone') filterBits.push(prefs.want);
+          if (prefs.country !== 'Anywhere') filterBits.push(prefs.country);
+          if (prefs.lang !== 'Any language') filterBits.push(prefs.lang);
+          showRealSearching(filterBits.length
+            ? 'Looking for someone to chat with… Filters on: ' + filterBits.join(' · ')
+            : 'Looking for someone to chat with…');
+          if (realSocket && realSocket.readyState === WebSocket.OPEN) { joinRealQueue(); return; }
+          if (realSocket && realSocket.readyState === WebSocket.CONNECTING) { realJoinPending = true; return; }
+          try {
+            realSocket = new WebSocket(CHAT_SERVER_URL);
+          } catch (e) {
+            endChat('Could not connect to the chat server. Please try again later.');
+            return;
+          }
+          realJoinPending = true;
+          realSocket.addEventListener('open', function () {
+            if (realJoinPending) joinRealQueue();
+          });
+          realSocket.addEventListener('message', function (event) {
+            var msg;
+            try { msg = JSON.parse(event.data); } catch (e) { return; }
+            handleRealMessage(msg);
+          });
+          realSocket.addEventListener('error', function () {
+            showToast('Chat server connection problem.');
+          });
+          realSocket.addEventListener('close', function () {
+            realSocket = null;
+            realJoinPending = false;
+            if (state === 'searching' || state === 'connected') {
+              endChat('Connection to the chat server was lost. Tap Start to try again.');
+            }
+          });
+        }
+
         function startSearch() {
+          if (CHAT_SERVER_URL) { startRealSearch(); return; }
           saveCurrentToInbox();
           clearTimers();
           setTyping(false);
@@ -2061,6 +2231,13 @@
             return;
           }
           if (state !== 'connected') return;
+          if (CHAT_SERVER_URL) {
+            sendReal({ type: 'message', text: text });
+            sendReal({ type: 'typing', isTyping: false });
+            addMsg(text, 'me');
+            input.value = '';
+            return;
+          }
           addMsg(text, 'me');
           input.value = '';
           var roll = Math.random();
@@ -2074,24 +2251,56 @@
           }
         });
 
+        input.addEventListener('input', function () {
+          if (!CHAT_SERVER_URL || state !== 'connected') return;
+          var now = Date.now();
+          if (now - lastTypingSent > 1000) {
+            lastTypingSent = now;
+            sendReal({ type: 'typing', isTyping: true });
+          }
+          clearTimeout(typingOffTimer);
+          typingOffTimer = setTimeout(function () {
+            sendReal({ type: 'typing', isTyping: false });
+          }, 2000);
+        });
+
         nextBtn.addEventListener('click', function () {
           if (state !== 'connected') return;
           showToast('Skipped — finding you a new stranger…');
+          if (CHAT_SERVER_URL) {
+            sendReal({ type: 'next' });
+            saveCurrentToInbox();
+            showRealSearching('Looking for someone to chat with…');
+            return;
+          }
           startSearch();
         });
         stopBtn.addEventListener('click', function () {
           if (state === 'idle') return;
           if (state === 'group') { endChat('You left the room. Pick another room or start a one-to-one chat!'); return; }
+          if (CHAT_SERVER_URL) sendReal({ type: 'stop' });
           endChat('Chat ended. Thanks for stopping by!');
         });
         reportBtn.addEventListener('click', function () {
           if (state !== 'connected') return;
           showToast('Stranger reported. Finding you someone new…');
+          if (CHAT_SERVER_URL) {
+            sendReal({ type: 'report' });
+            saveCurrentToInbox();
+            showRealSearching('Looking for someone to chat with…');
+            return;
+          }
           startSearch();
         });
         blockBtn.addEventListener('click', function () {
           if (state !== 'connected') return;
           showToast('Stranger blocked. You will never be matched again.');
+          if (CHAT_SERVER_URL) {
+            sendReal({ type: 'block' });
+            saveCurrentToInbox();
+            showRealSearching('Looking for someone to chat with…');
+            return;
+          }
           startSearch();
         });
 

@@ -1,0 +1,325 @@
+'use strict';
+
+/*
+ * Chat with Strangers — anonymous one-to-one random matching server.
+ *
+ * Protocol (JSON over WebSocket):
+ *   Client -> server:
+ *     { type: 'join', username, gender, wantGender, interests, language, country }
+ *       gender:     'male' | 'female' | 'unspecified'
+ *       wantGender: 'anyone' | 'male' | 'female'
+ *     { type: 'message', text }
+ *     { type: 'typing', isTyping: true|false }
+ *     { type: 'next' }    leave partner, go back to the queue
+ *     { type: 'stop' }    leave partner and the queue
+ *     { type: 'block' }   leave partner, never rematch them this session, requeue
+ *     { type: 'report' }  same as block, plus an in-memory report count
+ *   Server -> client:
+ *     { type: 'waiting' }
+ *     { type: 'paired', peer: { username, gender, interests, language, country }, sharedInterests }
+ *     { type: 'message', text }
+ *     { type: 'typing', isTyping }
+ *     { type: 'partner_left', reason: 'next'|'stop'|'disconnect'|'block'|'report' }
+ *     { type: 'stopped' }
+ *     { type: 'error', message }
+ *
+ * Privacy/safety: chat content is relayed only between the two paired
+ * sockets. Nothing is stored or logged — no messages, no usernames.
+ */
+
+const http = require('http');
+const { WebSocketServer, WebSocket } = require('ws');
+
+const PORT = Number(process.env.PORT) || 3000;
+const MAX_MESSAGE_LENGTH = 500;
+const MAX_USERNAME_LENGTH = 20;
+const MAX_INTERESTS = 10;
+const RATE_LIMIT_COUNT = 20; // chat messages...
+const RATE_LIMIT_WINDOW_MS = 10_000; // ...per 10 seconds, per connection
+const TYPING_MIN_INTERVAL_MS = 300;
+
+const GENDERS = new Set(['male', 'female', 'unspecified']);
+const WANTS = new Set(['anyone', 'male', 'female']);
+
+let nextId = 1;
+const clients = new Set(); // every connected client object
+const queue = []; // clients waiting for a partner, oldest first
+
+function send(client, payload) {
+  if (client.ws.readyState === WebSocket.OPEN) {
+    client.ws.send(JSON.stringify(payload));
+  }
+}
+
+function cleanText(value, maxLength) {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLength);
+}
+
+function parseProfile(msg) {
+  const username = cleanText(msg.username, MAX_USERNAME_LENGTH);
+  if (!/^[A-Za-z0-9_]{2,20}$/.test(username)) return null;
+
+  const gender = GENDERS.has(msg.gender) ? msg.gender : 'unspecified';
+  const wantGender = WANTS.has(msg.wantGender) ? msg.wantGender : 'anyone';
+
+  let interests = [];
+  if (Array.isArray(msg.interests)) {
+    interests = [...new Set(
+      msg.interests
+        .map((item) => cleanText(item, 30))
+        .filter(Boolean)
+    )].slice(0, MAX_INTERESTS);
+  }
+
+  return {
+    username,
+    gender,
+    wantGender,
+    interests,
+    language: cleanText(msg.language, 30),
+    country: cleanText(msg.country, 40),
+  };
+}
+
+function genderOk(want, gender) {
+  return want === 'anyone' || want === gender;
+}
+
+function compatible(a, b) {
+  if (a === b || a.partner || b.partner) return false;
+  if (a.blocked.has(b.id) || b.blocked.has(a.id)) return false;
+  if (!genderOk(a.profile.wantGender, b.profile.gender)) return false;
+  if (!genderOk(b.profile.wantGender, a.profile.gender)) return false;
+  // Language/country: if both named a specific one, they must agree.
+  if (a.profile.language && b.profile.language &&
+      a.profile.language.toLowerCase() !== b.profile.language.toLowerCase()) return false;
+  if (a.profile.country && b.profile.country &&
+      a.profile.country.toLowerCase() !== b.profile.country.toLowerCase()) return false;
+  return true;
+}
+
+function sharedInterests(a, b) {
+  const bSet = new Set(b.profile.interests.map((i) => i.toLowerCase()));
+  return a.profile.interests.filter((i) => bSet.has(i.toLowerCase()));
+}
+
+function publicProfile(profile) {
+  return {
+    username: profile.username,
+    gender: profile.gender,
+    interests: profile.interests,
+    language: profile.language,
+    country: profile.country,
+  };
+}
+
+function removeFromQueue(client) {
+  const index = queue.indexOf(client);
+  if (index !== -1) queue.splice(index, 1);
+}
+
+function pair(a, b) {
+  removeFromQueue(a);
+  removeFromQueue(b);
+  a.partner = b;
+  b.partner = a;
+  const shared = sharedInterests(a, b);
+  send(a, { type: 'paired', peer: publicProfile(b.profile), sharedInterests: shared });
+  send(b, { type: 'paired', peer: publicProfile(a.profile), sharedInterests: shared });
+}
+
+/* Put a client in the queue, pairing immediately if someone compatible
+ * is already waiting (most shared interests wins, then longest waiting). */
+function enqueue(client, { excludeId = null } = {}) {
+  if (client.partner || queue.includes(client)) return;
+  let best = null;
+  let bestShared = -1;
+  for (const waiting of queue) {
+    if (waiting.id === excludeId) continue; // just left them via Next/Block/Report
+    if (!compatible(client, waiting)) continue;
+    const shared = sharedInterests(client, waiting).length;
+    if (shared > bestShared) {
+      best = waiting;
+      bestShared = shared;
+    }
+  }
+  if (best) {
+    pair(client, best);
+  } else {
+    queue.push(client);
+    send(client, { type: 'waiting' });
+  }
+}
+
+/* End the current pairing. The partner is told why and put back in the
+ * queue (unless they have disconnected). */
+function unpair(client, reason, { requeuePartner = true } = {}) {
+  const partner = client.partner;
+  client.partner = null;
+  if (!partner) return null;
+  partner.partner = null;
+  send(partner, { type: 'partner_left', reason });
+  if (requeuePartner && clients.has(partner)) enqueue(partner);
+  return partner;
+}
+
+function handleJoin(client, msg) {
+  const profile = parseProfile(msg);
+  if (!profile) {
+    send(client, { type: 'error', message: 'Please choose a username (2-20 letters, numbers or _).' });
+    return;
+  }
+  // Re-joining while paired/queued starts fresh with the new profile.
+  const previousPartnerId = client.partner ? client.partner.id : null;
+  unpair(client, 'next');
+  removeFromQueue(client);
+  client.profile = profile;
+  enqueue(client, { excludeId: previousPartnerId });
+}
+
+function handleMessage(client, msg) {
+  if (!client.partner) {
+    send(client, { type: 'error', message: 'You are not connected to a stranger yet.' });
+    return;
+  }
+  const text = typeof msg.text === 'string' ? msg.text.trim() : '';
+  if (!text) return;
+  if (text.length > MAX_MESSAGE_LENGTH) {
+    send(client, { type: 'error', message: `Messages can be at most ${MAX_MESSAGE_LENGTH} characters.` });
+    return;
+  }
+  const now = Date.now();
+  client.messageTimes = client.messageTimes.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (client.messageTimes.length >= RATE_LIMIT_COUNT) {
+    send(client, { type: 'error', message: 'You are sending messages too fast. Please slow down.' });
+    return;
+  }
+  client.messageTimes.push(now);
+  send(client.partner, { type: 'message', text });
+}
+
+function handleTyping(client, msg) {
+  if (!client.partner) return;
+  const now = Date.now();
+  if (now - client.lastTypingAt < TYPING_MIN_INTERVAL_MS) return;
+  client.lastTypingAt = now;
+  send(client.partner, { type: 'typing', isTyping: msg.isTyping === true });
+}
+
+function handleLeave(client, action) {
+  removeFromQueue(client);
+  if (action === 'block' || action === 'report') {
+    const partner = client.partner;
+    if (partner) {
+      // Neither side is rematched with the other for this session.
+      client.blocked.add(partner.id);
+      partner.blocked.add(client.id);
+      if (action === 'report') partner.reports += 1;
+    }
+  }
+  const previousPartnerId = client.partner ? client.partner.id : null;
+  unpair(client, action);
+  if (action === 'stop') {
+    send(client, { type: 'stopped' });
+  } else if (client.profile) {
+    enqueue(client, { excludeId: previousPartnerId });
+  }
+}
+
+const server = http.createServer((req, res) => {
+  if (req.method === 'GET' && req.url === '/health') {
+    const body = JSON.stringify({
+      ok: true,
+      online: clients.size,
+      waiting: queue.length,
+    });
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': 'no-store',
+    });
+    res.end(body);
+    return;
+  }
+  res.writeHead(200, { 'Content-Type': 'text/plain' });
+  res.end('Chat with Strangers server is running. Connect by WebSocket.\n');
+});
+
+const wss = new WebSocketServer({ server, maxPayload: 4096 });
+
+wss.on('connection', (ws) => {
+  const client = {
+    id: nextId++,
+    ws,
+    profile: null,
+    partner: null,
+    blocked: new Set(),
+    reports: 0,
+    messageTimes: [],
+    lastTypingAt: 0,
+    alive: true,
+  };
+  clients.add(client);
+
+  ws.on('pong', () => { client.alive = true; });
+
+  ws.on('message', (data) => {
+    let msg;
+    try {
+      msg = JSON.parse(data.toString());
+    } catch {
+      send(client, { type: 'error', message: 'Invalid message.' });
+      return;
+    }
+    if (!msg || typeof msg.type !== 'string') return;
+    switch (msg.type) {
+      case 'join': handleJoin(client, msg); break;
+      case 'message': handleMessage(client, msg); break;
+      case 'typing': handleTyping(client, msg); break;
+      case 'next':
+      case 'stop':
+      case 'block':
+      case 'report':
+        handleLeave(client, msg.type);
+        break;
+      default:
+        send(client, { type: 'error', message: 'Unknown message type.' });
+    }
+  });
+
+  const cleanup = () => {
+    if (!clients.has(client)) return;
+    clients.delete(client);
+    removeFromQueue(client);
+    unpair(client, 'disconnect');
+  };
+  ws.on('close', cleanup);
+  ws.on('error', cleanup);
+});
+
+// Drop dead connections so their partners are not left hanging.
+const heartbeat = setInterval(() => {
+  for (const client of clients) {
+    if (!client.alive) {
+      client.ws.terminate();
+      continue;
+    }
+    client.alive = false;
+    if (client.ws.readyState === WebSocket.OPEN) client.ws.ping();
+  }
+}, 30_000);
+heartbeat.unref();
+
+server.listen(PORT, () => {
+  console.log(`Chat server listening on port ${PORT} (health: /health)`);
+});
+
+for (const signal of ['SIGTERM', 'SIGINT']) {
+  process.on(signal, () => {
+    clearInterval(heartbeat);
+    for (const client of clients) client.ws.close(1001, 'Server shutting down');
+    wss.close(() => server.close(() => process.exit(0)));
+    setTimeout(() => process.exit(0), 5000).unref();
+  });
+}

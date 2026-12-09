@@ -1,0 +1,1 @@
+{"dependencies":{"ws":"^8.18.0"},"description":"Anonymous one-to-one random matching WebSocket server for Chat with Strangers","engines":{"node":">=18"},"main":"server.js","name":"talk-to-someone-chat-server","private":true,"scripts":{"start":"node server.js","test":"node test-server.js"},"version":"1.0.0"}
