@@ -758,6 +758,14 @@
       .ad-rail { min-height: 250px; }
       .ad-inchat { min-height: 90px; margin-bottom: 14px; background: #fff; border-color: #c4b5fd; }
       .ad-inchat strong { color: #3b1470; }
+      .ad-mobile-banner { min-height: 72px; margin-bottom: 12px; padding: 14px 14px 12px; }
+      .ad-native { min-height: 120px; margin-top: 34px; }
+      .ad-halfpage { min-height: 300px; margin-top: 14px; }
+      .ad-prefooter { min-height: 110px; margin-top: 34px; }
+      .ad-footer { min-height: 100px; margin: 18px auto 0; max-width: 1120px; }
+      .ad-chat-side { min-height: 210px; background: #fff; border-color: #c4b5fd; margin: 0; }
+      .ad-chat-side strong { color: #3b1470; }
+      .ad-slot { max-width: 100%; }
       .ad-formats { margin-top: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
       @media (max-width: 820px) { .ad-formats { grid-template-columns: 1fr 1fr; } }
       @media (max-width: 520px) { .ad-formats { grid-template-columns: 1fr; } }
@@ -841,6 +849,9 @@
     </header>
 
     <main class="wrap">
+      <!-- AD SLOT: hero-bottom — paste your approved ad network code inside this slot -->
+      <aside class="ad-slot ad-infeed" aria-label="Advertisement" data-ad-format="leaderboard" data-ad-slot="hero-bottom" style="margin-top:26px"><span class="ad-label">Advertisement</span><span class="ad-size">Leaderboard · Responsive</span><strong>Ad space — below the hero</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code. No ad is loaded here yet.</small></aside>
+
       <section id="rooms" class="lv-sec">
         <div class="lv-head">
           <h2>Tonight&rsquo;s rooms are already talking</h2>
@@ -876,6 +887,9 @@
           </div>
         </div>
       </section>
+
+      <!-- AD SLOT: infeed-3 — paste your approved ad network code inside this slot -->
+      <aside class="ad-slot ad-infeed" aria-label="Advertisement" data-ad-format="in-feed" data-ad-slot="infeed-3"><span class="ad-label">Advertisement</span><span class="ad-size">In-feed · Responsive</span><strong>Ad space — in-feed</strong><small>Placeholder slot between sections, ready for the site owner&rsquo;s approved ad code.</small></aside>
 
       <section id="how" class="lv-sec">
         <div class="lv-head">
@@ -936,6 +950,9 @@
         </div>
       </section>
 
+      <!-- AD SLOT: native-safety-faq — paste your approved ad network code inside this slot -->
+      <aside class="ad-slot ad-native" aria-label="Advertisement" data-ad-format="native" data-ad-slot="native-safety-faq"><span class="ad-label">Advertisement</span><span class="ad-size">Native · Responsive</span><strong>Ad space — native</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code. No ad is loaded here yet.</small></aside>
+
       <section id="faq" class="lv-sec">
         <div class="lv-head">
           <h2>Before you ask</h2>
@@ -972,10 +989,13 @@
         </div>
       </section>
 
+      <!-- AD SLOT: infeed-faq-advertise — paste your approved ad network code inside this slot -->
+      <aside class="ad-slot ad-infeed" aria-label="Advertisement" data-ad-format="in-page-push" data-ad-slot="infeed-faq-advertise"><span class="ad-label">Advertisement</span><span class="ad-size">In-page push · Responsive</span><strong>Ad space — in-page push</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code. No ad is loaded here yet.</small></aside>
+
       <section id="advertise" class="lv-sec">
         <div class="lv-head">
-          <h2>Ad spaces on this site</h2>
-          <p>This page carries several clearly labelled ad spaces in different sizes and positions, so one visitor can see ads in more than one place without the chat ever becoming hard to use. Every space below is an empty placeholder until the site owner pastes in code from an approved ad network — no advertiser, earnings or publisher ID is claimed here.</p>
+          <h2>Ad spaces on this site — 18 slots in total</h2>
+          <p>This site carries 18 clearly labelled ad spaces in different sizes and positions across the landing page and the chat page, so one visitor can see ads in more than one place without the chat ever becoming hard to use. Every space is an empty placeholder until the site owner pastes in code from an approved ad network — no advertiser, earnings, publisher ID or zone ID is claimed here.</p>
         </div>
         <div class="ad-formats">
           <div class="ad-format"><span class="ad-size">Top banner</span><h3>Leaderboard banner</h3><p>The wide banner at the very top of this page, above the hero — the first ad space every visitor passes.</p></div>
@@ -983,10 +1003,14 @@
           <div class="ad-format"><span class="ad-size">Sidebar / rail</span><h3>Side rail space</h3><p>A tall rail space on the chat page, beside the conversation — sized for a standard rectangle ad.</p></div>
           <div class="ad-format"><span class="ad-size">In-chat</span><h3>Above the chat app</h3><p>A slim banner on the chat page itself, above the chat window, kept clear of the message box.</p></div>
           <div class="ad-format"><span class="ad-size">Sticky mobile</span><h3>Sticky bottom bar</h3><p>A small sticky bar at the bottom on this landing page only. It can be closed, and it hides itself on the chat page so it never covers typing.</p></div>
-          <div class="ad-format"><span class="ad-size">Owner setup</span><h3>Your network, your code</h3><p>Each slot is marked in the page code with an &ldquo;AD SLOT&rdquo; comment and a data-ad-slot name, so approved ad code can be pasted straight in at launch.</p></div>
+          <div class="ad-format"><span class="ad-size">Native / in-page push</span><h3>Native &amp; push-style spaces</h3><p>Native and in-page-push placeholders sit between Safety, FAQ and this section — ready for Monetag In-Page Push or Native Banner code.</p></div>
+          <div class="ad-format"><span class="ad-size">Half page</span><h3>Half-page space</h3><p>A tall half-page placeholder below, plus a mobile banner and a sidebar rectangle on the chat page.</p></div>
+          <div class="ad-format"><span class="ad-size">Owner setup</span><h3>Your network, your code</h3><p>Each of the 18 slots is marked in the page code with an &ldquo;AD SLOT&rdquo; comment and a unique data-ad-slot name, so approved ad code can be pasted straight in at launch.</p></div>
         </div>
         <!-- AD SLOT: rail-landing — paste your approved ad network code inside this slot -->
         <aside class="ad-slot ad-infeed" aria-label="Advertisement" data-ad-format="rectangle" data-ad-slot="rail-landing" style="min-height:250px"><span class="ad-label">Advertisement</span><span class="ad-size">Rectangle · 300 × 250</span><strong>Ad space — rectangle</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code.</small></aside>
+        <!-- AD SLOT: half-page-landing — paste your approved ad network code inside this slot -->
+        <aside class="ad-slot ad-halfpage" aria-label="Advertisement" data-ad-format="half-page" data-ad-slot="half-page-landing"><span class="ad-label">Advertisement</span><span class="ad-size">Half page · 300 × 600</span><strong>Ad space — half page</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code. No ad is loaded here yet.</small></aside>
       </section>
 
       <section id="compare" class="lv-sec">
@@ -1004,11 +1028,17 @@
         </div>
       </section>
 
+      <!-- AD SLOT: infeed-compare — paste your approved ad network code inside this slot -->
+      <aside class="ad-slot ad-infeed" aria-label="Advertisement" data-ad-format="in-feed" data-ad-slot="infeed-compare"><span class="ad-label">Advertisement</span><span class="ad-size">In-feed · Responsive</span><strong>Ad space — in-feed</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code.</small></aside>
+
       <div class="lv-final">
         <h2>The next person you talk to is not in your life yet.</h2>
         <p>They might stay for four messages or become a friend in your Inbox. Either way, it starts with one tap.</p>
         <button type="button" data-start>Start chatting — it is free</button>
       </div>
+
+      <!-- AD SLOT: pre-footer — paste your approved ad network code inside this slot -->
+      <aside class="ad-slot ad-prefooter" aria-label="Advertisement" data-ad-format="leaderboard" data-ad-slot="pre-footer"><span class="ad-label">Advertisement</span><span class="ad-size">Leaderboard · Responsive</span><strong>Ad space — above the footer</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code. No ad is loaded here yet.</small></aside>
     </main>
 
     <footer>
@@ -1021,11 +1051,15 @@
         </nav>
       </div>
     </footer>
+    <!-- AD SLOT: footer-bottom — paste your approved ad network code inside this slot -->
+    <div class="ad-wrap" style="padding-bottom:22px"><aside class="ad-slot ad-footer" aria-label="Advertisement" data-ad-format="leaderboard" data-ad-slot="footer-bottom"><span class="ad-label">Advertisement</span><span class="ad-size">Leaderboard · Responsive</span><strong>Ad space — footer banner</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code. No ad is loaded here yet.</small></aside></div>
     </div><!-- /landingPage -->
     <!-- ============ CHAT PAGE — purple three-column app, separate from landing ============ -->
     <div class="page" id="chatPage" hidden>
       <div class="chat-stage">
         <p class="chat-demo-note"><b>Demo chat page.</b> Create a chat name, pick Male or Female, then chat — Inbox, friends and groups below are samples. Live matching with real people switches on after hosting.</p>
+        <!-- AD SLOT: chat-mobile-banner — paste your approved ad network code inside this slot -->
+        <aside class="ad-slot ad-inchat ad-mobile-banner" aria-label="Advertisement" data-ad-format="mobile-banner" data-ad-slot="chat-mobile-banner"><span class="ad-label">Advertisement</span><span class="ad-size">Mobile banner · 320 × 50</span><strong>Ad space — mobile banner</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code.</small></aside>
         <!-- AD SLOT: in-chat-top — paste your approved ad network code inside this slot -->
         <aside class="ad-slot ad-inchat" aria-label="Advertisement" data-ad-format="in-chat-banner" data-ad-slot="in-chat-top"><span class="ad-label">Advertisement</span><span class="ad-size">In-chat banner · Responsive</span><strong>Ad space — above the chat</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code.</small></aside>
         <div class="chat-app">
@@ -1077,6 +1111,8 @@
               <div class="side-scroll" id="sideGroupList"></div>
               <p class="list-note">Sample demo groups — tap one to join the room.</p>
             </section>
+            <!-- AD SLOT: chat-sidebar-rectangle — paste your approved ad network code inside this slot -->
+            <aside class="ad-slot ad-chat-side" aria-label="Advertisement" data-ad-format="rectangle" data-ad-slot="chat-sidebar-rectangle"><span class="ad-label">Advertisement</span><span class="ad-size">Rectangle · 300 × 250</span><strong>Ad space — chat sidebar</strong><small>Placeholder slot beside the chats list, clear of the message box. Ready for the site owner&rsquo;s approved ad code.</small></aside>
           </div>
 
           <section class="open-chat" id="chatCard" aria-label="Open chat">
@@ -1263,6 +1299,8 @@
         </div>
         <!-- AD SLOT: chat-page-bottom — paste your approved ad network code inside this slot -->
         <aside class="ad-slot ad-inchat" aria-label="Advertisement" data-ad-format="leaderboard" data-ad-slot="chat-page-bottom" style="margin:14px 0 0"><span class="ad-label">Advertisement</span><span class="ad-size">Leaderboard · Responsive</span><strong>Ad space — below the chat</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code.</small></aside>
+        <!-- AD SLOT: chat-bottom-native — paste your approved ad network code inside this slot -->
+        <aside class="ad-slot ad-inchat" aria-label="Advertisement" data-ad-format="native" data-ad-slot="chat-bottom-native" style="margin:12px 0 0"><span class="ad-label">Advertisement</span><span class="ad-size">Native · Responsive</span><strong>Ad space — below the chat, native</strong><small>Placeholder slot, ready for the site owner&rsquo;s approved ad code. No ad is loaded here yet.</small></aside>
         <p class="chat-page-note">18+ only · Never share personal information · Tap Next for a new stranger, or Block and Report anytime.</p>
       </div>
     </div>

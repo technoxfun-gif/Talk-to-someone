@@ -10,7 +10,7 @@ Free anonymous one-to-one chat website design.
 - Inbox, friends, group rooms, interests, filters, gifts and Karma
 - Next, Stop, Block and Report controls
 - Safety rules and FAQ
-- 7 labelled ad-space placeholders in different formats, ready for the owner's approved ad network code
+- 18 labelled ad-space placeholders in different formats, ready for the owner's approved ad network code
 - SEO title, meta description, Open Graph/Twitter tags and Schema.org structured data
 
 ## Important launch notes
