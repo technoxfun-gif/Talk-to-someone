@@ -849,7 +849,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-label text-label-sm text-on-cobalt-stage uppercase" id="searchStatusLine">Scanning the world for someone free…</span>
           <h2 class="font-title text-title-md text-on-cobalt-stage">Waiting for a stranger or Milo AI</h2>
           <p class="font-body text-body-md text-light-on-surface-variant"><span id="searchOnline">…</span> peers online • Nothing is stored.</p>
-          <p class="font-label text-label-sm text-light-on-surface-variant">🤖 Milo AI in <span id="searchTimer">60s</span></p>
+          <p class="font-label text-label-sm text-light-on-surface-variant">⏱️ Searching <span id="searchTimer">0s / 60s</span> · Milo AI at 60s</p>
           <div class="search-progress"><i id="searchProgressBar"></i></div>
           <button type="button" id="miloFallbackBtn" class="self-start px-gutter-md py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🤖 No one active? Chat with Milo AI</button>
           <p class="font-body text-body-md text-light-on-surface-variant" id="searchTip">💡 Tip: Never share your real name, number or address.</p>
@@ -1930,7 +1930,7 @@ function swapText(el,text){
 function tickSearch(){
   if(!searchStartedAt)return;
   var secs=Math.floor((Date.now()-searchStartedAt)/1000);
-  var timer=$('searchTimer');if(timer)timer.textContent=Math.max(0,60-secs)+'s';
+  var timer=$('searchTimer');if(timer)timer.textContent=Math.min(60,secs)+'s / 60s';
   var bar=$('searchProgressBar');
   if(bar)bar.style.width=Math.min(100,secs/60*100)+'%';
   var online=$('searchOnline'),count=$('onlineCount');
