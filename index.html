@@ -61,911 +61,335 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-stage': '#3D4BFF',
+        'on-cobalt-stage': '#FFFFFF',
+        'cobalt-deep': '#2A34B8',
+        'coral-hero': '#D9342E',
+        'on-coral-hero': '#FFFFFF',
+        'solar-amber': '#F0C419',
+        'on-solar-amber': '#14121D',
+        'mint-accent': '#4CE0B3',
+        'on-mint-accent': '#14121D',
+        'violet-stage': '#2E258E',
+        'on-violet-stage': '#FFFFFF',
+        'ink-dark': '#14121D',
+        'light-primary': '#3D4BFF',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#D9342E',
+        'light-on-secondary': '#FFFFFF',
+        'light-surface': '#3D4BFF',
+        'light-surface-container-low': '#3340E8',
+        'light-surface-container': '#2A34B8',
+        'light-on-surface': '#FFFFFF',
+        'light-on-surface-variant': '#E0E4FF',
+        'light-outline': '#7D88FF',
+        'light-outline-variant': '#5C68FF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '320ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 <style>
-/* Original theme: sunset-silhouette poster meets sticker collage.
-   No reference artwork, logos, characters or text are reproduced. */
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;overflow-x:hidden}
-body{
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#241014;min-height:100dvh;
-  background:
-    radial-gradient(circle at 12% 8%,rgba(255,183,3,.28),transparent 26rem),
-    radial-gradient(circle at 92% 22%,rgba(255,79,163,.18),transparent 24rem),
-    radial-gradient(rgba(58,13,22,.10) 1px,transparent 1.4px),
-    linear-gradient(180deg,#fff3d6,#fff8e7 42%,#ffe9c9);
-  background-size:auto,auto,22px 22px,auto;
-}
-a{color:#9a3412}
-button,input,select,textarea{font:inherit}
-button{min-height:44px}
-:focus-visible{outline:3px solid #16a34a;outline-offset:3px}
-img,video{max-width:100%}
-main{position:relative;z-index:1;animation:viewIn .35s ease both}
-@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-
-/* Sticker doodles around the page edges (desktop only, never over content) */
-.doodles{display:none}
-@media(min-width:980px){
-  .doodles{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-  .doodles span{position:absolute;background:#fff;border:3px solid #241014;border-radius:16px;padding:8px 10px;font-size:1.55rem;line-height:1;box-shadow:5px 5px 0 #241014}
-  .doodles span:nth-child(1){left:18px;top:120px;transform:rotate(-9deg);background:#bbf7d0}
-  .doodles span:nth-child(2){right:20px;top:150px;transform:rotate(8deg);background:#fde68a}
-  .doodles span:nth-child(3){left:26px;bottom:110px;transform:rotate(7deg);background:#fbcfe8}
-  .doodles span:nth-child(4){right:28px;bottom:90px;transform:rotate(-7deg);background:#bae6fd}
-  .doodles span:nth-child(5){left:14px;top:46%;transform:rotate(11deg);background:#fed7aa}
-  .doodles span:nth-child(6){right:14px;top:52%;transform:rotate(-11deg);background:#d9f99d}
-}
-
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1080px;margin:0 auto;padding:12px 16px;background:rgba(255,248,231,.94);backdrop-filter:blur(10px);border-bottom:3px solid #241014}
-.logo{font-weight:950;font-size:1.08rem;letter-spacing:.02em;text-transform:uppercase;color:#3a0d16;white-space:nowrap}
-.logo span{color:#15803d;background:#bbf7d0;border:2px solid #241014;border-radius:8px;padding:1px 7px;box-shadow:3px 3px 0 #241014;display:inline-block;transform:rotate(-1.5deg)}
-.online{font-size:.82rem;font-weight:700;color:#3a0d16;background:#fff;border:2.5px solid #241014;border-radius:999px;padding:7px 11px;white-space:nowrap;box-shadow:3px 3px 0 #241014}
-.online b{color:#16a34a}
-
-/* Hero: original layered sunset illustration */
-.hero{position:relative;overflow:hidden;isolation:isolate;max-width:900px;margin:18px auto 10px;text-align:center;padding:52px 22px 34px;border:3.5px solid #241014;border-radius:28px;color:#3a0d16;background:#ff9e2c;box-shadow:9px 9px 0 #241014}
-.hero-art{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.hero>*:not(.hero-art){position:relative;z-index:1}
-.hero h1{font-family:"Arial Black",system-ui,sans-serif;font-weight:950;text-transform:uppercase;font-size:clamp(1.95rem,6.4vw,3.45rem);line-height:1.04;margin:0 auto 16px;letter-spacing:.01em;max-width:700px;color:#3a0d16;text-shadow:3px 3px 0 rgba(255,243,214,.85)}
-.hero h1 span{color:#14532d;background:#2ee66b;border:3px solid #241014;border-radius:14px;padding:0 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone;box-shadow:5px 5px 0 #241014;display:inline-block;transform:rotate(-1.2deg);text-shadow:none}
-.hero p{color:#3a0d16;font-weight:650;font-size:1.04rem;line-height:1.55;margin:0 auto 24px;max-width:560px;background:rgba(255,248,231,.94);border:3px solid #241014;border-radius:16px;padding:13px 18px;box-shadow:6px 6px 0 #241014;transform:rotate(-.6deg)}
-.random-btn{position:relative;background:#2ee66b;color:#10240f;border:3.5px solid #241014;border-radius:18px;padding:17px 42px;font-size:1.2rem;font-weight:950;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;box-shadow:7px 7px 0 #241014;transition:transform .15s,box-shadow .15s}
-.random-btn:hover{transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:10px 10px 0 #241014}
-.random-btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 #241014}
-.fine{color:#fff3d6;font-size:.88rem;margin:16px auto 0;font-weight:800;text-shadow:2px 2px 0 #241014}
-
-.nav-btns{display:flex;gap:11px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-.nav-btn{display:inline-flex;align-items:center;justify-content:center;background:#fff8e7;border:3px solid #241014;color:#3a0d16;border-radius:16px;padding:12px 20px;font-weight:900;cursor:pointer;text-decoration:none;box-shadow:5px 5px 0 #241014;transition:transform .15s,box-shadow .15s}
-.nav-btn:hover{transform:translate(-2px,-2px) rotate(-.7deg);box-shadow:8px 8px 0 #241014}
-.nav-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #241014}
-.feature-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:700px;margin:24px auto 0}
-.feature-grid .nav-btn{border-radius:18px;padding:14px 6px;min-height:68px;color:#241014;font-size:.92rem;line-height:1.25}
-.feature-grid .nav-btn:nth-child(1){background:#7dd3fc;transform:rotate(-1.6deg)}
-.feature-grid .nav-btn:nth-child(2){background:#86efac;transform:rotate(1.3deg)}
-.feature-grid .nav-btn:nth-child(3){background:#f9a8d4;transform:rotate(-1.1deg)}
-.feature-grid .nav-btn:nth-child(4){background:#fdba74;transform:rotate(1.6deg)}
-.feature-grid .nav-btn:nth-child(5){background:#c4b5fd;transform:rotate(-1.4deg)}
-.feature-grid .nav-btn:hover{transform:translate(-2px,-3px) rotate(0)}
-.badge{background:#dc2626;color:#fff;border:2px solid #241014;border-radius:999px;padding:0 7px;font-size:.75rem;margin-left:6px}
-
-.cards{max-width:1080px;margin:26px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#fff8e7;border:3px solid #241014;border-radius:20px;padding:20px;box-shadow:7px 7px 0 #241014;transition:transform .16s,box-shadow .16s}
-.card:nth-child(1){transform:rotate(-.8deg);background:#fff7ed}
-.card:nth-child(2){transform:rotate(.7deg);background:#f0fdf4}
-.card:nth-child(3){transform:rotate(-.5deg);background:#fdf2f8}
-.card:hover{transform:rotate(0) translate(-2px,-3px);box-shadow:10px 10px 0 #241014}
-.card h3{margin:0 0 8px;text-transform:uppercase;letter-spacing:.02em}
-.card p{margin:0;color:#5b2a2a;line-height:1.55;font-size:.95rem}
-.section{max-width:760px;margin:20px auto;padding:24px 22px;background:#fff8e7;border:3px solid #241014;border-radius:22px;box-shadow:8px 8px 0 #241014}
-.section h2{margin:0 0 12px;color:#3a0d16;text-transform:uppercase;letter-spacing:.02em}
-.section h3{margin:22px 0 10px}
-details{background:#fff;border:2.5px solid #241014;border-radius:15px;padding:6px 17px;margin-bottom:11px;box-shadow:4px 4px 0 rgba(36,16,20,.9)}
-summary{font-weight:850;cursor:pointer;padding:10px 0;min-height:44px;display:flex;align-items:center}
-details p{color:#5b2a2a;line-height:1.6}
-footer{text-align:center;color:#6b2d2d;font-weight:700;font-size:.86rem;padding:28px 20px 42px}
-.hidden{display:none!important}
-
-.panel{max-width:560px;margin:20px auto 42px;background:#fff8e7;border:3px solid #241014;border-radius:24px;padding:27px 24px;box-shadow:9px 9px 0 #241014}
-.panel h2{margin:0 0 6px;text-align:center;text-transform:uppercase;color:#3a0d16}
-.panel .sub{text-align:center;color:#6b2d2d;margin:0 0 18px}
-label.fl{display:block;font-weight:850;font-size:.9rem;margin:16px 0 8px}
-input[type=text],select,textarea{width:100%;padding:13px 14px;border:2.5px solid #241014;border-radius:14px;font-size:1rem;background:#fff;color:#241014;box-shadow:3px 3px 0 rgba(36,16,20,.85)}
-textarea{font-family:inherit;resize:vertical}
-.row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.pill{padding:12px 6px;border:2.5px solid #241014;background:#fff;border-radius:14px;font-weight:850;cursor:pointer;color:#241014;box-shadow:4px 4px 0 #241014;transition:transform .13s,box-shadow .13s}
-.pill:hover{transform:translate(-1px,-1px)}
-.pill[aria-pressed=true]{background:#2ee66b;color:#10240f;transform:rotate(-1deg)}
-.chips{display:flex;flex-wrap:wrap;gap:9px}
-.chip{min-height:44px;padding:9px 15px;border:2.5px solid #241014;background:#fff;border-radius:999px;font-weight:750;cursor:pointer;color:#241014;box-shadow:3px 3px 0 #241014}
-.chip[aria-pressed=true]{background:#fdba74}
-.err{color:#b91c1c;font-weight:700;font-size:.87rem;display:none;margin-top:6px}.err.show{display:block}
-.hint{color:#6b2d2d;font-size:.89rem;line-height:1.55}
-.big-btn{width:100%;margin-top:22px;background:#2ee66b;color:#10240f;border:3px solid #241014;border-radius:16px;padding:16px;font-size:1.05rem;font-weight:950;text-transform:uppercase;letter-spacing:.02em;cursor:pointer;box-shadow:6px 6px 0 #241014;transition:transform .14s,box-shadow .14s}
-.big-btn:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 #241014}
-.big-btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #241014}
-.ghost-btn{width:100%;margin-top:12px;background:#fff;color:#3a0d16;border:2.5px solid #241014;border-radius:16px;padding:13px;font-weight:850;cursor:pointer;box-shadow:4px 4px 0 #241014}
-.check-row{display:flex;align-items:center;gap:10px;font-weight:750;margin:14px 0;min-height:44px}
-.check-row input{width:22px;height:22px;accent-color:#16a34a}
-
-.chat-wrap{max-width:760px;margin:0 auto;padding:12px 12px 26px}
-.chat-card{background:#fff8e7;border:3.5px solid #241014;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;height:min(80dvh,740px);box-shadow:9px 9px 0 #241014}
-.chat-head{background:linear-gradient(180deg,#7a2a22,#3a0d16);color:#fff3d6;padding:12px 14px;display:flex;align-items:center;gap:11px;flex-wrap:wrap;border-bottom:3.5px solid #241014}
-.avatar{width:44px;height:44px;border-radius:14px;background:#ffb703;color:#3a0d16;display:flex;align-items:center;justify-content:center;font-weight:950;font-size:1.1rem;flex:0 0 auto;border:2.5px solid #241014;box-shadow:3px 3px 0 #241014;transform:rotate(-3deg)}
-.peer-info{min-width:0;flex:1}
-.peer-name{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.peer-status{font-size:.82rem;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.head-actions{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 3px 6px}
-.head-actions::-webkit-scrollbar{display:none}
-.head-actions button{flex:1 0 auto;background:#fff3d6;color:#3a0d16;border:2.5px solid #241014;border-radius:12px;padding:8px 11px;font-weight:850;cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 #241014}
-.head-actions button:disabled{opacity:.45;cursor:default}
-.msgs{flex:1;min-height:0;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(rgba(58,13,22,.12) 1px,transparent 1.4px),linear-gradient(180deg,#fff3d6,#ffedd5);background-size:20px 20px,auto}
-.msg{max-width:82%;padding:11px 15px;border:2.5px solid #241014;border-radius:18px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;box-shadow:4px 4px 0 rgba(36,16,20,.9)}
-.msg.them{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}
-.msg.me{align-self:flex-end;background:linear-gradient(135deg,#ff8a00,#ff6b35);color:#2b0a12;font-weight:600;border-bottom-right-radius:6px}
-.msg .sender{display:block;font-size:.74rem;font-weight:900;opacity:.75;margin-bottom:2px}
-.msg img{max-width:100%;border-radius:12px;display:block;border:2px solid #241014}
-.msg.sticker{background:transparent!important;border:0;box-shadow:none;font-size:3.2rem;padding:2px 6px;animation:stickerBounce 1s ease-in-out infinite}
-@keyframes stickerBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
-.sys{align-self:center;color:#3a0d16;font-weight:700;font-size:.85rem;text-align:center;max-width:92%;background:#bbf7d0;border:2px solid #241014;border-radius:999px;padding:6px 13px;box-shadow:3px 3px 0 #241014}
-.typing{align-self:flex-start;color:#6b2d2d;font-weight:700;font-size:.85rem;display:none}
-.typing.show{display:block}
-.gift-row{display:none;gap:8px;padding:10px;border-top:3px solid #241014;background:#fff3d6;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.gift-row::-webkit-scrollbar{display:none}
-.gift-row.show{display:flex}
-.gift-row button{flex:0 0 auto;border:2.5px solid #241014;background:#fff;border-radius:999px;padding:9px 15px;font-weight:850;cursor:pointer;box-shadow:3px 3px 0 #241014}
-.composer{display:flex;gap:8px;align-items:center;padding:10px;border-top:3px solid #241014;background:#fff8e7}
-.composer input[type=text]{flex:1;min-width:0;padding:12px 14px;border-radius:999px}
-.composer button{background:#2ee66b;color:#10240f;border:2.5px solid #241014;border-radius:999px;padding:0 19px;font-weight:950;cursor:pointer;flex:0 0 auto;box-shadow:4px 4px 0 #241014}
-.composer button:disabled{opacity:.45;cursor:default}
-.composer .icon-btn{width:46px;height:46px;padding:0;background:#fde68a;color:#3a0d16;font-size:.92rem}
-.chat-actions{display:flex;gap:12px;margin-top:14px}
-.chat-actions button{flex:1;padding:14px;border-radius:16px;font-weight:950;cursor:pointer;font-size:1rem;border:3px solid #241014;box-shadow:6px 6px 0 #241014;text-transform:uppercase}
-#nextBtn{background:#2ee66b;color:#10240f}
-#stopBtn{background:#fff;color:#b91c1c}
-.video-area{display:none;background:#1d0b0e;position:relative;aspect-ratio:16/9;max-height:46dvh;flex:0 0 auto;border-bottom:3px solid #241014}
-.video-area.show{display:block}
-.video-area video.remote{width:100%;height:100%;display:block;background:#000;object-fit:cover}
-.video-area video.local{position:absolute;right:10px;bottom:10px;width:min(26%,110px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:3px solid #fff3d6;background:#000}
-.video-area .end-video{position:absolute;left:10px;bottom:10px;background:#dc2626;color:#fff;border:2.5px solid #241014;border-radius:999px;padding:10px 16px;font-weight:900;cursor:pointer;box-shadow:4px 4px 0 #241014}
-
-.list-item{display:flex;gap:12px;align-items:center;background:#fff;border:2.5px solid #241014;border-radius:17px;padding:13px 15px;margin-bottom:12px;width:100%;text-align:left;cursor:pointer;color:#241014;box-shadow:5px 5px 0 #241014;transition:transform .14s,box-shadow .14s}
-.list-item:nth-child(even){transform:rotate(.35deg)}
-.list-item:hover{transform:rotate(0) translate(-2px,-2px);box-shadow:8px 8px 0 #241014}
-.list-item .avatar{background:#86efac}
-.list-item .grow{flex:1;min-width:0}.list-item .nm{font-weight:900}.list-item .pv{color:#6b2d2d;font-size:.87rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.empty{color:#6b2d2d;text-align:center;padding:26px 10px;line-height:1.6;font-weight:650}
-.feed-tabs{display:flex;gap:10px;margin-bottom:15px}
-.feed-tabs button{flex:1;padding:12px;border-radius:15px;border:2.5px solid #241014;background:#fff;font-weight:900;cursor:pointer;color:#241014;box-shadow:4px 4px 0 #241014}
-.feed-tabs button[aria-pressed=true]{background:#2ee66b;color:#10240f;transform:rotate(-.8deg)}
-.feed-post{background:#fff;border:2.5px solid #241014;border-left:9px solid #ff4fa3;border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:5px 5px 0 #241014;transform:rotate(-.35deg)}
-.feed-post:nth-child(even){border-left-color:#ff8a00;transform:rotate(.35deg)}
-.feed-post .who{font-weight:950;color:#9a3412;font-size:.85rem;margin-bottom:6px;text-transform:uppercase}
-.feed-post p{margin:0 0 10px;line-height:1.55;overflow-wrap:anywhere}
-.feed-post button{border:2.5px solid #241014;background:#fbcfe8;border-radius:999px;padding:8px 15px;font-weight:850;cursor:pointer;box-shadow:3px 3px 0 #241014}
-.ai-msgs{height:auto}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) rotate(-1deg);background:#3a0d16;color:#fff3d6;border:2.5px solid #241014;padding:13px 20px;border-radius:15px;font-size:.92rem;font-weight:750;display:none;z-index:60;width:max-content;max-width:92vw;text-align:center;box-shadow:6px 6px 0 #241014}
-.toast.show{display:block}
-
-@media(max-width:640px){
- .top{padding:10px 12px}.logo{font-size:.92rem}.online{font-size:.74rem;padding:6px 8px}
- .hero{margin:12px 10px 6px;padding:38px 14px 26px;border-radius:22px;box-shadow:6px 6px 0 #241014}
- .hero p{font-size:.98rem;padding:11px 13px}
- .random-btn{width:100%;max-width:360px;padding:17px 18px}
- .feature-grid{grid-template-columns:repeat(3,1fr);gap:10px}
- .feature-grid .nav-btn{font-size:.84rem;min-height:62px}
- .feature-grid .nav-btn:nth-child(4){grid-column:span 1}
- .feature-grid .nav-btn:nth-child(5){grid-column:span 2}
- .cards{padding:0 12px;grid-template-columns:1fr;gap:16px}
- .section{margin:14px 10px;padding:20px 15px;border-radius:20px;box-shadow:6px 6px 0 #241014}
- .panel{margin:14px 10px 34px;padding:22px 16px;box-shadow:6px 6px 0 #241014}
- .chat-wrap{padding:9px 8px 18px}
- .chat-card{height:min(82dvh,740px);border-radius:20px;box-shadow:6px 6px 0 #241014}
- .head-actions{order:3;width:100%}
- .head-actions button{padding:8px 9px;font-size:.8rem}
- .composer{gap:6px;padding:8px}
- .composer .icon-btn{width:44px;height:44px}
- .composer button{padding:0 14px}
- .composer input[type=text]{padding:11px 12px}
- .msg{max-width:88%}
- .share-grid .nav-btn{flex:1 1 42%}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
- .doodles{display:none}
- .feature-grid .nav-btn,.card,.feed-post,.hero p,.hero h1 span{transform:none}
-}
-
-
-/* Emoji picker, voice messages, translate */
-.msg audio{display:block;width:min(260px,72vw);margin-top:4px}
-.msg .translate-btn{display:block;margin-top:7px;border:2px solid #241014;background:#e0f2fe;color:#241014;border-radius:999px;padding:3px 11px;font-size:.78rem;font-weight:900;cursor:pointer;box-shadow:2px 2px 0 #241014}
-.msg .translate-btn:disabled{opacity:.55;cursor:default}
-.msg .translation{margin-top:7px;padding-top:7px;border-top:2px dashed rgba(36,16,20,.35);font-size:.92rem}
-#emojiRow button{font-size:1.25rem;padding:6px 11px}
-.composer .icon-btn.recording{background:#dc2626;color:#fff;animation:recordPulse 1s ease-in-out infinite}
-@keyframes recordPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-@media(max-width:640px){.composer .icon-btn{width:40px;height:44px;font-size:.85rem}.composer button{padding:0 11px}}
-
-/* ===== Motion graphics layer ===== */
-.logo span{background:linear-gradient(90deg,#bbf7d0,#2ee66b,#fde68a,#f9a8d4,#bbf7d0);background-size:250% 100%;animation:gradText 5s linear infinite}
-@keyframes gradText{to{background-position:250% 0}}
-.online b{display:inline-block;animation:dotPulse 1.6s ease-in-out infinite}
-@keyframes dotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.55}}
-.doodles span{animation:doodleFloat 5s ease-in-out infinite alternate}
-.doodles span:nth-child(2n){animation-duration:6.5s;animation-delay:-2s}
-.doodles span:nth-child(3n){animation-duration:7.5s;animation-delay:-4s}
-@keyframes doodleFloat{from{translate:0 -7px;rotate:-3deg}to{translate:0 9px;rotate:3deg}}
-
-/* Hero 3D + parallax */
-.hero{transform-style:preserve-3d;will-change:transform}
-.hero-art .layer{will-change:transform}
-.hero-art .layer-clouds{animation:cloudDrift 26s ease-in-out infinite alternate}
-@keyframes cloudDrift{from{translate:-16px 0}to{translate:20px 0}}
-.hero-art .sun-core{transform-box:fill-box;transform-origin:center;animation:sunPulse 3.6s ease-in-out infinite}
-.hero-art .sun-halo{transform-box:fill-box;transform-origin:center;animation:sunHalo 3.6s ease-in-out infinite}
-@keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-@keyframes sunHalo{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.14);opacity:.55}}
-.fireflies{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.fireflies i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff7ae;box-shadow:0 0 10px 3px rgba(255,214,90,.85);opacity:0;animation:firefly linear infinite}
-@keyframes firefly{0%{transform:translate(0,12px) scale(.6);opacity:0}18%{opacity:.95}55%{transform:translate(18px,-42px) scale(1.1);opacity:.8}100%{transform:translate(-12px,-95px) scale(.5);opacity:0}}
-.hero h1 .kw{display:inline-block;opacity:0;animation:kwIn .65s cubic-bezier(.2,1.5,.35,1) forwards;animation-delay:calc(var(--i)*.11s)}
-@keyframes kwIn{from{opacity:0;transform:translateY(34px) rotate(-4deg) scale(.85)}to{opacity:1;transform:none}}
-.hero h1 span.kw{transform:rotate(-1.2deg)}
-.rotator-line{position:relative;z-index:1;margin:-8px auto 18px;font-weight:950;text-transform:uppercase;letter-spacing:.05em;color:#fff3d6;text-shadow:2px 2px 0 #241014;font-size:clamp(.92rem,3.4vw,1.12rem)}
-.rotator-line .rot-word{display:inline-block;min-width:7.5ch;text-align:left;color:#10240f;background:#fde68a;border:2.5px solid #241014;border-radius:10px;padding:1px 9px;box-shadow:4px 4px 0 #241014;text-shadow:none}
-.rot-word::after{content:"▌";margin-left:2px;animation:caretBlink .8s steps(1) infinite}
-@keyframes caretBlink{50%{opacity:0}}
-
-/* Random button: animated ring + shine + magnetic (JS) */
-.random-btn{overflow:hidden;isolation:isolate}
-.random-btn::before{content:"";position:absolute;inset:-4px;border-radius:20px;padding:3px;background:conic-gradient(from var(--ring,0deg),#2ee66b,#ffb703,#ff4fa3,#38bdf8,#2ee66b);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ringSpin 3.2s linear infinite;z-index:-1}
-@property --ring{syntax:"<angle>";initial-value:0deg;inherits:false}
-@keyframes ringSpin{to{--ring:360deg}}
-.random-btn::after{content:"";position:absolute;top:-30%;bottom:-30%;left:-25%;width:32%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);animation:shineSweep 2.8s ease-in-out infinite;pointer-events:none}
-@keyframes shineSweep{0%,55%{left:-30%}85%,100%{left:115%}}
-.ripple-host{position:relative;overflow:hidden}
-.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);pointer-events:none;animation:rippleGo .55s ease-out forwards}
-@keyframes rippleGo{to{transform:scale(2.6);opacity:0}}
-
-/* Marquee ticker */
-.marquee{max-width:900px;margin:14px auto 2px;overflow:hidden;background:#241014;color:#fff3d6;border:3px solid #241014;border-radius:999px;box-shadow:6px 6px 0 rgba(36,16,20,.85);padding:9px 0;transform:rotate(-.5deg)}
-.marquee-track{display:flex;width:max-content;animation:marqueeGo 22s linear infinite;font-weight:950;text-transform:uppercase;letter-spacing:.06em;font-size:.86rem;white-space:nowrap}
-.marquee:hover .marquee-track{animation-play-state:paused}
-.marquee-track>div{display:flex}.marquee-track span{padding:0 14px}
-.marquee-track b{color:#2ee66b}
-@keyframes marqueeGo{to{transform:translateX(-50%)}}
-@media(max-width:640px){.marquee{margin:12px 10px 0}}
-
-/* Scroll reveals (translate property keeps sticker rotations) */
-.reveal{opacity:0;translate:0 34px}
-.reveal.in{opacity:1;translate:0 0;transition:opacity .6s ease,translate .6s cubic-bezier(.2,1.25,.35,1);transition-delay:var(--d,0s)}
-
-/* 3D tilt + glow + shine on tiles/cards */
-.tilt{transform-style:preserve-3d;will-change:transform;position:relative}
-.tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.5),transparent 55%);opacity:0;transition:opacity .25s;pointer-events:none}
-.tilt:hover::after{opacity:1}
-.card:hover,.feature-grid .nav-btn:hover{box-shadow:10px 12px 0 #241014,0 0 22px rgba(255,138,0,.45)}
-
-/* Searching radar + equalizer + skeleton */
-.radar{display:none;align-self:center;flex-direction:column;align-items:center;gap:12px;padding:22px 10px 8px;text-align:center}
-.radar.show{display:flex}
-.radar-dish{position:relative;width:104px;height:104px;border-radius:50%;border:3px solid #241014;background:radial-gradient(circle,#bbf7d0 0 18%,#86efac 19% 38%,#4ade80 39% 60%,#22c55e 61% 100%);box-shadow:6px 6px 0 #241014;overflow:hidden}
-.radar-dish::before,.radar-dish::after{content:"";position:absolute;inset:22%;border:2px dashed rgba(36,16,20,.55);border-radius:50%}
-.radar-dish::after{inset:38%}
-.radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,243,214,.95),transparent 70deg);animation:radarSpin 1.7s linear infinite}
-@keyframes radarSpin{to{transform:rotate(360deg)}}
-.radar-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(22,163,74,.75);animation:radarRing 1.8s ease-out infinite}
-.radar-ring.r2{animation-delay:.9s}
-@keyframes radarRing{from{transform:scale(.45);opacity:1}to{transform:scale(1.35);opacity:0}}
-.radar-label{font-weight:950;text-transform:uppercase;letter-spacing:.05em;color:#3a0d16}
-.eq{display:flex;gap:4px;align-items:flex-end;height:26px}
-.eq i{width:6px;border-radius:3px;background:linear-gradient(180deg,#ff4fa3,#ff8a00);border:1.5px solid #241014;animation:eqBounce .7s ease-in-out infinite alternate}
-.eq i:nth-child(2){animation-delay:-.15s}.eq i:nth-child(3){animation-delay:-.3s}.eq i:nth-child(4){animation-delay:-.45s}.eq i:nth-child(5){animation-delay:-.6s}
-@keyframes eqBounce{from{height:7px}to{height:25px}}
-.skeleton{width:min(300px,80vw);height:15px;border-radius:999px;border:2px solid #241014;background:linear-gradient(100deg,#fde68a 35%,#fff8e7 50%,#fde68a 65%);background-size:220% 100%;animation:shimmer 1.3s linear infinite}
-@keyframes shimmer{to{background-position:-220% 0}}
-
-/* Chat micro-motion */
-.msg{animation:msgPop .34s cubic-bezier(.2,1.6,.4,1) both}
-.msg.me{transform-origin:bottom right}.msg.them{transform-origin:bottom left}
-@keyframes msgPop{from{opacity:0;transform:translateY(14px) scale(.88)}to{opacity:1;transform:none}}
-.sys{animation:msgPop .34s ease both}
-.typing.show{display:inline-flex;gap:4px;align-items:center;background:#fff;border:2.5px solid #241014;border-radius:999px;padding:7px 13px;box-shadow:3px 3px 0 #241014}
-.typing .tdot{width:7px;height:7px;border-radius:50%;background:#ff6b35;border:1.5px solid #241014;animation:tdotBounce .85s ease-in-out infinite}
-.typing .tdot:nth-child(2){animation-delay:.15s}.typing .tdot:nth-child(3){animation-delay:.3s}
-@keyframes tdotBounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}}
-body.is-connected #peerAvatar{animation:avatarGlow 1.8s ease-in-out infinite}
-@keyframes avatarGlow{0%,100%{box-shadow:3px 3px 0 #241014,0 0 0 0 rgba(46,230,107,.75)}50%{box-shadow:3px 3px 0 #241014,0 0 0 9px rgba(46,230,107,0)}}
-.confetti-bit{position:fixed;z-index:80;pointer-events:none;border:1.5px solid rgba(36,16,20,.65);border-radius:3px;will-change:transform,opacity}
-
-/* Toast / accordion / views */
-.toast.show{animation:toastIn .42s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes toastIn{from{opacity:0;transform:translate(-50%,26px) rotate(2deg) scale(.9)}to{opacity:1;transform:translate(-50%,0) rotate(-1deg) scale(1)}}
-details summary::marker{color:#16a34a}
-details[open ] p{animation:accIn .35s ease both}
-@keyframes accIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
-main{animation:viewIn .45s cubic-bezier(.2,1.2,.35,1) both}
-.feed-post{animation:msgPop .4s ease both}
-.list-item{animation:msgPop .38s ease both}
-
-@media(prefers-reduced-motion:reduce){
- .marquee-track,.fireflies,.radar-sweep,.radar-ring,.eq i,.random-btn::before,.random-btn::after,.hero-art .layer-clouds,.hero-art .sun-core,.hero-art .sun-halo,.doodles span,.logo span,.online b,.typing .tdot,body.is-connected #peerAvatar{animation:none!important}
- .fireflies,.radar-ring{display:none!important}
- .reveal{opacity:1;translate:none}
- .hero h1 .kw{opacity:1;animation:none}
- .rot-word::after{content:""}
-}
-
-/* ===== Blend layer: vivid purple/yellow editorial + dark premium =====
-   Original design inspired by references; no copied photos/brands/text. */
-body{background:
- radial-gradient(ellipse 62vw 44vw at -8% -6%,#ffe600 0 58%,transparent 59%),
- radial-gradient(ellipse 40vw 30vw at 108% 30%,#ff2fb3 0 40%,transparent 70%),
- linear-gradient(180deg,#7b1ff2,#8b2ff7 55%,#6d14dd);}
-.top{background:rgba(255,255,255,.96);border-bottom-color:#14002e;max-width:none}
-.logo{color:#14002e}.logo span{background:#ffe600;color:#14002e;animation:none}
-.online{border-color:#14002e}
-footer{color:#fff}
-.hero{display:flex;flex-direction:column;align-items:center;background:#fff;color:#14002e;
- border:3px solid #14002e;border-radius:30px;box-shadow:12px 12px 0 #14002e;
- max-width:980px;padding:44px 26px 26px;text-align:center}
-.hero h1{order:1;font-family:Georgia,"Times New Roman",serif;font-weight:800;text-transform:none;
- font-size:clamp(2.3rem,7vw,4.2rem);line-height:1.02;color:#14002e;text-shadow:none;max-width:760px}
-.hero h1 span{color:#f5c400;background:none;border:0;box-shadow:none;padding:0;transform:none}
-.hero h1 span.kw{transform:none}
-.hero p{order:2;background:none;border:0;box-shadow:none;transform:none;color:#33204d;font-weight:600}
-.rotator-line{order:3;color:#14002e;text-shadow:none}
-.rotator-line .rot-word{background:#ffe600;border-color:#14002e;box-shadow:4px 4px 0 #14002e}
-.arch-row{order:4;position:relative;display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:6px auto 22px;max-width:640px;width:100%}
-.arch{flex:1;max-width:132px;border:3px solid #14002e;border-radius:999px 999px 18px 18px;
- display:flex;align-items:flex-end;justify-content:center;overflow:hidden;box-shadow:5px 5px 0 #14002e}
-.arch span{font-size:clamp(2.6rem,9vw,4.4rem);line-height:1.15;filter:drop-shadow(0 4px 0 rgba(20,0,46,.25))}
-.arch-a{background:#ffd400;height:168px}.arch-b{background:#ff8fd6;height:132px}
-.arch-c{background:#19c8ff;height:188px}.arch-d{background:#7CFC9A;height:124px}
-.star-doodle{position:absolute;color:#ffd400;font-size:2rem;text-shadow:2px 2px 0 #14002e;animation:doodleFloat 4s ease-in-out infinite alternate}
-.sd1{left:-6px;top:-16px}.sd2{right:2px;bottom:38px;font-size:1.4rem}
-.squiggle{position:absolute;left:-14px;bottom:6px;width:104px;transform:rotate(-6deg)}
-.hero-cta{order:5;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
-.random-btn{background:#19c8ff;color:#062a3a;border:3px solid #14002e;border-radius:999px;box-shadow:6px 6px 0 #14002e;text-transform:none;letter-spacing:0}
-.random-btn:hover{box-shadow:9px 9px 0 #14002e}
-.outline-btn{display:inline-flex;align-items:center;min-height:54px;padding:14px 28px;border:3px solid #14002e;
- border-radius:999px;background:#fff;color:#14002e;font-weight:900;text-decoration:none;box-shadow:5px 5px 0 #14002e}
-.outline-btn:hover{background:#ffe600}
-.feature-grid{order:6}
-.fine{order:7;color:#5a3d80;text-shadow:none}
-.hero-art{order:8;position:relative;inset:auto;width:calc(100% + 52px);height:170px;margin:20px -26px -26px;
- border-top:3px solid #14002e;border-radius:0 0 27px 27px;flex:0 0 auto}
-.fireflies{z-index:2}
-.marquee{background:#14002e;border-color:#14002e;box-shadow:6px 6px 0 rgba(20,0,46,.6)}
-.marquee-track b{color:#ffe600}
-.card,.section,.panel{background:#fff;border-color:#14002e;box-shadow:8px 8px 0 #14002e}
-.card h3,.section h2,.panel h2{font-family:Georgia,"Times New Roman",serif;text-transform:none;color:#14002e}
-.card p{color:#44335e}
-/* Dark premium section */
-.dark-section{background:
- linear-gradient(rgba(255,255,240,.07) 1px,transparent 1px),
- linear-gradient(90deg,rgba(255,255,240,.07) 1px,transparent 1px),
- radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,150,60,.28),transparent 70%),
- linear-gradient(180deg,#241a16,#120c0e);
- background-size:34px 34px,34px 34px,auto,auto;color:#fff6e8;border-color:#000;
- box-shadow:0 0 0 2px rgba(25,200,255,.55),0 0 26px rgba(25,200,255,.35),10px 10px 0 #000,0 0 34px rgba(255,47,179,.35)}
-.dark-section h2{font-family:system-ui,sans-serif;font-weight:950;font-size:clamp(1.9rem,5.4vw,3rem);
- line-height:1.05;color:#fff6e8;letter-spacing:-.01em}
-.dark-section .hint{color:#e8dcc8!important}
-.dark-section .kicker{text-transform:uppercase;letter-spacing:.28em;font-size:.72rem;font-weight:800;color:#ffb37a;margin:0 0 14px}
-/* Sky zigzag section */
-.sky-section{background:#54c8f5;border-color:#14002e;
- clip-path:polygon(0 14px,4% 0,8% 14px,12% 0,16% 14px,20% 0,24% 14px,28% 0,32% 14px,36% 0,40% 14px,44% 0,48% 14px,52% 0,56% 14px,60% 0,64% 14px,68% 0,72% 14px,76% 0,80% 14px,84% 0,88% 14px,92% 0,96% 14px,100% 0,100% 100%,0 100%);
- border-radius:0;box-shadow:none;padding-top:40px}
-.sky-section h2{color:#14002e}
-.sky-section details{border-color:#14002e}
-/* Chat tint */
-.chat-head{background:linear-gradient(180deg,#7b1ff2,#4c0d99);color:#fff;border-bottom-color:#14002e}
-.chat-card{border-color:#14002e;box-shadow:9px 9px 0 #14002e;background:#fff}
-.msgs{background:radial-gradient(rgba(123,31,242,.14) 1px,transparent 1.4px),linear-gradient(180deg,#fff,#f3eaff);background-size:20px 20px,auto}
-.msg.me{background:linear-gradient(135deg,#19c8ff,#2ee66b);color:#062a3a}
-.composer button,#nextBtn,.big-btn{background:#19c8ff;color:#062a3a}
-.pill[aria-pressed=true],.feed-tabs button[aria-pressed=true]{background:#ffe600;color:#14002e}
-@media(max-width:640px){
- .hero{margin:12px 10px 6px;padding:34px 14px 20px}
- .hero-art{width:calc(100% + 28px);margin:16px -14px -20px;height:128px}
- .arch-row{gap:8px}.arch-a{height:118px}.arch-b{height:94px}.arch-c{height:132px}.arch-d{height:88px}
- .squiggle{width:72px;left:-4px}
- .hero-cta{width:100%}.random-btn{flex:1}.outline-btn{justify-content:center}
- .dark-section,.sky-section{margin:14px 10px}
-}
-@media(prefers-reduced-motion:reduce){.star-doodle{animation:none}}
-
-/* ===== Searching / chat screen polish layer ===== */
-.chat-wrap{max-width:800px}
-.chat-card{border-radius:28px;box-shadow:12px 12px 0 #14002e}
-.chat-head{padding:14px 16px}
-.peer-name{font-size:1.08rem;letter-spacing:.01em}
-body.is-connected .peer-status::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#2ee66b;border:1.5px solid #14002e;margin-right:6px;vertical-align:-1px}
-#peerAvatar{width:50px;height:50px;font-size:1.25rem;border-radius:16px}
-body.is-connected #peerAvatar{outline:3px solid #2ee66b;outline-offset:2px}
-body.is-searching .head-actions{opacity:.32;filter:saturate(.35);pointer-events:none}
-body.is-searching #peerAvatar{animation:searchAvatarPulse 1.4s ease-in-out infinite}
-@keyframes searchAvatarPulse{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.1)}}
-.head-actions button{transition:transform .13s,box-shadow .13s,opacity .2s}
-.head-actions button:not(:disabled):hover{transform:translate(-1px,-2px);box-shadow:5px 5px 0 #14002e}
-.msgs{padding:20px 16px}
-body.is-searching .msgs{justify-content:flex-start}
-body.is-searching .sys{background:#bbf7d0;border-radius:18px;padding:10px 16px;line-height:1.5;max-width:560px}
-.radar{gap:10px;padding:26px 12px 14px;width:100%}
-.radar-orbit{position:relative;width:196px;height:196px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
-.radar-orbit::before{content:"";position:absolute;inset:6px;border:2.5px dashed rgba(123,31,242,.45);border-radius:50%;animation:orbitSpin 14s linear infinite}
-.radar-dish{width:132px;height:132px;box-shadow:7px 7px 0 #14002e,0 0 34px rgba(46,230,107,.55);z-index:1}
-.radar-core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;filter:drop-shadow(2px 2px 0 rgba(20,0,46,.35))}
-.orbit-chip{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:15px;background:#fff;border:3px solid #14002e;box-shadow:4px 4px 0 #14002e;display:flex;align-items:center;justify-content:center;font-size:1.35rem;z-index:2;animation:orbitPath 9s linear infinite}
-.oc1{background:#ffe600}.oc2{background:#f9a8d4;animation-delay:-2.25s}.oc3{background:#7dd3fc;animation-delay:-4.5s}.oc4{background:#86efac;animation-delay:-6.75s}
-@keyframes orbitPath{from{transform:rotate(0deg) translateY(-92px) rotate(0deg)}to{transform:rotate(360deg) translateY(-92px) rotate(-360deg)}}
-@keyframes orbitSpin{to{transform:rotate(360deg)}}
-.radar-label{font-size:1.22rem;color:#14002e}
-.search-status-line{font-weight:750;color:#5b21b6;min-height:1.4em;transition:opacity .3s}
-.search-status-line.swap{opacity:0}
-.search-meta{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
-.search-chip{background:#fff;border:2.5px solid #14002e;border-radius:999px;padding:6px 13px;font-weight:800;font-size:.88rem;box-shadow:3px 3px 0 #14002e}
-.search-progress{width:min(360px,86%);height:16px;border:3px solid #14002e;border-radius:999px;background:#fff;overflow:hidden;box-shadow:4px 4px 0 #14002e}
-.search-progress i{display:block;height:100%;width:8%;border-radius:999px;background:repeating-linear-gradient(45deg,#2ee66b 0 14px,#19c8ff 14px 28px);transition:width .55s ease}
-.search-tip{max-width:480px;background:#fff7cc;border:2.5px solid #14002e;border-radius:16px;padding:10px 15px;font-weight:700;font-size:.92rem;line-height:1.45;box-shadow:4px 4px 0 #14002e;transform:rotate(-.6deg);transition:opacity .3s}
-.search-tip.swap{opacity:0}
-.msg{position:relative}
-.msg-time{display:block;text-align:right;font-size:.68rem;font-weight:800;opacity:.62;margin-top:5px;line-height:1}
-.msg.sticker .msg-time{display:none}
-.composer{gap:9px;padding:12px}
-.composer .icon-btn{transition:transform .13s,box-shadow .13s}
-.composer .icon-btn:not(:disabled):hover{transform:translate(-1px,-2px) rotate(-3deg);box-shadow:6px 6px 0 #14002e}
-#sendBtn{background:linear-gradient(135deg,#19c8ff,#2ee66b)}
-.chat-actions{justify-content:center}
-.chat-actions button{padding:13px 18px;transition:transform .13s,box-shadow .13s}
-.chat-actions button:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #14002e}
-#nextBtn{background:linear-gradient(135deg,#2ee66b,#a3e635)}
-#stopBtn{background:#fff1f2}
-.chat-actions:has(#nextBtn.hidden) #stopBtn{flex:0 1 360px}
-@media(max-width:1179px){.doodles{display:none!important}}
-@media(min-width:1180px){
- .doodles span{font-size:1.3rem;padding:7px 9px;opacity:.96}
- .doodles span:nth-child(1){left:34px;top:150px}.doodles span:nth-child(2){right:36px;top:170px}
- .doodles span:nth-child(3){left:44px;bottom:130px}.doodles span:nth-child(4){right:46px;bottom:110px}
- .doodles span:nth-child(5){left:30px;top:48%}.doodles span:nth-child(6){right:30px;top:54%}
-}
-@media(max-width:640px){
- .chat-card{border-radius:22px;box-shadow:7px 7px 0 #14002e}
- .radar-orbit{width:168px;height:168px}.radar-dish{width:112px;height:112px}
- .orbit-chip{width:38px;height:38px;margin:-19px;font-size:1.15rem}
- @keyframes orbitPath{from{transform:rotate(0deg) translateY(-78px) rotate(0deg)}to{transform:rotate(360deg) translateY(-78px) rotate(-360deg)}}
- .radar-label{font-size:1.05rem}.composer{gap:6px;padding:9px}
- .chat-actions:has(#nextBtn.hidden) #stopBtn{flex:1}
-}
-@media(prefers-reduced-motion:reduce){
- .orbit-chip,.radar-orbit::before,body.is-searching #peerAvatar{animation:none!important}
- .orbit-chip{transform:none}
- .oc1{transform:translateY(-92px)}.oc2{transform:translateX(92px)}.oc3{transform:translateY(92px)}.oc4{transform:translateX(-92px)}
-}
-
-/* ===== Minimalism + Glassmorphism + Dark Mode ===== */
-:root{
-  --bg:#0a0a12; --ink:#f4f4f8; --muted:rgba(235,235,245,.66); --faint:rgba(235,235,245,.45);
-  --glass:rgba(255,255,255,.06); --glass-2:rgba(255,255,255,.09); --glass-3:rgba(255,255,255,.13);
-  --line:rgba(255,255,255,.12); --line-soft:rgba(255,255,255,.08);
-  --accent:linear-gradient(135deg,#8b5cf6,#06b6d4);
-  --radius:24px; --shadow:0 24px 60px rgba(0,0,0,.45);
-}
-html{color-scheme:dark;scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(38rem 38rem at 18% 8%,rgba(139,92,246,.34),transparent 62%),
-    radial-gradient(34rem 34rem at 86% 18%,rgba(6,182,212,.26),transparent 62%),
-    radial-gradient(30rem 30rem at 55% 92%,rgba(236,72,153,.18),transparent 62%);
-  filter:blur(30px);animation:auroraDrift 22s ease-in-out infinite alternate}
-@keyframes auroraDrift{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
-body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.5))}
-main,footer{position:relative;z-index:1}
-::selection{background:rgba(139,92,246,.55);color:#fff}
-:focus-visible{outline:2px solid #22d3ee;outline-offset:3px}
-a{color:#a5b4fc}
-.doodles,.star-doodle,.squiggle{display:none!important}
-.hint,.panel .sub,.card p,details p,.empty,.list-item .pv{color:var(--muted)!important}
-.err{color:#fda4af}
-
-/* Header */
-.top{max-width:none;background:rgba(10,10,18,.55);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-bottom:1px solid var(--line-soft);padding:14px 22px}
-.logo{color:var(--ink);text-transform:none;font-weight:700;letter-spacing:-.02em;font-size:1.05rem}
-.logo span{background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent;border:0;box-shadow:none;padding:0;transform:none;animation:none}
-.online{background:var(--glass);border:1px solid var(--line);color:var(--muted);box-shadow:none;backdrop-filter:blur(12px);font-weight:600}
-.online b{color:#34d399}
-
-/* Glass surfaces */
-.hero,.card,.section,.panel,.chat-card,.dark-section,.sky-section{
-  background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);
-  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
-  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.09);color:var(--ink)}
-.card,.section,.panel{transform:none}
-.card:hover{transform:translateY(-3px);box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.06),0 18px 44px rgba(0,0,0,.5)}
-.sky-section{clip-path:none;padding-top:24px}
-.dark-section{background:rgba(255,255,255,.05)}
-.section h2,.panel h2,.card h3,.dark-section h2,.sky-section h2{font-family:inherit;text-transform:none;color:var(--ink);font-weight:700;letter-spacing:-.02em}
-.dark-section h2{font-weight:750}
-.dark-section .kicker{color:#a5b4fc}
-details{background:rgba(255,255,255,.04);border:1px solid var(--line-soft);border-radius:16px;box-shadow:none}
-details summary::marker{color:#22d3ee}
-footer{color:var(--faint);font-weight:500}
-
-/* Hero */
-.hero{max-width:920px;margin:34px auto 14px;padding:56px 30px 30px}
-.hero h1{font-family:inherit;font-weight:700;letter-spacing:-.035em;color:var(--ink);text-shadow:none;font-size:clamp(2.2rem,6.4vw,3.9rem)}
-.hero h1 span{background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--muted);font-weight:450}
-.rotator-line{color:var(--muted);text-transform:none;letter-spacing:0;font-weight:550;text-shadow:none}
-.rotator-line .rot-word{background:var(--glass-2);border:1px solid var(--line);box-shadow:none;color:var(--ink);border-radius:999px;padding:2px 12px}
-.arch{border:1px solid var(--line);box-shadow:none;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03));backdrop-filter:blur(10px)}
-.arch-a{background:linear-gradient(180deg,rgba(139,92,246,.35),rgba(139,92,246,.06))}
-.arch-b{background:linear-gradient(180deg,rgba(236,72,153,.32),rgba(236,72,153,.05))}
-.arch-c{background:linear-gradient(180deg,rgba(6,182,212,.34),rgba(6,182,212,.05))}
-.arch-d{background:linear-gradient(180deg,rgba(52,211,153,.3),rgba(52,211,153,.05))}
-.arch span{filter:none;opacity:.95}
-.hero-art{opacity:.34;filter:saturate(.75) brightness(.85);border-top:1px solid var(--line-soft);
-  -webkit-mask-image:linear-gradient(180deg,transparent,#000 38%);mask-image:linear-gradient(180deg,transparent,#000 38%)}
-.fireflies i{background:#c4b5fd;box-shadow:0 0 10px 3px rgba(167,139,250,.7)}
-.fine{color:var(--faint);font-weight:500}
-
-/* Buttons */
-.random-btn,.big-btn,#nextBtn,#sendBtn{background:var(--accent);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;box-shadow:0 14px 34px rgba(99,102,241,.38);text-transform:none;font-weight:700;letter-spacing:0}
-.random-btn:hover,.big-btn:hover{transform:translateY(-2px);box-shadow:0 18px 42px rgba(99,102,241,.5)}
-.random-btn:active,.big-btn:active{transform:translateY(0);box-shadow:0 8px 22px rgba(99,102,241,.35)}
-.random-btn::before{background:conic-gradient(from var(--ring,0deg),transparent,#a78bfa,#22d3ee,transparent)}
-.outline-btn,.ghost-btn,.nav-btn{background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:999px;box-shadow:none;font-weight:600;backdrop-filter:blur(12px)}
-.outline-btn:hover,.ghost-btn:hover,.nav-btn:hover{background:var(--glass-3);transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
-.nav-btn:active{transform:none;box-shadow:none}
-.feature-grid .nav-btn{background:var(--glass);color:var(--ink);transform:none;border-radius:20px}
-.feature-grid .nav-btn:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(0,0,0,.4)}
-.badge{background:#f43f5e;border:0;color:#fff}
-.marquee{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);box-shadow:none;transform:none;color:var(--muted);backdrop-filter:blur(14px)}
-.marquee-track{font-weight:600;text-transform:none;letter-spacing:.02em}
-.marquee-track b{color:#a78bfa}
-.tilt::after{background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.14),transparent 55%)}
-.card:hover,.feature-grid .nav-btn:hover{box-shadow:0 20px 44px rgba(0,0,0,.45)}
-
-/* Forms */
-label.fl{font-weight:600;color:var(--ink)}
-input[type=text],select,textarea{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:none;backdrop-filter:blur(10px)}
-input[type=text]::placeholder,textarea::placeholder{color:var(--faint)}
-input[type=text]:focus,select:focus,textarea:focus{border-color:rgba(167,139,250,.7);outline:none;box-shadow:0 0 0 4px rgba(139,92,246,.18)}
-select option{background:#14141f;color:var(--ink)}
-.pill,.chip{background:var(--glass);border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:600;border-radius:999px}
-.pill{border-radius:16px}
-.pill:hover,.chip:hover{background:var(--glass-3);transform:none;color:var(--ink)}
-.pill[aria-pressed=true],.chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:rgba(255,255,255,.25);transform:none}
-.check-row input{accent-color:#8b5cf6}
-
-/* Chat */
-.chat-card{border-radius:28px}
-.chat-head{background:rgba(255,255,255,.05);border-bottom:1px solid var(--line-soft);color:var(--ink);backdrop-filter:blur(16px)}
-.avatar{background:var(--accent);color:#fff;border:1px solid rgba(255,255,255,.25);box-shadow:none;transform:none;border-radius:50%}
-.peer-status{color:var(--muted);opacity:1}
-.head-actions button{background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:999px;box-shadow:none;font-weight:600;backdrop-filter:blur(10px)}
-.head-actions button:not(:disabled):hover{background:var(--glass-3);transform:translateY(-1px);box-shadow:none}
-.msgs{background:transparent}
-.msg{border:1px solid var(--line-soft);box-shadow:0 10px 26px rgba(0,0,0,.28);backdrop-filter:blur(12px)}
-.msg.them{background:rgba(255,255,255,.07);color:var(--ink)}
-.msg.me{background:linear-gradient(135deg,rgba(139,92,246,.92),rgba(6,182,212,.88));color:#fff;font-weight:500;border-color:rgba(255,255,255,.18)}
-.msg img{border:1px solid var(--line)}
-.msg .translate-btn{background:rgba(255,255,255,.1);border:1px solid var(--line);color:var(--ink);box-shadow:none;font-weight:600}
-.msg .translation{border-top-color:rgba(255,255,255,.18)}
-.sys{background:rgba(255,255,255,.07);border:1px solid var(--line-soft);color:var(--muted);box-shadow:none;font-weight:550;backdrop-filter:blur(10px)}
-body.is-searching .sys{background:rgba(52,211,153,.12);color:#a7f3d0}
-.typing{color:var(--muted)}
-.typing.show{background:rgba(255,255,255,.07);border:1px solid var(--line-soft);box-shadow:none}
-.typing .tdot{background:#a78bfa;border:0}
-.gift-row{background:rgba(255,255,255,.04);border-top:1px solid var(--line-soft);backdrop-filter:blur(14px)}
-.gift-row button{background:var(--glass);border:1px solid var(--line);color:var(--ink);box-shadow:none;font-weight:600}
-.composer{background:rgba(255,255,255,.04);border-top:1px solid var(--line-soft);backdrop-filter:blur(16px)}
-.composer input[type=text]{border-radius:999px}
-.composer button{border:1px solid rgba(255,255,255,.2);box-shadow:none;font-weight:700}
-.composer .icon-btn{background:var(--glass);color:var(--ink);border:1px solid var(--line)}
-.composer .icon-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,0,0,.35)}
-.composer .icon-btn.recording{background:#e11d48;color:#fff}
-.chat-actions button{border:1px solid var(--line);box-shadow:none;text-transform:none;font-weight:700;border-radius:999px}
-.chat-actions button:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(0,0,0,.4)}
-#stopBtn{background:rgba(244,63,94,.12);color:#fda4af;border-color:rgba(244,63,94,.35)}
-.video-area{background:#050508;border-bottom:1px solid var(--line-soft)}
-.video-area video.local{border:1px solid var(--line)}
-.video-area .end-video{background:rgba(225,29,72,.92);border:1px solid rgba(255,255,255,.25);box-shadow:none}
-body.is-connected #peerAvatar{outline-color:#34d399;animation:none;box-shadow:0 0 0 4px rgba(52,211,153,.18)}
-body.is-searching #peerAvatar{animation:searchAvatarPulse 1.6s ease-in-out infinite}
-@keyframes searchAvatarPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.07);opacity:1}}
-
-/* Radar / searching */
-.radar-dish{border:1px solid var(--line);background:radial-gradient(circle,rgba(167,139,250,.5) 0 18%,rgba(139,92,246,.34) 19% 38%,rgba(6,182,212,.26) 39% 60%,rgba(10,10,18,.65) 61% 100%);box-shadow:0 0 44px rgba(139,92,246,.4);backdrop-filter:blur(8px)}
-.radar-dish::before,.radar-dish::after{border-color:rgba(255,255,255,.35)}
-.radar-sweep{background:conic-gradient(from 0deg,rgba(255,255,255,.85),transparent 70deg)}
-.radar-ring{border-color:rgba(167,139,250,.7)}
-.radar-orbit::before{border-color:rgba(255,255,255,.16)}
-.orbit-chip{background:rgba(255,255,255,.09);border:1px solid var(--line);box-shadow:0 14px 30px rgba(0,0,0,.4);backdrop-filter:blur(12px)}
-.oc1,.oc2,.oc3,.oc4{background:rgba(255,255,255,.09)}
-.radar-label{color:var(--ink);text-transform:none;letter-spacing:-.01em;font-weight:700}
-.search-status-line{color:#c4b5fd;font-weight:550}
-.search-chip{background:var(--glass);border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:600;backdrop-filter:blur(10px)}
-.search-progress{border:1px solid var(--line);background:rgba(255,255,255,.06);box-shadow:none}
-.search-progress i{background:var(--accent)}
-.search-tip{background:rgba(255,255,255,.06);border:1px solid var(--line-soft);color:var(--muted);box-shadow:none;transform:none;font-weight:500;backdrop-filter:blur(12px)}
-.eq i{background:linear-gradient(180deg,#a78bfa,#22d3ee);border:0}
-.skeleton{border:1px solid var(--line-soft);background:linear-gradient(100deg,rgba(255,255,255,.06) 35%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.06) 65%);background-size:220% 100%}
-
-/* Lists / feed */
-.list-item{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--ink);box-shadow:none;transform:none;backdrop-filter:blur(12px)}
-.list-item:nth-child(even){transform:none}
-.list-item:hover{transform:translateY(-2px);background:rgba(255,255,255,.08);box-shadow:0 16px 34px rgba(0,0,0,.38)}
-.list-item .avatar{background:var(--accent)}
-.feed-tabs button{background:var(--glass);border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:650;border-radius:999px}
-.feed-tabs button[aria-pressed=true]{background:var(--accent);color:#fff;transform:none;border-color:rgba(255,255,255,.22)}
-.feed-post{background:rgba(255,255,255,.05);border:1px solid var(--line-soft);border-left:3px solid rgba(167,139,250,.8);box-shadow:none;transform:none;backdrop-filter:blur(14px);color:var(--ink)}
-.feed-post:nth-child(even){border-left-color:rgba(34,211,238,.8);transform:none}
-.feed-post .who{color:#c4b5fd;text-transform:none;letter-spacing:0;font-weight:700}
-.feed-post button{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink);box-shadow:none;font-weight:600}
-.toast{background:rgba(20,20,31,.82);border:1px solid var(--line);color:var(--ink);box-shadow:0 20px 44px rgba(0,0,0,.5);backdrop-filter:blur(16px);font-weight:600;border-radius:999px}
-@keyframes toastIn{from{opacity:0;transform:translate(-50%,22px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-.toast.show{transform:translateX(-50%)}
-.confetti-bit{border-color:rgba(255,255,255,.35)}
-
-/* Scrollbars */
-.msgs::-webkit-scrollbar{width:8px}
-.msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:999px}
-.msgs::-webkit-scrollbar-track{background:transparent}
-
-@media(max-width:640px){
-  .top{padding:12px 14px}
-  .hero{margin:18px 10px 8px;padding:40px 16px 22px;border-radius:24px}
-  .hero-art{border-radius:0 0 23px 23px}
-  .section,.panel{box-shadow:var(--shadow)}
-  .chat-card{border-radius:24px;box-shadow:var(--shadow)}
-  .marquee{margin:12px 10px 0}
-}
-@media(prefers-reduced-motion:reduce){
-  body::before{animation:none}
-  html{scroll-behavior:auto}
-}
-/* ===== Shivam 3D Color-Block UI (7 design files) =====
-   Cobalt stage #3D4BFF · coral hero #D9342E · solar amber #F0C419 ·
-   mint #4CE0B3 · violet #2E258E · ink #14121D · Plus Jakarta Sans / JetBrains Mono */
-:root{
-  --cobalt:#3D4BFF; --cobalt-low:#3340E8; --cobalt-deep:#2A34B8;
-  --coral:#D9342E; --amber:#F0C419; --mint:#4CE0B3; --violet:#2E258E;
-  --ink-dark:#14121D; --on-variant:#E0E4FF; --outline:#7D88FF; --outline-v:#5C68FF;
-  --bg:var(--cobalt); --ink:#fff; --muted:var(--on-variant); --faint:rgba(224,228,255,.75);
-  --line:var(--outline-v); --line-soft:rgba(92,104,255,.55);
-  --accent:var(--coral); --radius:20px; --shadow:none;
-}
-html{color-scheme:dark}
-body{background:var(--cobalt);color:#fff;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background-image:linear-gradient(to right,rgba(255,255,255,.12) 1px,transparent 1px);background-size:20% 100%}
-body::before,body::after{display:none}
-::selection{background:var(--amber);color:var(--ink-dark)}
-:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
-a{color:#fff}
-.hint,.panel .sub,.card p,details p,.empty,.list-item .pv{color:var(--on-variant)!important}
-.err{color:var(--amber);font-weight:700}
-.kicker,.fine,.fl,.feed-post .who,.msg .sender,.sys,.search-chip,.online{font-family:"JetBrains Mono",monospace}
-
-/* Header — cobalt bar, ring logo, mono online pill */
-.top{background:var(--cobalt);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--outline-v);padding:16px 24px}
-.logo{color:#fff;font-weight:800;letter-spacing:-.5px;font-size:1.35rem;display:flex;align-items:center;gap:8px}
-.logo::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}
-.logo span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber)}
-.online{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:#fff;backdrop-filter:none;border-radius:999px;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase}
-.online b{color:var(--mint)}
-
-/* Home hero — coral color block */
-.hero{background:var(--coral);border:1px solid var(--outline-v);border-radius:20px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:#fff;max-width:1100px;padding:64px 32px 36px}
-.hero h1{font-weight:800;letter-spacing:-1.5px;color:#fff;font-size:clamp(2.2rem,6.4vw,4rem);line-height:1.06}
-.hero h1 span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--amber)}
-.hero p{color:rgba(255,255,255,.94);font-weight:400}
-.rotator-line{color:#fff;font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.5px;font-size:.85rem}
-.rotator-line .rot-word{background:var(--ink-dark);border:0;color:var(--amber);border-radius:999px;padding:2px 14px;font-weight:700}
-.arch{border:1px solid var(--outline-v);border-radius:999px 999px 20px 20px;backdrop-filter:none;box-shadow:none;animation:floatSlow 5s ease-in-out infinite}
-.arch-a{background:var(--amber)} .arch-b{background:var(--mint)} .arch-c{background:var(--violet)} .arch-d{background:var(--cobalt-deep)}
+.material-symbols-outlined{display:inline-block;width:1em;height:1em;line-height:1!important;box-sizing:content-box;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle}
+.arch-grid-lines{background-image:linear-gradient(to right,rgba(255,255,255,.12) 1px,transparent 1px);background-size:20% 100%}
 @keyframes floatSlow{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.hero-art{opacity:.28;filter:saturate(1.1)}
-.fine{color:rgba(255,255,255,.9);text-transform:uppercase;letter-spacing:.5px;font-size:.75rem}
-.random-btn{background:var(--ink-dark);color:#fff;border:0;border-radius:999px;box-shadow:none;font-weight:700}
-.random-btn:hover{transform:translateY(-2px);box-shadow:none}
-.random-btn::before{display:none}
-.outline-btn{background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;backdrop-filter:none;font-weight:700}
-.outline-btn:hover{background:rgba(255,255,255,.15);transform:translateY(-2px);box-shadow:none}
-.feature-grid .nav-btn{background:var(--cobalt-low);border:1px solid var(--outline-v);color:#fff;border-radius:20px;backdrop-filter:none;font-weight:700}
-.feature-grid .nav-btn:hover{background:var(--cobalt-deep);transform:translateY(-3px);box-shadow:none}
-.badge{background:var(--amber);color:var(--ink-dark);border:0}
-.marquee{background:var(--violet);border:1px solid var(--outline-v);color:#fff;backdrop-filter:none;border-radius:20px}
-.marquee-track{font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.5px;font-size:.85rem}
-.marquee-track b{color:var(--amber)}
-
-/* Cards & sections — cobalt containers, color-block bottom bars */
-.card,.section,.panel{background:var(--cobalt-low);border:1px solid var(--outline-v);border-radius:20px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:#fff}
-.card:nth-child(1){border-bottom:8px solid var(--amber)}
-.card:nth-child(2){border-bottom:8px solid var(--mint)}
-.card:nth-child(3){border-bottom:8px solid var(--coral)}
-.card:hover{transform:translateY(-3px);box-shadow:none}
-.section h2,.panel h2,.card h3{color:#fff;font-weight:800;letter-spacing:-.5px}
-.dark-section{background:var(--violet)}
-.dark-section .kicker{color:var(--amber);text-transform:uppercase;letter-spacing:.5px}
-.sky-section{background:var(--amber);color:var(--ink-dark)}
-.sky-section h2{color:var(--ink-dark)}
-.sky-section .hint,.sky-section details p{color:var(--ink-dark)!important}
-details{background:var(--cobalt-deep);border:1px solid var(--outline-v);border-radius:12px;box-shadow:none;color:#fff}
-details summary{font-weight:700}
-details summary::marker{color:var(--mint)}
-.sky-section details{background:rgba(255,255,255,.55);border-color:rgba(20,18,29,.25);color:var(--ink-dark)}
-.sky-section details summary::marker{color:var(--coral)}
-.share-grid .nav-btn{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:#fff;border-radius:999px;backdrop-filter:none;font-weight:700}
-.share-grid .nav-btn:hover{background:var(--violet);transform:translateY(-2px);box-shadow:none}
-footer{background:var(--violet);color:var(--on-variant);font-family:"JetBrains Mono",monospace;font-size:.8rem;letter-spacing:.5px;padding:28px 20px;margin-top:36px;text-align:center}
-
-/* Setup — form card, white inputs, amber/mint selected pills */
-.panel h2{font-size:clamp(1.7rem,4vw,2.4rem)}
-label.fl{color:var(--on-variant);text-transform:uppercase;letter-spacing:.5px;font-size:.78rem;font-weight:500}
-input[type=text],select,textarea{background:#fff;border:0;border-radius:8px;color:var(--ink-dark);box-shadow:none;backdrop-filter:none}
-input[type=text]::placeholder,textarea::placeholder{color:rgba(20,18,29,.5)}
-input[type=text]:focus,select:focus,textarea:focus{border-color:transparent;outline:none;box-shadow:0 0 0 3px var(--amber)}
-select option{background:#fff;color:var(--ink-dark)}
-.pill,.chip{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:#fff;box-shadow:none;font-weight:700;border-radius:8px}
-.chip{border-radius:999px}
-.pill:hover,.chip:hover{background:var(--violet);color:#fff;transform:none}
-.pill[aria-pressed=true],.chip[aria-pressed=true]{background:var(--amber);color:var(--ink-dark);border-color:var(--amber);transform:none}
-#wantRow .pill[aria-pressed=true]{background:var(--mint);border-color:var(--mint)}
-.check-row{color:#fff}
-.check-row input{accent-color:var(--amber)}
-.big-btn{background:var(--coral);color:#fff;border:0;border-radius:999px;box-shadow:none;font-weight:700}
-.big-btn:hover{transform:translateY(-2px);box-shadow:none;opacity:.95}
-.ghost-btn{background:transparent;border:1px solid var(--outline-v);color:#fff;border-radius:999px;backdrop-filter:none;font-weight:700}
-.ghost-btn:hover{background:var(--cobalt-deep);transform:translateY(-2px);box-shadow:none}
-
-/* Inbox / rooms / feed lists */
-.list-item{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:#fff;box-shadow:none;transform:none;backdrop-filter:none;border-radius:20px}
-.list-item:hover{transform:translateY(-2px);background:var(--violet);box-shadow:none}
-.list-item .avatar{background:var(--coral);color:#fff}
-.list-item:nth-child(even) .avatar{background:var(--amber);color:var(--ink-dark)}
-.list-item .nm{color:#fff;font-weight:800}
-.feed-tabs button{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:var(--on-variant);box-shadow:none;font-weight:700;border-radius:999px}
-.feed-tabs button[aria-pressed=true]{background:var(--coral);color:#fff;border-color:var(--coral);transform:none}
-#tabScrollx[aria-pressed=true]{background:var(--amber);color:var(--ink-dark);border-color:var(--amber)}
-.feed-post{background:var(--cobalt-deep);border:1px solid var(--outline-v);border-left:8px solid var(--amber);box-shadow:none;transform:none;backdrop-filter:none;color:#fff;border-radius:20px}
-.feed-post:nth-child(even){border-left-color:var(--mint);transform:none}
-.feed-post .who{color:var(--amber);text-transform:uppercase;letter-spacing:.5px;font-size:.75rem;font-weight:500}
-.feed-post:nth-child(even) .who{color:var(--mint)}
-.feed-post button{background:var(--cobalt-low);border:1px solid var(--outline-v);color:#fff;box-shadow:none;font-weight:700;border-radius:999px}
-.feed-post button:hover{border-color:var(--amber)}
-
-/* Chat / radar */
-.chat-card{background:var(--cobalt-low);border:1px solid var(--outline-v);border-radius:20px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:#fff}
-.chat-head{background:var(--cobalt-deep);border-bottom:1px solid var(--outline-v);color:#fff;backdrop-filter:none}
-.avatar{background:var(--coral);color:#fff;border:0;box-shadow:none;transform:none;border-radius:50%;font-weight:800}
-.peer-name{font-weight:800}
-.peer-status{color:var(--on-variant)}
-.head-actions button{background:var(--cobalt-low);border:1px solid var(--outline-v);color:#fff;border-radius:999px;box-shadow:none;font-weight:700;backdrop-filter:none;font-size:.82rem}
-.head-actions button:not(:disabled):hover{background:var(--violet);border-color:var(--amber);transform:translateY(-1px);box-shadow:none}
-#giftBtn:not(:disabled){background:var(--amber);color:var(--ink-dark);border-color:var(--amber)}
-.head-actions button:disabled{opacity:.45}
-.msgs{background:var(--cobalt);background-image:linear-gradient(to right,rgba(255,255,255,.08) 1px,transparent 1px);background-size:20% 100%}
-.msg{border:1px solid var(--outline-v);box-shadow:none;backdrop-filter:none;border-radius:20px}
-.msg.them{background:var(--cobalt-deep);color:#fff}
-.msg.me{background:var(--coral);color:#fff;font-weight:500;border-color:var(--coral)}
-.msg .sender{color:var(--amber);text-transform:uppercase;letter-spacing:.5px;font-size:.72rem;display:block;margin-bottom:3px}
-.msg img{border:1px solid var(--outline-v);border-radius:12px}
-.msg .translate-btn{background:transparent;border:0;color:var(--mint);box-shadow:none;font-weight:700;padding:2px 0}
-.msg .translation{border-top-color:rgba(255,255,255,.3)}
-.sys{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:var(--on-variant);box-shadow:none;font-weight:500;backdrop-filter:none;border-radius:999px;text-transform:uppercase;letter-spacing:.5px;font-size:.72rem}
-body.is-searching .sys{background:var(--cobalt-deep);color:var(--mint)}
-.typing{color:var(--on-variant)}
-.typing.show{background:var(--cobalt-deep);border:1px solid var(--outline-v);box-shadow:none;border-radius:999px}
-.typing .tdot{background:var(--mint);border:0}
-.gift-row{background:var(--cobalt-deep);border-top:1px solid var(--outline-v);backdrop-filter:none}
-.gift-row button{background:var(--cobalt-low);border:1px solid var(--outline-v);color:#fff;box-shadow:none;font-weight:700;border-radius:999px}
-.gift-row button:hover{border-color:var(--mint)}
-.composer{background:var(--cobalt-deep);border-top:1px solid var(--outline-v);backdrop-filter:none}
-.composer input[type=text]{border-radius:999px}
-.composer button{border:0;box-shadow:none;font-weight:700;border-radius:999px}
-#sendBtn{background:var(--amber);color:var(--ink-dark)}
-#sendBtn:disabled{opacity:.45}
-.composer .icon-btn{background:var(--cobalt-low);color:#fff;border:1px solid var(--outline-v)}
-.composer .icon-btn:not(:disabled):hover{transform:translateY(-2px);box-shadow:none;border-color:var(--amber)}
-.composer .icon-btn.recording{background:var(--coral);color:#fff}
-.chat-actions button{border:0;box-shadow:none;font-weight:700;border-radius:999px}
-.chat-actions button:hover{transform:translateY(-2px);box-shadow:none}
-#nextBtn{background:var(--coral);color:#fff}
-#stopBtn{background:var(--ink-dark);color:#fff;border:0}
-.video-area{background:var(--ink-dark);border-bottom:1px solid var(--outline-v)}
-.video-area video.local{border:1px solid #fff;border-radius:8px}
-.video-area .end-video{background:var(--coral);border:0;color:#fff;box-shadow:none;border-radius:999px;font-weight:700}
-body.is-connected #peerAvatar{outline-color:var(--mint);box-shadow:0 0 0 4px rgba(76,224,179,.35)}
-.radar-dish{border:1px solid rgba(255,255,255,.3);background:radial-gradient(circle,var(--amber) 0 7%,var(--cobalt-deep) 8% 38%,var(--cobalt-low) 39% 62%,var(--cobalt-deep) 63% 100%);box-shadow:none;backdrop-filter:none}
-.radar-dish::before,.radar-dish::after{border-color:rgba(255,255,255,.3)}
-.radar-sweep{background:conic-gradient(from 0deg,rgba(76,224,179,.75),transparent 70deg)}
-.radar-ring{border-color:rgba(76,224,179,.8)}
-.radar-orbit::before{border-color:rgba(255,255,255,.25)}
-.orbit-chip,.oc1,.oc2,.oc3,.oc4{background:var(--cobalt-deep);border:1px solid var(--outline-v);box-shadow:none;backdrop-filter:none}
-.radar-label{color:#fff;font-weight:800;letter-spacing:-.5px}
-.search-status-line{color:var(--mint);font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.5px;font-size:.78rem;font-weight:500}
-.search-chip{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:var(--on-variant);box-shadow:none;font-weight:500;backdrop-filter:none;border-radius:999px}
-.search-progress{border:1px solid var(--outline-v);background:var(--cobalt-deep);box-shadow:none;border-radius:999px}
-.search-progress i{background:var(--mint)}
-.search-tip{background:var(--cobalt-deep);border:1px solid var(--outline-v);color:var(--on-variant);box-shadow:none;transform:none;font-weight:400;backdrop-filter:none;border-radius:20px}
-.eq i{background:var(--mint);border:0}
-.eq i:nth-child(2n){background:var(--amber)} .eq i:nth-child(3n){background:var(--coral)}
-.skeleton{border:1px solid var(--outline-v);background:linear-gradient(100deg,var(--cobalt-deep) 35%,var(--cobalt-low) 50%,var(--cobalt-deep) 65%);background-size:220% 100%}
-
-/* AI Friend — mint banner header */
-#aiView .chat-head{background:var(--mint);color:var(--ink-dark);border-bottom:0}
-#aiView .avatar{background:var(--ink-dark);color:#fff}
-#aiView .peer-status{color:rgba(20,18,29,.75)}
-.toast{background:var(--ink-dark);border:1px solid var(--outline-v);color:#fff;box-shadow:none;backdrop-filter:none;font-weight:700;border-radius:999px}
-.confetti-bit{border-color:rgba(255,255,255,.5)}
-.msgs::-webkit-scrollbar-thumb{background:var(--outline);border-radius:999px}
-
-@media(max-width:640px){
-  .top{padding:12px 14px}
-  .hero{margin:14px 10px 8px;padding:44px 18px 24px;border-radius:20px}
-  .hero h1{font-size:2rem;letter-spacing:-.75px;line-height:36px}
-  .random-btn{width:100%}
-  .section,.panel,.chat-card{box-shadow:none;border-radius:20px}
-  .marquee{margin:12px 10px 0}
-}
-@media(prefers-reduced-motion:reduce){
-  .arch,.doodles{animation:none!important}
-  html{scroll-behavior:auto}
-}
+.animate-float-slow{animation:floatSlow 5s ease-in-out infinite}
+.hidden{display:none!important}
+.err{display:none;color:#F0C419;font-weight:700;font-size:14px}
+.err.show{display:block}
+.badge{background:#F0C419;color:#14121D;border-radius:999px;padding:0 8px;font-weight:700}
+#genderRow .pill[aria-pressed="true"]{background:#F0C419;color:#14121D;border-color:#F0C419}
+#wantRow .pill[aria-pressed="true"]{background:#4CE0B3;color:#14121D;border-color:#4CE0B3}
+.chip{padding:4px 16px;border-radius:999px;background:#2A34B8;color:#fff;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px}
+.chip[aria-pressed="true"]{background:#F0C419;color:#14121D}
+.avatar-dot{width:22px;height:22px;border-radius:50%;background:#D9342E;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex:none}
+.msgs{scrollbar-width:thin}
+.msg{align-self:flex-start;max-width:82%;padding:16px;border-radius:20px;background:#2A34B8;border:1px solid #5C68FF;color:#fff;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:#D9342E;border-color:#D9342E}
+.msg .sender{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px;color:#F0C419;margin-bottom:4px;text-transform:uppercase}
+.msg.me .sender{color:#fff}
+.msg img{max-width:100%;border-radius:12px;display:block}
+.msg.sticker{font-size:44px;background:transparent;border:0}
+.msg audio{max-width:100%}
+.msg-time{display:block;font-size:11px;opacity:.75;margin-top:4px}
+.sys{align-self:center;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px;color:#E0E4FF;background:#2A34B8;border:1px solid #5C68FF;border-radius:999px;padding:4px 16px;text-align:center}
+.translate-btn{display:inline-flex;margin-top:6px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#4CE0B3}
+.translation{margin-top:6px;color:#E0E4FF}
+.typing{display:none;align-self:flex-start;padding:4px 16px;border-radius:999px;background:#2A34B8;border:1px solid #5C68FF;font-family:"JetBrains Mono",monospace;font-size:12px;color:#E0E4FF;order:99}
+.typing.show{display:block}
+.tdot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#4CE0B3;margin-left:4px;animation:floatSlow 1s ease-in-out infinite}
+.gift-row{display:none;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid #5C68FF;background:#2A34B8}
+.gift-row.show{display:flex}
+.gift-row button{padding:4px 16px;border-radius:999px;background:#3340E8;border:1px solid #5C68FF;color:#fff;font-size:14px}
+#videoArea .end-video{display:none}
+#videoArea.show .end-video{display:block}
+#videoArea:not(.show) video{display:none}
+.radar-beam{transform-origin:60px 60px}
+#searchRadar.show .radar-beam{animation:radarSpin 2.4s linear infinite}
+@keyframes radarSpin{to{transform:rotate(360deg)}}
+.search-progress{height:6px;border-radius:999px;background:#2A34B8;overflow:hidden;margin:6px 0}
+.search-progress i{display:block;height:100%;width:10%;background:#4CE0B3;border-radius:999px;transition:width .5s}
+.list-item{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:24px;border-radius:20px;background:#3340E8;border:1px solid #5C68FF;color:#fff}
+.list-item:hover{border-color:#F0C419}
+.list-item .avatar{width:44px;height:44px;border-radius:50%;background:#D9342E;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.list-item .grow{flex:1;min-width:0}
+.list-item .nm{font-size:18px;font-weight:700}
+.list-item .pv{font-size:14px;color:#E0E4FF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:24px;border-radius:20px;background:#3340E8;border:1px solid #5C68FF;color:#E0E4FF;text-align:center}
+.hint{color:#E0E4FF;font-size:14px}
+.feed-tabs button{background:#2A34B8;border:1px solid #5C68FF;color:#fff}
+.feed-tabs button[aria-pressed="true"]{background:#D9342E;border-color:#D9342E}
+.feed-post{padding:24px;border-radius:20px;background:#3340E8;border:1px solid #5C68FF;color:#fff;display:flex;flex-direction:column;gap:12px}
+.feed-post .who{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px;color:#E0E4FF;text-transform:uppercase}
+.feed-post p{font-size:16px;line-height:24px}
+.feed-post button{align-self:flex-start;padding:4px 16px;border-radius:999px;background:#2A34B8;border:1px solid #5C68FF;color:#fff;font-family:"JetBrains Mono",monospace;font-size:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#14121D;color:#fff;border:1px solid #5C68FF;border-radius:999px;padding:10px 22px;font-size:14px;z-index:60;opacity:0;transition:.3s;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.confetti-bit{position:fixed;z-index:70;pointer-events:none;border-radius:2px}
+.seo-wrap{padding:64px 24px;color:#fff}
+.seo-wrap .section,.seo-wrap .cards{max-width:80rem;margin:0 auto 32px;background:#3340E8;border:1px solid #5C68FF;border-radius:20px;padding:32px}
+.seo-wrap .cards{display:grid;gap:16px}
+@media(min-width:768px){.seo-wrap .cards{grid-template-columns:repeat(3,1fr)}}
+.seo-wrap h2{font-size:32px;line-height:38px;font-weight:700;letter-spacing:-.5px;margin:16px 0 8px}
+.seo-wrap h3{font-size:18px;font-weight:700;margin-bottom:6px}
+.seo-wrap p,.seo-wrap details p{color:#E0E4FF;font-size:15px;line-height:23px}
+.seo-wrap details{border-top:1px solid rgba(92,104,255,.5);padding:12px 0}
+.seo-wrap summary{font-weight:700;cursor:pointer}
+.seo-wrap .kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#E0E4FF}
+.seo-wrap .share-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.seo-wrap .nav-btn{padding:8px 20px;border-radius:999px;border:1px solid #5C68FF;color:#fff;background:#2A34B8;font-weight:700}
+@media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
 </head>
-<body>
+<body class="bg-cobalt-stage text-on-cobalt-stage font-body antialiased selection:bg-solar-amber selection:text-on-solar-amber">
 <!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PD57N8JW"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PD57N8JW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<div class="doodles" aria-hidden="true"><span>💬</span><span>🎲</span><span>🌍</span><span>✨</span><span>❤️</span><span>🔥</span></div>
-<header class="top">
-  <div class="logo">Chat with <span>Strangers</span></div>
-  <div class="online"><b>●</b> <span id="onlineCount">…</span> online · ⭐ <span id="karma">0</span> Karma</div>
-</header>
 
+<!-- ============ HOME (desktop file; mobile sticky CTA from mobile file) ============ -->
 <main id="homeView">
-  <section class="hero">
-    <svg class="hero-art" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffb703"/><stop offset=".55" stop-color="#ff8a00"/><stop offset="1" stop-color="#f45d22"/>
-        </linearGradient>
-        <path id="pine" d="M0-46 L13-16 L6-16 L18 8 L8 8 L20 34 L-20 34 L-8 8 L-18 8 L-6-16 L-13-16 Z M-3 34 h6 v14 h-6 Z"/>
-      </defs>
-      <rect width="900" height="620" fill="url(#sky)"/>
-      <g class="layer layer-clouds" fill="#ffd166" opacity=".75">
-        <ellipse cx="150" cy="105" rx="120" ry="26"/><ellipse cx="735" cy="82" rx="140" ry="30"/>
-        <ellipse cx="610" cy="150" rx="95" ry="20"/><ellipse cx="255" cy="175" rx="80" ry="17"/>
-      </g>
-      <circle class="layer sun-core" cx="450" cy="330" r="92" fill="#ffe29a"/>
-      <circle class="layer sun-halo" cx="450" cy="330" r="118" fill="#ffd166" opacity=".35"/>
-      <path class="layer" fill="#c6532e" d="M0 350 L130 255 L245 330 L360 240 L500 345 L625 250 L760 340 L900 260 L900 620 L0 620 Z"/>
-      <path class="layer" fill="#8a3324" d="M0 425 L110 340 L235 420 L355 330 L485 430 L610 345 L735 425 L900 350 L900 620 L0 620 Z"/>
-      <path class="layer" fill="#571c1e" d="M0 500 L150 420 L300 495 L455 415 L610 500 L745 430 L900 505 L900 620 L0 620 Z"/>
-      <g class="layer" fill="#571c1e">
-        <use href="#pine" transform="translate(70 455) scale(1.15)"/><use href="#pine" transform="translate(185 480) scale(.9)"/>
-        <use href="#pine" transform="translate(700 465) scale(1.05)"/><use href="#pine" transform="translate(815 490) scale(.85)"/>
-      </g>
-      <path class="layer" fill="#2b0a12" d="M0 560 L170 500 L340 555 L520 500 L690 558 L900 510 L900 620 L0 620 Z"/>
-      <g class="layer" fill="#2b0a12">
-        <use href="#pine" transform="translate(45 545) scale(1.5)"/><use href="#pine" transform="translate(125 565) scale(1.15)"/>
-        <use href="#pine" transform="translate(770 550) scale(1.35)"/><use href="#pine" transform="translate(855 570) scale(1.05)"/>
-        <use href="#pine" transform="translate(255 575) scale(.95)"/><use href="#pine" transform="translate(645 578) scale(.9)"/>
-      </g>
-    </svg>
-        <h1>Talk to a <span>random stranger</span> in one click</h1>
-    <p>Free anonymous one-to-one chat. No login, no email, no phone number. Create a quick chat name and meet someone new.</p>
-    <div class="rotator-line" aria-hidden="true">Meet a <span class="rot-word" id="rotWord">stranger</span></div>
-    <div class="arch-row" aria-hidden="true">
-      <div class="arch arch-a"><span>🧑‍🎤</span></div>
-      <div class="arch arch-b"><span>👩‍🎨</span></div>
-      <div class="arch arch-c"><span>🧑‍💻</span></div>
-      <div class="arch arch-d"><span>👩‍🚀</span></div>
-      <span class="star-doodle sd1">✦</span><span class="star-doodle sd2">✦</span>
-      <svg class="squiggle" viewBox="0 0 120 30" aria-hidden="true"><path d="M2 20 Q14 2 26 16 T50 16 T74 16 T98 16 T118 12" fill="none" stroke="#2547f4" stroke-width="4" stroke-linecap="round"/></svg>
+<div class="min-h-screen flex flex-col">
+  <section class="relative bg-coral-hero text-on-coral-hero overflow-hidden min-h-[680px] flex flex-col justify-between">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBC1faRLV-Av0gy7RuPh_fKtXL_pqip5NOY__Jyf8gn1zXDQ3Z8msFtlTLTnntua0W52T0e6rxLaEgY7KfVy_XAKpAlhPvMod8cwPJbsGMUSXpV3jeeOHBYVQk6mXO9b3lz2hzDZgVdPTi4b_1l8yCWADU-Wpps8jf9i7kaSUtk3N1TQlVn5FK7XLXAxnrKDNUFsH4lwuH5C6d3SlQSvep9_xDTsX1I_W4eVUwVh-IOMr_ZJUYRsUMz38I" alt="3D coral red conversation lounge" class="absolute inset-0 w-full h-full object-cover object-center">
+    <div class="absolute inset-0 bg-ink-dark/60"></div>
+    <header class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-xl">
+        <a href="#" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+          <span class="w-4 h-4 rounded-full border-2 border-on-coral-hero inline-block"></span>
+          <span class="font-display text-headline-md text-on-coral-hero tracking-tight">CWS</span>
+        </a>
+        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
+          <button type="button" data-nav="random" class="font-body text-body-md text-on-coral-hero hover:opacity-80">Random Chat</button>
+          <button type="button" data-nav="rooms" class="font-body text-body-md text-on-coral-hero hover:opacity-80">Group Rooms</button>
+          <button type="button" data-nav="confess" class="font-body text-body-md text-on-coral-hero hover:opacity-80">Confessions</button>
+          <button type="button" data-nav="scrollx" class="font-body text-body-md text-on-coral-hero hover:opacity-80">ScrollX</button>
+          <button type="button" data-nav="ai" class="font-body text-body-md text-on-coral-hero hover:opacity-80">AI Friend</button>
+        </nav>
+      </div>
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button type="button" id="inboxBtn" class="px-gutter-md py-gutter-xs rounded-full border border-on-coral-hero/60 text-on-coral-hero font-label text-label-lg hover:bg-on-coral-hero/15 transition-colors duration-state-change">Inbox <span class="badge hidden" id="inboxBadge">0</span></button>
+        <button type="button" data-nav="random" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-on-coral-hero text-ink-dark font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bolt</span><span>Start Chatting</span>
+        </button>
+      </div>
+    </header>
+    <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center">
+      <div class="lg:col-start-6 lg:col-span-7 flex flex-col gap-gutter-md">
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-coral-hero text-balance">Talk to Anyone<br>In One Click</h1>
+        <p class="font-body text-body-lg text-on-coral-hero max-w-md text-pretty">Free anonymous one-to-one chat. No login, no email, no phone number. Invent a quick chat name and meet a stranger worldwide.</p>
+        <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+          <button type="button" id="randomBtn" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-coral-hero font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
+            <span>Start Random Chat</span><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+          </button>
+          <span class="font-label text-label-sm text-on-coral-hero uppercase">ADULTS 18+ • NOTHING STORED</span>
+        </div>
+      </div>
     </div>
-    <div class="hero-cta"><button class="random-btn" id="randomBtn" type="button">🎲 Random Chat</button><a class="outline-btn" href="#howSection">How it works</a></div>
-    <div class="nav-btns feature-grid">
-      <button class="nav-btn" id="inboxBtn" type="button">📥 Inbox<span class="badge hidden" id="inboxBadge">0</span></button>
-      <button class="nav-btn" id="roomsBtn" type="button">👥 Group Rooms</button>
-      <button class="nav-btn" id="confessBtn" type="button">🤫 Confessions</button>
-      <button class="nav-btn" id="scrollxBtn" type="button">📱 ScrollX</button>
-      <button class="nav-btn" id="aiBtn" type="button">🤖 AI Friend</button>
+    <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg pb-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-mint-accent inline-block"></span>
+        <span class="font-label text-label-sm text-on-coral-hero tabular-nums"><span id="onlineCount">…</span> Online • ★ <span id="karma">0</span> Karma</span>
+      </div>
+      <span class="font-label text-label-sm text-on-coral-hero uppercase hidden md:inline">Meet a <span id="rotWord">stranger</span></span>
+      <span class="material-symbols-outlined text-on-coral-hero opacity-80" aria-hidden="true">mouse</span>
+      <span class="font-label text-label-sm text-on-coral-hero hidden sm:inline">INDIA &amp; GLOBAL</span>
     </div>
-    <p class="fine">Free forever · Adults 18+ only · Nothing is stored</p>
   </section>
-  <div class="marquee" aria-hidden="true"><div class="marquee-track"><div><span>🎲 Random Chat <b>✦</b></span><span>📹 Video Call <b>✦</b></span><span>🌍 Global Room <b>✦</b></span><span>🤫 Confessions <b>✦</b></span><span>📱 ScrollX <b>✦</b></span><span>🎁 Gifts <b>✦</b></span><span>🤖 AI Friend <b>✦</b></span><span>🕶️ No Login <b>✦</b></span></div><div><span>🎲 Random Chat <b>✦</b></span><span>📹 Video Call <b>✦</b></span><span>🌍 Global Room <b>✦</b></span><span>🤫 Confessions <b>✦</b></span><span>📱 ScrollX <b>✦</b></span><span>🎁 Gifts <b>✦</b></span><span>🤖 AI Friend <b>✦</b></span><span>🕶️ No Login <b>✦</b></span></div></div></div>
-  <section class="cards">
-    <div class="card"><h3>🕶️ Fully anonymous</h3><p>Use any chat name you invent. Never share your real name, number, or address.</p></div>
-    <div class="card"><h3>🎛️ Free filters</h3><p>Choose who you want to meet, country, language and interests. If no match is online, we connect you with anyone waiting so you never get stuck.</p></div>
-    <div class="card"><h3>⏭️ Next anytime</h3><p>Not feeling it? Tap Next for a new stranger, or Stop to leave. Block and Report keep you safe.</p></div>
+
+  <section class="relative bg-cobalt-stage text-on-cobalt-stage arch-grid-lines py-section overflow-hidden">
+    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Anonymous by Design</span>
+          <h2 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage text-balance">Free Filters for Bright Connections</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">Pick who you want to meet, country (India, Global), language (Hindi, English, Tamil, and more), and interests like Anime, Cricket, Bollywood, or Coding—everything other sites charge for is free here.</p>
+          <a href="#modes" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-cobalt-stage hover:text-solar-amber transition-colors duration-state-change"><span>Explore Chat Modes</span><span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span></a>
+        </div>
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg items-center">
+          <div class="rounded-lg overflow-hidden border border-light-outline-variant animate-float-slow bg-cobalt-deep">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBKwO6BfZLUZom6hTGZE-caFuUYS1Qiujsh-3MmNuw_WEN7_Fd03I9o8-DYouoSIb88jF96UDlx_P0AzkYeofBPemA_ShXeJQWCQDLWCkohNzOOTSrwN_F9rtuDJ6ddsXTW7DkSVrzS1DMy9GmVOIjKbNhidehytg1tA_XNkoOiFkqnHzNaF4nXKxRkdIGswVoikrOgjPriC3vLSKM5Wuvh_qP97QaH1ynjQGaCDsm7EmZQ_Oswx-rgjUhJtQ" alt="Live peer-to-peer video chat preview" class="w-full h-64 object-cover">
+          </div>
+          <div class="rounded-lg overflow-hidden border border-light-outline-variant sm:mt-gutter-xl bg-cobalt-deep">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBJk3pGkyKN1bMjSP51zRmYo6y8QshM2bazfhtzakQ59VczJ3DwthAkvgokTzSqDUpGLECGBAUHk4azSH-zn7YYpETKKnX68mHmYpaDG5hzAKVXJBZqwgnt_lV9RXBnV7V_NOHAHwCCxWET1AWVLZk2x2vpDJzB10fpN41LC3S3Xw5beTsW5apx4fqcOUNsWeOENTMMl0PnZ5uSe30DR0qKBqPurNHwyO7PAtdt3szW73TjuGqZZcLKKTw" alt="Your anonymous camera preview" class="w-full h-56 object-cover">
+          </div>
+        </div>
+      </div>
+      <div class="relative py-gutter-xl">
+        <p aria-hidden="true" class="font-display text-display-lg text-cobalt-deep select-none pointer-events-none leading-none">Zero History.<br>Pure Signal.</p>
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl -mt-8 sm:-mt-14">
+          <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums"><span class="onlineMirror">…</span></span><span class="font-label text-label-lg text-light-on-surface-variant">Strangers Online</span></div>
+          <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">0</span><span class="font-label text-label-lg text-light-on-surface-variant">Messages Stored</span></div>
+          <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">100%</span><span class="font-label text-label-lg text-light-on-surface-variant">Free Filters &amp; Rooms</span></div>
+        </div>
+      </div>
+      <div id="modes" class="flex flex-col gap-gutter-lg">
+        <h2 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage">Choose Your Mode</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 border border-light-outline-variant rounded-lg overflow-hidden">
+          <article class="flex flex-col justify-between bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant">
+            <div class="p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-solar-amber" aria-hidden="true">chat_bubble</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Text</h3></div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>1-on-1 Anonymous</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Live 🌐 Translate</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>GIF Stickers &amp; Images</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between"><span>Safety Auto-Filter</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+              </ul>
+            </div>
+            <button type="button" data-nav="random" class="w-full py-gutter-md px-gutter-lg bg-solar-amber text-on-solar-amber font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Text →</span></button>
+          </article>
+          <article class="flex flex-col justify-between bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant">
+            <div class="p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-mint-accent" aria-hidden="true">graphic_eq</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Voice</h3></div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Instant Voice Notes</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Country &amp; Hindi Filters</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Karma &amp; Gifts</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between"><span>One-Tap Next</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+              </ul>
+            </div>
+            <button type="button" data-nav="random" class="w-full py-gutter-md px-gutter-lg bg-mint-accent text-on-mint-accent font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Voice →</span></button>
+          </article>
+          <article class="flex flex-col justify-between bg-light-surface-container-low">
+            <div class="p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-on-cobalt-stage" aria-hidden="true">videocam</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Video</h3></div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Peer-to-Peer Video</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Consent-First Cam</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Zero Recording</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between"><span>Block &amp; Report</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+              </ul>
+            </div>
+            <button type="button" data-nav="random" class="w-full py-gutter-md px-gutter-lg bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Video →</span></button>
+          </article>
+        </div>
+      </div>
+    </div>
   </section>
-  <section class="section dark-section" id="howSection">
+
+  <section class="relative bg-solar-amber text-on-solar-amber min-h-[540px] flex flex-col justify-between overflow-hidden">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCH6HR4m6pXIiEsiLXI_tx7e0ynjsVpGFtN0HyRvWmKe3yJA_N9-Y2ZCbU_BvEnc78EqHuDLfXviUdGkz8ch10sRCeYaOn2g154VLYDL5okAM4o-jllRr_mb8OKEuHIHqRXUb12rOPKXvy48nrQRgIV2dRVSosOhrpjnE1d_itTegHP1X1U7DIQMjPvDcNGP0JR66Zh4jXcwyKnaRJySRygmSC3AagAOZNLnIYtBVb0bXwK5nfQ77phbUI" alt="3D solar yellow audio and video studio" class="absolute inset-0 w-full h-full object-cover object-center">
+    <div class="absolute inset-0 bg-ink-dark/60"></div>
+    <div class="relative z-10 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center flex-1">
+      <div class="lg:col-start-6 lg:col-span-7 flex flex-col gap-gutter-md">
+        <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-cobalt-stage text-balance">See Voices<br>in Motion</h2>
+        <p class="font-body text-body-lg text-on-cobalt-stage max-w-md text-pretty">Start in text, send a quick voice note, or switch to live peer-to-peer video when both of you accept. Nothing is ever recorded or stored.</p>
+      </div>
+    </div>
+    <div class="relative z-10 pb-gutter-xl flex justify-center">
+      <button type="button" data-nav="random" class="px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Launch Instant Match</button>
+    </div>
+  </section>
+
+  <section id="rooms" class="bg-cobalt-stage text-on-cobalt-stage arch-grid-lines py-section">
+    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
+      <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Community Spaces</span>
+      <h2 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage max-w-4xl text-balance">Prefer a crowd? Jump into the Global Room, topic rooms for Music, Movies, Gaming &amp; Cricket, anonymous Confessions, ScrollX, or AI Friend.</h2>
+      <div class="flex flex-wrap gap-gutter-sm pt-gutter-sm">
+        <button type="button" data-nav="rooms" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">🌍 Global Room</button>
+        <button type="button" data-nav="confess" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">🤫 Confessions</button>
+        <button type="button" data-nav="scrollx" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">📱 ScrollX Feed</button>
+        <button type="button" data-nav="ai" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">🤖 AI Friend</button>
+        <button type="button" data-nav="inbox" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">📥 Inbox &amp; Karma</button>
+      </div>
+    </div>
+  </section>
+
+  <footer id="quick-launch" class="bg-violet-stage text-on-violet-stage py-section">
+    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col items-center text-center gap-gutter-lg">
+      <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-violet-stage text-balance">Zero Login.<br>Start Now.</h2>
+      <p class="font-body text-body-lg text-light-on-surface-variant max-w-md text-pretty">Invent any chat name, pick optional interests, and meet someone new in seconds.</p>
+      <form id="quickLaunchForm" class="w-full max-w-lg flex flex-col sm:flex-row gap-gutter-sm">
+        <input type="text" id="quickName" placeholder="Your chat name" aria-label="Your chat name" maxlength="20" autocomplete="off" class="flex-1 px-gutter-md py-gutter-sm rounded-full bg-on-violet-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
+        <button type="submit" class="px-gutter-xl py-gutter-sm rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Start Chatting →</button>
+      </form>
+      <div class="w-full pt-gutter-xl border-t border-light-outline-variant/40 flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <span class="font-label text-label-sm text-light-on-surface-variant">Chat with Strangers · Free anonymous random chat · Adults 18+</span>
+        <span class="font-label text-label-sm text-light-on-surface-variant">Be kind, stay safe</span>
+      </div>
+    </div>
+  </footer>
+</div>
+<!-- SEO / info sections below Shivam's home design -->
+<div class="seo-wrap bg-cobalt-stage arch-grid-lines">
+<section class="section dark-section" id="howSection">
     <p class="kicker">Intro ✦ Features ✦ Rooms</p>
     <h2>How anonymous stranger chat works</h2>
     <p class="hint" style="font-size:.98rem;color:#5b5470">Looking for someone to talk to online? Chat with Strangers connects you one-to-one with a random person from India or anywhere in the world — free, anonymous and without registration. Create a chat name, pick who you want to meet, and start talking in seconds. Bored of a conversation? Tap Next and meet someone new. Prefer a crowd? Join the 🌍 Global Chat room or a group room for Music, Movies, Gaming, Study, Travel, Cricket, Tech or Books — or create your own public or private topic room. You can also start a free 📹 video call with your stranger, send images and animated GIF stickers, post anonymous 🤫 Confessions, scroll the 📱 ScrollX feed, or chat with our 🤖 AI Friend bot. A safety filter hides abusive words, phone numbers, emails and links automatically.</p>
@@ -1011,211 +435,400 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button class="nav-btn" id="copyLinkBtn" type="button">🔗 Copy link</button>
     </div>
   </section>
+
+</div>
+<!-- Mobile sticky CTA (mobile file) -->
+<div class="fixed inset-x-0 bottom-0 p-gutter-md bg-violet-stage border-t border-light-outline-variant z-30 lg:hidden">
+  <button type="button" data-nav="random" class="w-full py-gutter-sm px-gutter-lg rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg flex items-center justify-center gap-gutter-xs">
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span><span>Start Random Chat</span>
+  </button>
+</div>
+<div class="h-20 lg:hidden"></div>
 </main>
 
+
 <main id="setupView" class="hidden">
-  <div class="panel">
-    <h2>Create your chat profile</h2>
-    <p class="sub">Only for this chat. Nothing is saved when you leave.</p>
-    <label class="fl" for="username">Choose a username</label>
-    <input type="text" id="username" placeholder="e.g. CoolTiger_07" maxlength="20" autocomplete="off" />
-    <p class="err" id="usernameErr">Please enter 2–20 letters, numbers or _.</p>
-    <label class="fl">I am</label>
-    <div class="row" id="genderRow">
-      <button class="pill" type="button" data-gender="Male" aria-pressed="false">Male</button>
-      <button class="pill" type="button" data-gender="Female" aria-pressed="false">Female</button>
-      <button class="pill" type="button" data-gender="Prefer not to say" aria-pressed="false">Private</button>
+<div class="min-h-screen flex flex-col arch-grid-lines bg-cobalt-stage">
+<header class="w-full border-b border-light-outline-variant bg-cobalt-stage sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+            <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+          </button>
+          <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface-variant tabular-nums"><span class="onlineMirror">…</span> ONLINE • ★ <span class="karmaMirror">0</span> KARMA</span>
+          <button type="button" data-nav="inbox" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">Inbox</button>
+          <button type="button" data-nav="random" class="px-gutter-lg py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-label text-label-lg">Start Chatting</button>
+        </div>
+      </div>
+    </header>
+<main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+  <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+    <div>
+      <span class="font-label text-label-sm text-light-on-surface-variant uppercase block mb-gutter-xs">NO LOGIN • 100% FREE FILTERS</span>
+      <h1 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage text-balance">Tune Your Anonymous Match</h1>
+      <p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-sm text-pretty">Invent any chat name, pick who you want to meet, and filter by country, language, or interests. If no exact match is waiting, we connect you with anyone online.</p>
     </div>
-    <p class="err" id="genderErr">Please choose one.</p>
-    <label class="fl">I want to chat with</label>
-    <div class="row" id="wantRow">
-      <button class="pill" type="button" data-want="Anyone" aria-pressed="true">Anyone</button>
-      <button class="pill" type="button" data-want="Male" aria-pressed="false">Male</button>
-      <button class="pill" type="button" data-want="Female" aria-pressed="false">Female</button>
+    <div class="relative rounded-lg overflow-hidden border border-light-outline-variant bg-coral-hero min-h-[260px] flex flex-col justify-end p-gutter-lg">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBC1faRLV-Av0gy7RuPh_fKtXL_pqip5NOY__Jyf8gn1zXDQ3Z8msFtlTLTnntua0W52T0e6rxLaEgY7KfVy_XAKpAlhPvMod8cwPJbsGMUSXpV3jeeOHBYVQk6mXO9b3lz2hzDZgVdPTi4b_1l8yCWADU-Wpps8jf9i7kaSUtk3N1TQlVn5FK7XLXAxnrKDNUFsH4lwuH5C6d3SlQSvep9_xDTsX1I_W4eVUwVh-IOMr_ZJUYRsUMz38I" alt="3D conversation lounge" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-ink-dark/60"></div>
+      <div class="relative z-10 flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-on-coral-hero uppercase">PRIVACY GUARANTEE</span>
+        <p class="font-body text-body-md text-on-coral-hero text-pretty">Adults 18+ only. Nothing is stored. Block &amp; Report + automatic safety filter active.</p>
+      </div>
     </div>
-    <label class="fl" for="country">Country / region</label>
-    <select id="country">
+    <button type="button" id="backBtn" class="self-start px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">← Back</button>
+  </div>
+  <div class="lg:col-span-7 rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+    <div class="p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase">1. INVENT A CHAT NAME</span>
+        <input type="text" id="username" placeholder="Enter any nickname..." maxlength="20" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-lg border-0 focus:ring-2 focus:ring-solar-amber">
+        <span class="err" id="usernameErr">Please enter 2–20 letters, numbers or _.</span>
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase">2. I AM</span>
+          <div class="grid grid-cols-3 gap-gutter-xs" id="genderRow" role="group" aria-label="Your gender">
+            <button type="button" class="pill py-gutter-sm px-gutter-xs rounded bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm" data-gender="Male" aria-pressed="false">Male</button>
+            <button type="button" class="pill py-gutter-sm px-gutter-xs rounded bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm" data-gender="Female" aria-pressed="false">Female</button>
+            <button type="button" class="pill py-gutter-sm px-gutter-xs rounded bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm" data-gender="Prefer not to say" aria-pressed="false">Private</button>
+          </div>
+          <span class="err" id="genderErr">Please choose one.</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase">3. WANT TO MEET</span>
+          <div class="grid grid-cols-3 gap-gutter-xs" id="wantRow" role="group" aria-label="Meet preference">
+            <button type="button" class="pill py-gutter-sm px-gutter-xs rounded bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm" data-want="Anyone" aria-pressed="true">Anyone</button>
+            <button type="button" class="pill py-gutter-sm px-gutter-xs rounded bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm" data-want="Male" aria-pressed="false">Male</button>
+            <button type="button" class="pill py-gutter-sm px-gutter-xs rounded bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm" data-want="Female" aria-pressed="false">Female</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+        <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-sm text-light-on-surface-variant uppercase">4. COUNTRY (FREE)</span><select id="country" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
       <option>Anywhere</option><option>India</option><option>Pakistan</option><option>Bangladesh</option>
       <option>Nepal</option><option>Sri Lanka</option><option>UAE</option><option>Saudi Arabia</option><option>Qatar</option><option>Kuwait</option>
       <option>Singapore</option><option>Malaysia</option><option>Indonesia</option><option>Philippines</option>
       <option>USA</option><option>UK</option><option>Canada</option><option>Australia</option>
       <option>Germany</option><option>France</option><option>Turkey</option><option>Egypt</option>
       <option>Nigeria</option><option>South Africa</option><option>Brazil</option><option>Japan</option><option>South Korea</option>
-    </select>
-    <label class="fl" for="language">Language</label>
-    <select id="language">
+    </select></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-sm text-light-on-surface-variant uppercase">5. LANGUAGE (FREE)</span><select id="language" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
       <option>Any language</option><option>English</option><option>Hindi</option><option>Urdu</option><option>Bengali</option>
       <option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Malayalam</option>
       <option>Marathi</option><option>Gujarati</option><option>Punjabi</option><option>Assamese</option><option>Odia</option>
       <option>Arabic</option><option>Spanish</option><option>French</option><option>Portuguese</option>
       <option>Russian</option><option>Indonesian</option>
-    </select>
-    <label class="fl">Interests (optional)</label>
-    <div class="chips" id="interestChips"></div>
-    <p class="hint">Filters are a preference: if no match is online in 10 seconds, we connect you with anyone waiting.</p>
-    <button class="big-btn" id="startBtn" type="button">🎲 Start Random Chat</button>
-    <button class="ghost-btn" id="backBtn" type="button">Back</button>
-    <p class="hint" style="text-align:center">By continuing you confirm you are 18 or older.</p>
+    </select></label>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase">6. INTERESTS (OPTIONAL)</span>
+        <div class="flex flex-wrap gap-gutter-xs" id="interestChips"></div>
+        <p class="font-body text-body-md text-light-on-surface-variant">Filters are a preference: if no match is online in 10 seconds, we connect you with anyone waiting. By continuing you confirm you are 18 or older.</p>
+      </div>
+    </div>
+    <button type="button" id="startBtn" class="w-full py-gutter-lg px-gutter-xl bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity">
+      <span>Start Random Chat</span>
+      <span class="inline-flex items-center gap-gutter-xs font-label text-label-lg uppercase"><span>Find Match</span><span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span></span>
+    </button>
   </div>
 </main>
-
+</div>
+</main>
 <main id="inboxView" class="hidden">
-  <div class="section">
-    <h2>📥 Inbox</h2>
-    <p class="hint">Your chats from this visit only. They are kept in your browser tab and disappear when you close it — nothing is stored on the server.</p>
-    <div id="friendsBox"></div>
-    <div id="inboxList"></div>
-    <button class="ghost-btn" id="inboxBack" type="button">Back</button>
+<div class="min-h-screen flex flex-col arch-grid-lines bg-cobalt-stage">
+<header class="w-full border-b border-light-outline-variant bg-cobalt-stage sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+            <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+          </button>
+          <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface-variant tabular-nums"><span class="onlineMirror">…</span> ONLINE • ★ <span class="karmaMirror">0</span> KARMA</span>
+          <button type="button" data-nav="inbox" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">Inbox</button>
+          <button type="button" data-nav="random" class="px-gutter-lg py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-label text-label-lg">Start Chatting</button>
+        </div>
+      </div>
+    </header>
+<main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section flex flex-col gap-gutter-xl">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+    <div>
+      <span class="font-label text-label-sm text-light-on-surface-variant uppercase block mb-gutter-xs">EPHEMERAL SESSION</span>
+      <h1 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage">Inbox &amp; Friends</h1>
+    </div>
+    <span class="font-label text-label-sm text-light-on-surface-variant">CLEARS AUTOMATICALLY WHEN YOU CLOSE THIS VISIT</span>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+    <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-on-cobalt-stage">This Visit's Chats</h2>
+      <div class="flex flex-col gap-gutter-sm" id="inboxList"></div>
+      <button type="button" id="inboxBack" class="self-start px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">← Back</button>
+    </section>
+    <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+      <div class="p-gutter-lg rounded-lg bg-solar-amber text-on-solar-amber flex items-center justify-between">
+        <div><span class="font-label text-label-sm uppercase block">YOUR SESSION KARMA</span>
+        <span class="font-display text-headline-lg tabular-nums">★ <span class="karmaMirror">0</span> Karma</span></div>
+        <span class="material-symbols-outlined text-display-md" aria-hidden="true">stars</span>
+      </div>
+      <div class="p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-cobalt-stage">Friends Added</h2>
+        <div id="friendsBox"></div>
+        <p class="font-body text-body-md text-light-on-surface-variant">Add a stranger as friend during chat and they appear here for this visit.</p>
+      </div>
+    </aside>
   </div>
 </main>
-
+</div>
+</main>
 <main id="roomsView" class="hidden">
-  <div class="section">
-    <h2>👥 Group Rooms</h2>
-    <p class="hint">Real group chat with everyone in the room. Pick a topic:</p>
-    <div id="roomsList"></div>
-    <button class="ghost-btn" id="inviteRoomsBtn" type="button">🔗 Copy invite link for friends</button>
-    <h3>Create your own room</h3>
-    <input type="text" id="newRoomName" placeholder="Room name, e.g. Cricket Fans" maxlength="40" autocomplete="off" />
-    <label class="check-row"><input type="checkbox" id="newRoomPrivate" /> 🔒 Private room (join by code only)</label>
-    <button class="big-btn" id="createRoomBtn" type="button" style="margin-top:6px">➕ Create room</button>
-    <h3>Join private room by code</h3>
-    <input type="text" id="joinCode" placeholder="Enter private room code" maxlength="10" autocomplete="off" style="text-transform:uppercase" />
-    <button class="ghost-btn" id="joinCodeBtn" type="button">Join with code</button>
-    <button class="ghost-btn" id="roomsBack" type="button">Back</button>
+<div class="min-h-screen flex flex-col arch-grid-lines bg-cobalt-stage">
+<header class="w-full border-b border-light-outline-variant bg-cobalt-stage sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+            <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+          </button>
+          <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface-variant tabular-nums"><span class="onlineMirror">…</span> ONLINE • ★ <span class="karmaMirror">0</span> KARMA</span>
+          <button type="button" data-nav="inbox" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">Inbox</button>
+          <button type="button" data-nav="random" class="px-gutter-lg py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-label text-label-lg">Start Chatting</button>
+        </div>
+      </div>
+    </header>
+<main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+  <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+    <div>
+      <span class="font-label text-label-sm text-light-on-surface-variant uppercase block mb-gutter-xs">COMMUNITY SPACES</span>
+      <h1 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage text-balance">Group Rooms</h1>
+      <p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-sm text-pretty">Real group chat with everyone in the room. Jump into the Global Room or a topic room — Music, Movies, Gaming, Study, Travel, Cricket, Tech, Books.</p>
+    </div>
+    <button type="button" id="inviteRoomsBtn" class="self-start px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">🔗 Copy invite link for friends</button>
+    <button type="button" id="roomsBack" class="self-start px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">← Back</button>
+  </div>
+  <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-sm" id="roomsList"></div>
+    <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md text-on-cobalt-stage">Create your own room</h2>
+        <input type="text" id="newRoomName" placeholder="Room name, e.g. Cricket Fans" maxlength="40" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
+        <label class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface-variant"><input type="checkbox" id="newRoomPrivate"> 🔒 Private room (join by code only)</label>
+      </div>
+      <button type="button" id="createRoomBtn" class="w-full py-gutter-md px-gutter-lg bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95"><span>Create room</span><span class="font-label text-label-lg uppercase">➕ Add</span></button>
+    </div>
+    <div class="p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-md text-on-cobalt-stage">Join private room by code</h2>
+      <div class="flex flex-col sm:flex-row gap-gutter-sm">
+        <input type="text" id="joinCode" placeholder="Enter private room code" maxlength="10" autocomplete="off" style="text-transform:uppercase" class="flex-1 px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
+        <button type="button" id="joinCodeBtn" class="px-gutter-lg py-gutter-sm rounded-full bg-mint-accent text-on-mint-accent font-label text-label-lg">Join with code</button>
+      </div>
+    </div>
   </div>
 </main>
-
+</div>
+</main>
 <main id="feedView" class="hidden">
-  <div class="section">
-    <h2 id="feedTitle">🤫 Anonymous Confessions</h2>
-    <div class="feed-tabs">
-      <button id="tabConfess" type="button" aria-pressed="true">🤫 Confessions</button>
-      <button id="tabScrollx" type="button" aria-pressed="false">📱 ScrollX</button>
+<div class="min-h-screen flex flex-col arch-grid-lines bg-cobalt-stage">
+<header class="w-full border-b border-light-outline-variant bg-cobalt-stage sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+            <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+          </button>
+          <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface-variant tabular-nums"><span class="onlineMirror">…</span> ONLINE • ★ <span class="karmaMirror">0</span> KARMA</span>
+          <button type="button" data-nav="inbox" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">Inbox</button>
+          <button type="button" data-nav="random" class="px-gutter-lg py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-label text-label-lg">Start Chatting</button>
+        </div>
+      </div>
+    </header>
+<main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+  <section class="lg:col-span-6 flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="font-label text-label-sm text-on-cobalt-stage uppercase block">100% ANONYMOUS</span>
+        <h1 class="font-display text-headline-lg text-on-cobalt-stage" id="feedTitle">🤫 Anonymous Confessions</h1>
+      </div>
+      <span class="px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-sm whitespace-nowrap shrink-0">+ Post Secret</span>
     </div>
-    <p class="hint">Fully anonymous — no username is shown. Posts are kept only in server memory (latest 50) and disappear when the server restarts. Safety filter hides abusive words, numbers and links.</p>
-    <textarea id="feedInput" rows="3" maxlength="500" placeholder="Share anonymously…"></textarea>
-    <button class="big-btn" id="feedPostBtn" type="button" style="margin-top:10px">Post anonymously</button>
-    <div id="feedList" style="margin-top:18px"></div>
-    <button class="ghost-btn" id="feedBack" type="button">Back</button>
-  </div>
+    <div class="flex gap-gutter-sm feed-tabs">
+      <button type="button" id="tabConfess" aria-pressed="true" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-sm">🤫 Confessions</button>
+      <button type="button" id="tabScrollx" aria-pressed="false" class="px-gutter-md py-gutter-xs rounded-full font-label text-label-sm">📱 ScrollX</button>
+    </div>
+    <div class="p-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-sm">
+      <textarea id="feedInput" rows="2" maxlength="500" placeholder="Share an anonymous thought (never linked to you)..." class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber"></textarea>
+      <div class="flex justify-end"><button type="button" id="feedPostBtn" class="px-gutter-lg py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm">Post Anonymously</button></div>
+    </div>
+    <p class="font-body text-body-md text-light-on-surface-variant">Fully anonymous — no username is shown. Posts are kept only in server memory (latest 50) and disappear when the server restarts. Safety filter hides abusive words, numbers and links.</p>
+    <button type="button" id="feedBack" class="self-start px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">← Back</button>
+  </section>
+  <section class="lg:col-span-6 flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between">
+      <div>
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase block">LIVE FEED</span>
+        <h2 class="font-display text-headline-lg text-on-cobalt-stage">ScrollX</h2>
+      </div>
+      <span class="font-label text-label-sm text-light-on-surface-variant">TRENDING NOW</span>
+    </div>
+    <div class="flex flex-col gap-gutter-md" id="feedList"></div>
+  </section>
 </main>
-
+</div>
+</main>
 <main id="aiView" class="hidden">
-  <div class="chat-wrap">
-    <div class="chat-card" style="height:min(78dvh,720px)">
-      <div class="chat-head">
-        <div class="avatar">🤖</div>
-        <div class="peer-info"><div class="peer-name">AI Friend</div><div class="peer-status">Friendly AI bot · always here</div></div>
+<div class="min-h-screen flex flex-col arch-grid-lines bg-cobalt-stage">
+<header class="w-full border-b border-light-outline-variant bg-cobalt-stage sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-xl">
+          <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+            <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+          </button>
+          <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">AI Friend</button></nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <span class="hidden sm:inline font-label text-label-sm text-light-on-surface-variant tabular-nums"><span class="onlineMirror">…</span> ONLINE • ★ <span class="karmaMirror">0</span> KARMA</span>
+          <button type="button" data-nav="inbox" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant text-on-cobalt-stage font-label text-label-lg hover:bg-light-surface-container-low">Inbox</button>
+          <button type="button" data-nav="random" class="px-gutter-lg py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-label text-label-lg">Start Chatting</button>
+        </div>
       </div>
-      <div class="msgs ai-msgs" id="aiMsgs"></div>
-      <form class="composer" id="aiComposer">
-        <input type="text" id="aiInput" placeholder="Talk to AI Friend…" maxlength="500" autocomplete="off" />
-        <button type="submit">Send</button>
-      </form>
+    </header>
+<main class="flex-1 max-w-5xl w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+  <div class="rounded-lg bg-mint-accent text-on-mint-accent p-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md">
+      <span class="w-12 h-12 rounded-full bg-ink-dark text-on-cobalt-stage inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">smart_toy</span></span>
+      <div>
+        <h1 class="font-display text-headline-md">AI Friend</h1>
+        <p class="font-body text-body-md">Always online, judgment-free, and zero login. Practice languages, vent, or brainstorm.</p>
+      </div>
     </div>
-    <button class="ghost-btn" id="aiBack" type="button">Back</button>
+    <div class="flex gap-gutter-sm shrink-0">
+      <button type="button" id="aiClear" class="px-gutter-md py-gutter-xs rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-sm">Clear Chat</button>
+      <button type="button" id="aiBack" class="px-gutter-md py-gutter-xs rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-sm">← Back</button>
+    </div>
   </div>
+  <section class="flex-1 flex flex-col rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+    <div id="aiMsgs" class="msgs flex-1 p-gutter-lg flex flex-col gap-gutter-md min-h-[360px] overflow-y-auto"></div>
+    <div class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant flex flex-wrap gap-gutter-xs bg-light-surface-container">
+      <button type="button" data-ai-prompt="Tell me a random fun fact" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage hover:border-solar-amber">Random fun fact</button>
+      <button type="button" data-ai-prompt="Help me practice Hindi phrases" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage hover:border-mint-accent">Practice Hindi</button>
+      <button type="button" data-ai-prompt="Give me a late-night riddle" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage hover:border-solar-amber">Late-night riddle</button>
+    </div>
+    <form id="aiComposer" class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container flex items-center gap-gutter-sm">
+      <input id="aiInput" type="text" placeholder="Ask AI Friend anything..." maxlength="500" autocomplete="off" class="flex-1 px-gutter-md py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
+      <button type="submit" class="px-gutter-lg py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg">Send</button>
+    </form>
+  </section>
 </main>
-
+</div>
+</main>
 <main id="chatView" class="hidden">
-  <div class="chat-wrap">
-    <div class="chat-card">
-      <div class="chat-head">
-        <div class="avatar" id="peerAvatar">?</div>
-        <div class="peer-info">
-          <div class="peer-name" id="peerName">Searching…</div>
-          <div class="peer-status" id="peerStatus">Looking for a stranger…</div>
-        </div>
-        <div class="head-actions">
-          <button id="videoBtn" type="button" disabled>📹 Video</button>
-          <button id="friendBtn" type="button" disabled>➕ Friend</button>
-          <button id="giftBtn" type="button" disabled>🎁 Gift</button>
-          <button id="blockBtn" type="button" disabled>Block</button>
-          <button id="reportBtn" type="button" disabled>Report</button>
+<div class="min-h-screen flex flex-col arch-grid-lines bg-cobalt-stage">
+  <header class="w-full border-b border-light-outline-variant bg-cobalt-stage sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-md">
+        <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+          <span class="w-3.5 h-3.5 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
+          <span class="font-display text-headline-md text-on-cobalt-stage">CWS</span>
+        </button>
+        <div class="flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-light-surface-container border border-light-outline-variant">
+          <span class="avatar-dot" id="peerAvatar">?</span>
+          <span class="font-label text-label-sm text-on-cobalt-stage uppercase" id="peerName">Searching…</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" id="peerStatus">Looking for a stranger…</span>
         </div>
       </div>
-      <div class="video-area" id="videoArea">
-        <video class="remote" id="remoteVideo" autoplay playsinline></video>
-        <video class="local" id="localVideo" autoplay playsinline muted></video>
-        <button class="end-video" id="endVideoBtn" type="button">End video</button>
+      <div class="flex flex-wrap items-center gap-gutter-xs">
+        <button type="button" id="videoBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40 hover:border-solar-amber"><span class="material-symbols-outlined text-body-md" aria-hidden="true">videocam</span><span>Video</span></button>
+        <button type="button" id="friendBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40 hover:border-mint-accent"><span class="material-symbols-outlined text-body-md" aria-hidden="true">person_add</span><span>Friend</span></button>
+        <button type="button" id="giftBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">redeem</span><span>Gift</span></button>
+        <button type="button" id="blockBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">block</span><span>Block</span></button>
+        <button type="button" id="reportBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span><span>Report</span></button>
+        <button type="button" id="nextBtn" class="hidden inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg"><span>Next</span><span class="material-symbols-outlined text-body-lg" aria-hidden="true">skip_next</span></button>
+        <button type="button" id="stopBtn" class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg"><span>Stop</span></button>
       </div>
-      <div class="msgs" id="msgs">
-        <div class="radar" id="searchRadar" aria-hidden="true">
-          <div class="radar-orbit">
-            <div class="radar-dish"><span class="radar-sweep"></span><span class="radar-ring"></span><span class="radar-ring r2"></span><span class="radar-core">💬</span></div>
-            <span class="orbit-chip oc1">🧑‍🎤</span><span class="orbit-chip oc2">👩‍🎨</span>
-            <span class="orbit-chip oc3">🧑‍💻</span><span class="orbit-chip oc4">👩‍🚀</span>
-          </div>
-          <div class="radar-label">Finding your stranger…</div>
-          <div class="search-status-line" id="searchStatusLine">Scanning the world for someone free…</div>
-          <div class="search-meta">
-            <span class="search-chip">⏱️ <b id="searchTimer">0s</b></span>
-            <span class="search-chip">🟢 <b id="searchOnline">…</b> online</span>
-          </div>
+    </div>
+  </header>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+    <section class="lg:col-span-5 flex flex-col gap-gutter-md">
+      <div class="relative rounded-lg overflow-hidden border border-light-outline-variant bg-ink-dark aspect-video" id="videoArea">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrBKwO6BfZLUZom6hTGZE-caFuUYS1Qiujsh-3MmNuw_WEN7_Fd03I9o8-DYouoSIb88jF96UDlx_P0AzkYeofBPemA_ShXeJQWCQDLWCkohNzOOTSrwN_F9rtuDJ6ddsXTW7DkSVrzS1DMy9GmVOIjKbNhidehytg1tA_XNkoOiFkqnHzNaF4nXKxRkdIGswVoikrOgjPriC3vLSKM5Wuvh_qP97QaH1ynjQGaCDsm7EmZQ_Oswx-rgjUhJtQ" alt="" class="absolute inset-0 w-full h-full object-cover opacity-70">
+        <video class="remote absolute inset-0 w-full h-full object-cover" id="remoteVideo" autoplay playsinline></video>
+        <div class="absolute top-2 right-2 w-28 aspect-video rounded overflow-hidden border border-on-cobalt-stage bg-ink-dark">
+          <video class="local w-full h-full object-cover" id="localVideo" autoplay playsinline muted></video>
+        </div>
+        <button type="button" id="endVideoBtn" class="end-video absolute top-2 left-2 px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-sm">End video</button>
+        <div class="absolute inset-x-0 bottom-0 px-gutter-md py-gutter-xs bg-ink-dark/75 flex items-center justify-between">
+          <span class="font-label text-label-sm text-on-cobalt-stage">P2P VIDEO • CONSENT-FIRST CAM</span>
+          <span class="font-label text-label-sm text-mint-accent">ZERO RECORDING</span>
+        </div>
+      </div>
+      <div class="flex-1 p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center gap-gutter-lg" id="searchRadar">
+        <div class="w-28 h-28 shrink-0">
+          <svg viewBox="0 0 120 120" class="w-full h-full" role="img" aria-label="Searching radar">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1"></circle>
+            <circle cx="60" cy="60" r="34" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" stroke-dasharray="3 3"></circle>
+            <g class="radar-beam">
+              <path d="M60,60 L60,6 A54,54 0 0,1 98,22 Z" fill="rgba(76, 224, 179, 0.28)"></path>
+              <line x1="60" y1="60" x2="60" y2="6" stroke="#4CE0B3" stroke-width="2"></line>
+            </g>
+            <circle cx="60" cy="60" r="5" fill="#F0C419"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-1 min-w-0">
+          <span class="font-label text-label-sm text-on-cobalt-stage uppercase" id="searchStatusLine">Scanning the world for someone free…</span>
+          <h2 class="font-title text-title-md text-on-cobalt-stage">Tap Next anytime for a new stranger</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant"><span id="searchOnline">…</span> peers online • Nothing is stored.</p>
+          <p class="font-label text-label-sm text-light-on-surface-variant">⏱️ <span id="searchTimer">0s</span></p>
           <div class="search-progress"><i id="searchProgressBar"></i></div>
-          <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="search-tip" id="searchTip">💡 Tip: Never share your real name, number or address.</div>
+          <p class="font-body text-body-md text-light-on-surface-variant" id="searchTip">💡 Tip: Never share your real name, number or address.</p>
         </div>
+      </div>
+    </section>
+    <section class="lg:col-span-7 flex flex-col rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
+      <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container flex items-center justify-between">
+        <span class="font-label text-label-sm text-on-cobalt-stage uppercase">Live Chat</span>
+        <span class="font-label text-label-sm text-light-on-surface-variant">SAFETY FILTER ON</span>
+      </div>
+      <div id="msgs" class="msgs flex-1 p-gutter-lg flex flex-col gap-gutter-md min-h-[340px] max-h-[62vh] overflow-y-auto">
         <div class="typing" id="typing">Stranger is typing…</div>
       </div>
       <div class="gift-row" id="giftRow">
-        <button type="button" data-gift="Rose">🌹 Rose</button>
-        <button type="button" data-gift="Coffee">☕ Coffee</button>
-        <button type="button" data-gift="Star">⭐ Star</button>
-        <button type="button" data-gift="Heart">❤️ Heart</button>
+        <button type="button" data-gift="Rose">🌹 Rose</button><button type="button" data-gift="Coffee">☕ Coffee</button>
+        <button type="button" data-gift="Star">⭐ Star</button><button type="button" data-gift="Heart">❤️ Heart</button>
       </div>
       <div class="gift-row" id="stickerRow">
-        <button type="button" data-sticker="😂">😂</button>
-        <button type="button" data-sticker="❤️">❤️</button>
-        <button type="button" data-sticker="🔥">🔥</button>
-        <button type="button" data-sticker="👍">👍</button>
-        <button type="button" data-sticker="🎉">🎉</button>
-        <button type="button" data-sticker="😍">😍</button>
-        <button type="button" data-sticker="😮">😮</button>
-        <button type="button" data-sticker="👏">👏</button>
+        <button type="button" data-sticker="😂">😂</button><button type="button" data-sticker="❤️">❤️</button><button type="button" data-sticker="🔥">🔥</button><button type="button" data-sticker="👍">👍</button>
+        <button type="button" data-sticker="🎉">🎉</button><button type="button" data-sticker="😍">😍</button><button type="button" data-sticker="😮">😮</button><button type="button" data-sticker="👏">👏</button>
       </div>
-      <div class="gift-row" id="emojiRow">
-        <button type="button" data-emoji="😀">😀</button>
-        <button type="button" data-emoji="😂">😂</button>
-        <button type="button" data-emoji="🥰">🥰</button>
-        <button type="button" data-emoji="😍">😍</button>
-        <button type="button" data-emoji="😎">😎</button>
-        <button type="button" data-emoji="🤔">🤔</button>
-        <button type="button" data-emoji="😴">😴</button>
-        <button type="button" data-emoji="😭">😭</button>
-        <button type="button" data-emoji="🔥">🔥</button>
-        <button type="button" data-emoji="❤️">❤️</button>
-        <button type="button" data-emoji="👍">👍</button>
-        <button type="button" data-emoji="👏">👏</button>
-        <button type="button" data-emoji="🎉">🎉</button>
-        <button type="button" data-emoji="🙏">🙏</button>
-        <button type="button" data-emoji="💯">💯</button>
-        <button type="button" data-emoji="🤣">🤣</button>
-        <button type="button" data-emoji="😅">😅</button>
-        <button type="button" data-emoji="🥳">🥳</button>
-        <button type="button" data-emoji="😜">😜</button>
-        <button type="button" data-emoji="🫡">🫡</button>
+      <div class="gift-row" id="emojiRow"><button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="🥰">🥰</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="🤔">🤔</button><button type="button" data-emoji="😴">😴</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="👏">👏</button><button type="button" data-emoji="🎉">🎉</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="💯">💯</button><button type="button" data-emoji="🤣">🤣</button><button type="button" data-emoji="😅">😅</button><button type="button" data-emoji="🥳">🥳</button><button type="button" data-emoji="😜">😜</button><button type="button" data-emoji="🫡">🫡</button>
       </div>
-      <form class="composer" id="composer">
-        <button class="icon-btn" id="imageBtn" type="button" disabled title="Send image">🖼️</button>
-        <button class="icon-btn" id="gifBtn" type="button" disabled title="Send GIF sticker">GIF</button>
-        <button class="icon-btn" id="emojiBtn" type="button" disabled title="Emoji">😊</button>
-        <button class="icon-btn" id="voiceBtn" type="button" disabled title="Voice message (max 30 seconds)">🎤</button>
-        <input type="file" id="imageFile" accept="image/*" class="hidden" />
-        <input type="text" id="msgInput" placeholder="Connecting…" maxlength="500" autocomplete="off" disabled />
-        <button id="sendBtn" type="submit" disabled>Send</button>
+      <form id="composer" class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container flex flex-wrap items-center gap-gutter-xs">
+        <button type="button" id="imageBtn" disabled aria-label="Send image" title="Send image" class="w-9 h-9 rounded-full bg-light-surface-container-low text-on-cobalt-stage border border-light-outline-variant inline-flex items-center justify-center disabled:opacity-40"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">image</span></button>
+        <button type="button" id="gifBtn" disabled aria-label="Send GIF sticker" title="Send GIF sticker" class="w-9 h-9 rounded-full bg-light-surface-container-low text-on-cobalt-stage border border-light-outline-variant inline-flex items-center justify-center disabled:opacity-40"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">gif_box</span></button>
+        <button type="button" id="emojiBtn" disabled aria-label="Emoji" title="Emoji" class="w-9 h-9 rounded-full bg-light-surface-container-low text-on-cobalt-stage border border-light-outline-variant inline-flex items-center justify-center disabled:opacity-40"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">mood</span></button>
+        <button type="button" id="voiceBtn" disabled aria-label="Voice message" title="Voice message (max 30 seconds)" class="w-9 h-9 rounded-full bg-light-surface-container-low text-on-cobalt-stage border border-light-outline-variant inline-flex items-center justify-center disabled:opacity-40"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">mic</span></button>
+        <input type="file" id="imageFile" accept="image/*" class="hidden">
+        <input id="msgInput" type="text" placeholder="Connecting…" maxlength="500" autocomplete="off" disabled class="flex-1 min-w-[160px] px-gutter-md py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
+        <button type="submit" id="sendBtn" disabled class="px-gutter-lg py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg disabled:opacity-40">Send</button>
       </form>
-    </div>
-    <div class="chat-actions">
-      <button id="nextBtn" type="button" class="hidden">⏭️ Next stranger</button>
-      <button id="stopBtn" type="button">Stop</button>
-    </div>
-  </div>
+    </section>
+  </main>
+</div>
 </main>
+<div class="hidden" aria-hidden="true"><button type="button" id="roomsBtn"></button><button type="button" id="confessBtn"></button><button type="button" id="scrollxBtn"></button><button type="button" id="aiBtn"></button></div><div class="toast" id="toast"></div>
 
-<footer>Chat with Strangers · Free anonymous random chat · Adults 18+ · Be kind, stay safe</footer>
-<div class="toast" id="toast"></div>
 <script>
 (function(){
 'use strict';
@@ -2011,5 +1624,44 @@ if(msgs&&'MutationObserver' in window){
 }
 })();
 </script>
-</body>
-</html>
+<script>
+/* Nav wiring for Shivam's design headers + real-count mirrors + quick launch */
+(function(){
+var map={random:'randomBtn',rooms:'roomsBtn',confess:'confessBtn',scrollx:'scrollxBtn',ai:'aiBtn',inbox:'inboxBtn',home:'inboxBack'};
+/* rooms/confess/scrollx/ai/inbox buttons live on home design chips; create proxies via existing ids:
+   roomsBtn etc. do not exist as ids in new markup, so dispatch through data-nav targets below. */
+document.querySelectorAll('[data-nav]').forEach(function(el){
+  el.addEventListener('click',function(ev){
+    ev.preventDefault();
+    var k=el.getAttribute('data-nav');
+    if(k==='random'){document.getElementById('randomBtn').click();return}
+    if(k==='inbox'){document.getElementById('inboxBtn').click();return}
+    if(k==='home'){document.getElementById('inboxBack').click();return}
+    var proxy={rooms:'roomsBtn',confess:'confessBtn',scrollx:'scrollxBtn',ai:'aiBtn'}[k];
+    if(proxy)document.getElementById(proxy).click();
+  });
+});
+function mirror(srcId,cls){
+  var src=document.getElementById(srcId);if(!src)return;
+  function sync(){document.querySelectorAll('.'+cls).forEach(function(e){e.textContent=src.textContent})}
+  new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});sync();
+}
+mirror('onlineCount','onlineMirror');mirror('karma','karmaMirror');
+var qf=document.getElementById('quickLaunchForm');
+if(qf)qf.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var name=document.getElementById('quickName').value.trim();
+  document.getElementById('randomBtn').click();
+  if(name)document.getElementById('username').value=name;
+});
+document.querySelectorAll('[data-ai-prompt]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var inp=document.getElementById('aiInput');inp.value=b.getAttribute('data-ai-prompt');
+    document.getElementById('aiComposer').requestSubmit();
+  });
+});
+var clear=document.getElementById('aiClear');
+if(clear)clear.addEventListener('click',function(){document.getElementById('aiMsgs').innerHTML=''});
+})();
+</script>
+</body></html>
