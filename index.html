@@ -210,7 +210,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 @media(min-width:768px){.seo-wrap .cards{grid-template-columns:repeat(3,1fr)}}
 .seo-wrap h2{font-size:32px;line-height:38px;font-weight:700;letter-spacing:-.5px;margin:16px 0 8px}
 .seo-wrap h3{font-size:18px;font-weight:700;margin-bottom:6px}
-.seo-wrap p,.seo-wrap details p{color:#E0E4FF;font-size:15px;line-height:23px}
+.seo-wrap p,.seo-wrap details p{color:#F4F6FF!important;font-size:16px;line-height:1.75}
 .seo-wrap details{border-top:1px solid rgba(92,104,255,.5);padding:12px 0}
 .seo-wrap summary{font-weight:700;cursor:pointer}
 .seo-wrap .kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#E0E4FF}
@@ -234,7 +234,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex items-center gap-gutter-xl">
         <a href="#" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
           <span class="w-4 h-4 rounded-full border-2 border-on-coral-hero inline-block"></span>
-          <span class="font-display text-headline-md text-on-coral-hero tracking-tight">CWS</span>
+          <span class="font-display text-headline-md text-on-coral-hero tracking-tight">Talk-to-someone</span>
         </a>
         <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
           <button type="button" data-nav="random" class="font-body text-body-md text-on-coral-hero hover:opacity-80">Random Chat</button>
@@ -360,14 +360,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <section id="rooms" class="bg-cobalt-stage text-on-cobalt-stage arch-grid-lines py-section">
     <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
-      <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Community Spaces</span>
-      <h2 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage max-w-4xl text-balance">Prefer a crowd? Jump into the Global Room, topic rooms for Music, Movies, Gaming &amp; Cricket, anonymous Confessions, ScrollX, or AI Friend.</h2>
-      <div class="flex flex-wrap gap-gutter-sm pt-gutter-sm">
-        <button type="button" data-nav="rooms" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">🌍 Global Room</button>
-        <button type="button" data-nav="confess" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">🤫 Confessions</button>
-        <button type="button" data-nav="scrollx" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">📱 ScrollX Feed</button>
-        <button type="button" data-nav="ai" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">🤖 AI Friend</button>
-        <button type="button" data-nav="inbox" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container-low">📥 Inbox &amp; Karma</button>
+      <span class="font-label text-label-sm text-solar-amber uppercase">Community Spaces</span>
+      <h2 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage max-w-4xl text-balance">More ways to connect</h2>
+      <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl">Choose a group room, share an anonymous confession, scroll the community feed, talk with AI Friend, or check your inbox and Karma.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
+        <button type="button" data-nav="rooms" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">🌍</span><strong class="block font-headline text-headline-md mt-gutter-sm">Global Room</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Music, Movies, Gaming, Cricket and more topic rooms.</span></button>
+        <button type="button" data-nav="confess" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">🤫</span><strong class="block font-headline text-headline-md mt-gutter-sm">Confessions</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Share and react anonymously.</span></button>
+        <button type="button" data-nav="scrollx" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">📱</span><strong class="block font-headline text-headline-md mt-gutter-sm">ScrollX Feed</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">See anonymous community posts.</span></button>
+        <button type="button" data-nav="ai" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">🤖</span><strong class="block font-headline text-headline-md mt-gutter-sm">AI Friend</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Friendly bot chat anytime.</span></button>
+        <button type="button" data-nav="inbox" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">📥</span><strong class="block font-headline text-headline-md mt-gutter-sm">Inbox &amp; Karma</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Friends, gifts and your visit chats.</span></button>
       </div>
     </div>
   </section>
@@ -385,7 +386,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <span class="font-label text-label-sm text-light-on-surface-variant">Be kind, stay safe</span>
       </div>
     </div>
-  <nav aria-label="Explore Talk-to-someone" style="max-width:1100px;margin:32px auto 0;padding:0 20px">
+  <nav aria-label="About and policies" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;margin:32px auto 0;padding:0 20px;font-weight:700"><a href="/about/" style="color:#fff">About</a><a href="/contact/" style="color:#fff">Contact</a><a href="/terms/" style="color:#fff">Terms</a><a href="/privacy/" style="color:#fff">Privacy Policy</a><a href="/safety/" style="color:#fff">Safety</a></nav>
+<nav aria-label="Explore Talk-to-someone" style="max-width:1100px;margin:32px auto 0;padding:0 20px">
 <h2 style="font-size:20px;margin-bottom:12px">Explore free anonymous chat</h2>
 <ul style="display:flex;flex-wrap:wrap;gap:10px 22px;list-style:none;padding:0;margin:0">
 <li><a href="/anonymous-chat/" style="color:#F0C419">Free anonymous chat</a></li>
@@ -416,21 +418,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <section class="section dark-section" id="howSection">
     <p class="kicker">Intro ✦ Features ✦ Rooms</p>
     <h2>How anonymous stranger chat works</h2>
-    <p class="hint" style="font-size:.98rem;color:#5b5470">Looking for someone to talk to online? Chat with Strangers connects you one-to-one with a random person from India or anywhere in the world — free, anonymous and without registration. Create a chat name, pick who you want to meet, and start talking in seconds. Bored of a conversation? Tap Next and meet someone new. Prefer a crowd? Join the 🌍 Global Chat room or a group room for Music, Movies, Gaming, Study, Travel, Cricket, Tech or Books — or create your own public or private topic room. You can also start a free 📹 video call with your stranger, send images and animated GIF stickers, post anonymous 🤫 Confessions, scroll the 📱 ScrollX feed, or chat with our 🤖 AI Friend bot. A safety filter hides abusive words, phone numbers, emails and links automatically.</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">Looking for someone to talk to online? Chat with Strangers connects you one-to-one with a random person from India or anywhere in the world — free, anonymous and without registration. Create a chat name, pick who you want to meet, and start talking in seconds. Bored of a conversation? Tap Next and meet someone new. Prefer a crowd? Join the 🌍 Global Chat room or a group room for Music, Movies, Gaming, Study, Travel, Cricket, Tech or Books — or create your own public or private topic room. You can also start a free 📹 video call with your stranger, send images and animated GIF stickers, post anonymous 🤫 Confessions, scroll the 📱 ScrollX feed, or chat with our 🤖 AI Friend bot. A safety filter hides abusive words, phone numbers, emails and links automatically.</p>
     <h2>Why people chat with strangers here</h2>
-    <p class="hint" style="font-size:.98rem;color:#5b5470">No login, no email, no phone number and no personal information. Free Male/Female, country and language filters, interest matching, an Inbox for your chats, friends, gifts and Karma — everything other random chat sites charge for is free here. Your messages are never stored, and Block and Report keep rude people away.</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">No login, no email, no phone number and no personal information. Free Male/Female, country and language filters, interest matching, an Inbox for your chats, friends, gifts and Karma — everything other random chat sites charge for is free here. Your messages are never stored, and Block and Report keep rude people away.</p>
   </section>
   <section class="section">
     <h2>Free Omegle alternative — chat with strangers</h2>
-    <p class="hint" style="font-size:.98rem;color:#5b5470">Omegle shut down, but random chat lives on. Chat with Strangers is a free Omegle alternative and Chatroulette alternative for text chat: anonymous one-to-one matching, free Male/Female, country and language filters, interest matching, group rooms, gifts and Karma — with no login, no email and no phone number. Unlike Emerald Chat and Shagle, every filter here is free.</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">Omegle shut down, but random chat lives on. Chat with Strangers is a free Omegle alternative and Chatroulette alternative for text chat: anonymous one-to-one matching, free Male/Female, country and language filters, interest matching, group rooms, gifts and Karma — with no login, no email and no phone number. Unlike Emerald Chat and Shagle, every filter here is free.</p>
   </section>
   <section class="section">
     <h2>📹 Video chat with strangers — free, no login</h2>
-    <p class="hint" style="font-size:.98rem;color:#5b5470">Want face-to-face random video chat? Connect one-to-one in text first, then tap 📹 Video. If the stranger accepts and both of you allow camera and microphone, your free video call starts peer-to-peer — nothing is recorded or stored. Not comfortable on camera? Send a 🎤 voice message, an image, a GIF sticker or an emoji instead, and tap Next anytime for someone new.</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">Want face-to-face random video chat? Connect one-to-one in text first, then tap 📹 Video. If the stranger accepts and both of you allow camera and microphone, your free video call starts peer-to-peer — nothing is recorded or stored. Not comfortable on camera? Send a 🎤 voice message, an image, a GIF sticker or an emoji instead, and tap Next anytime for someone new.</p>
     <h2>🇮🇳 Random chat India — Hindi chat with strangers</h2>
-    <p class="hint" style="font-size:.98rem;color:#5b5470">Chat with strangers in India or anywhere in the world. Pick India in the country filter and Hindi in the language filter for Hindi chat, or choose Tamil, Telugu, Bengali, Marathi, Urdu and many more languages. Talking to someone in another language? Tap 🌐 Translate under their message to read it in English.</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">Chat with strangers in India or anywhere in the world. Pick India in the country filter and Hindi in the language filter for Hindi chat, or choose Tamil, Telugu, Bengali, Marathi, Urdu and many more languages. Talking to someone in another language? Tap 🌐 Translate under their message to read it in English.</p>
     <h2>Talk to strangers online free — no login, no registration</h2>
-    <p class="hint" style="font-size:.98rem;color:#5b5470">No login, no email, no phone number and no app download. Invent a chat name, choose Male, Female or Private, add interests like Anime, Bollywood, Cricket, Coding or Memes, and meet a random stranger in one click. Prefer a crowd? Join the 🌍 Global Chat room, a topic room, anonymous Confessions or the ScrollX feed — all free, adults 18+ only.</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">No login, no email, no phone number and no app download. Invent a chat name, choose Male, Female or Private, add interests like Anime, Bollywood, Cricket, Coding or Memes, and meet a random stranger in one click. Prefer a crowd? Join the 🌍 Global Chat room, a topic room, anonymous Confessions or the ScrollX feed — all free, adults 18+ only.</p>
   </section>
   <section class="section sky-section">
     <h2>Frequently asked questions</h2>
@@ -454,7 +456,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </section>
   <section class="section" style="text-align:center">
     <h2>Share with friends 📣</h2>
-    <p class="hint" style="font-size:.98rem;color:#5b5470">More people = faster matching. Invite your friends to chat free, no login:</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">More people = faster matching. Invite your friends to chat free, no login:</p>
     <div class="nav-btns share-grid">
       <a class="nav-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=Chat%20with%20strangers%20online%20free%20%F0%9F%8E%B2%20Anonymous%20random%20chat%2C%20no%20login%3A%20https%3A%2F%2Ftalk-to-someone.onrender.com">WhatsApp</a>
       <a class="nav-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://t.me/share/url?url=https%3A%2F%2Ftalk-to-someone.onrender.com&text=Chat%20with%20strangers%20online%20free%20-%20anonymous%20random%20chat%2C%20no%20login">Telegram</a>
@@ -482,7 +484,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-xl">
           <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
             <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
-            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">Talk-to-someone</span>
           </button>
           <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
         </div>
@@ -574,7 +576,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-xl">
           <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
             <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
-            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">Talk-to-someone</span>
           </button>
           <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
         </div>
@@ -622,7 +624,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-xl">
           <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
             <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
-            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">Talk-to-someone</span>
           </button>
           <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
         </div>
@@ -671,7 +673,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-xl">
           <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
             <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
-            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">Talk-to-someone</span>
           </button>
           <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">AI Friend</button></nav>
         </div>
@@ -722,7 +724,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-xl">
           <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
             <span class="w-4 h-4 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
-            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">CWS</span>
+            <span class="font-display text-headline-md text-on-cobalt-stage tracking-tight">Talk-to-someone</span>
           </button>
           <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg"><button type="button" data-nav="random" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Random Chat</button><button type="button" data-nav="rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Group Rooms</button><button type="button" data-nav="confess" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">Confessions</button><button type="button" data-nav="scrollx" class="font-body text-body-md text-light-on-surface-variant hover:text-on-cobalt-stage">ScrollX</button><button type="button" data-nav="ai" class="font-body text-body-md text-on-cobalt-stage underline underline-offset-4">AI Friend</button></nav>
         </div>
@@ -769,7 +771,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <div class="flex items-center gap-gutter-md">
         <button type="button" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
           <span class="w-3.5 h-3.5 rounded-full border-2 border-on-cobalt-stage inline-block"></span>
-          <span class="font-display text-headline-md text-on-cobalt-stage">CWS</span>
+          <span class="font-display text-headline-md text-on-cobalt-stage">Talk-to-someone</span>
         </button>
         <div class="flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-full bg-light-surface-container border border-light-outline-variant">
           <span class="avatar-dot" id="peerAvatar">?</span>
