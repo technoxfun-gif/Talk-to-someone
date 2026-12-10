@@ -806,6 +806,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" id="giftBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">redeem</span><span>Gift</span></button>
         <button type="button" id="blockBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">block</span><span>Block</span></button>
         <button type="button" id="reportBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span><span>Report</span></button>
+        <button type="button" id="miloChatBtn" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🤖 Milo AI</button>
         <button type="button" id="voiceRoomBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🎙️ Join Voice Room</button>
         <button type="button" id="privateInviteBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm">🔗 Copy Invite Link</button>
         <button type="button" id="nextBtn" class="hidden inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg"><span>Next</span><span class="material-symbols-outlined text-body-lg" aria-hidden="true">skip_next</span></button>
@@ -891,7 +892,7 @@ var homeView=$('homeView'),setupView=$('setupView'),chatView=$('chatView'),inbox
 var inbox=[],friends=[],karma=0,currentPeer=null,pendingRoom=null,currentRoom=null,roomCounts={};
 var profile=null,pickedGender='',want='Anyone',interests=[],selectedAvatar='😀',selectedAvatarColor='#D9342E',privateInviteCode='',voiceStream=null,voicePeers={},voiceJoined=false,voiceSelfId=null;
 var socket=null,state='idle',joinPending=false,lastTyping=0,typingTimer=null;
-var dynamicRooms=[],pendingAction=null,miloFallbackTimer=null,feedKind='confession',feedPosts={confession:[],scrollx:[]};
+var dynamicRooms=[],pendingAction=null,miloFallbackTimer=null,miloInactivityTimer=null,feedKind='confession',feedPosts={confession:[],scrollx:[]};
 var pc=null,localStream=null,pendingOffer=null;
 var mediaRecorder=null,voiceChunks=[],voiceStream=null,voiceTimer=null,voiceStartedAt=0,voiceCancelled=false;
 
@@ -962,9 +963,9 @@ function genderLabel(g){return g==='male'?'Male':g==='female'?'Female':'Private'
 function send(payload){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify(payload));return true}return false}
 
 function searchingUI(note){
-  clearTimeout(miloFallbackTimer);miloFallbackTimer=setTimeout(function(){if(state==='searching')connectMiloFallback()},15000);
+  clearTimeout(miloFallbackTimer);clearTimeout(miloInactivityTimer);
   cancelVoice();
-  state='searching';clearMsgs();
+  state='searching';miloFallbackTimer=setTimeout(function(){if(state==='searching')connectMiloFallback()},10000);clearMsgs();
   $('peerAvatar').textContent='?';$('peerName').textContent='Searching…';
   $('peerStatus').textContent='Looking for a stranger…';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='Connecting…';
@@ -972,6 +973,8 @@ function searchingUI(note){
   $('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;$('emojiRow').classList.remove('show');$('stickerRow').classList.remove('show');endVideo(false);
   $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');leaveVoiceRoom(false);
   if(note)sysMsg(note);
+  sysMsg('If no stranger is active, Milo AI will connect automatically in 10 seconds.');
+  var mb=document.createElement('button');mb.type='button';mb.className='nav-btn';mb.textContent='🤖 Chat with Milo AI now';mb.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb,$('typing'));scrollMsgs();
 }
 function joinQueue(){
   var country=$('country').value,language=$('language').value;
@@ -1008,9 +1011,10 @@ function handle(msg){
     $('nextBtn').classList.remove('hidden');
     var shared=(msg.sharedInterests||[]).join(', ');
     sysMsg(shared?'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!':'Connected with '+msg.peer.username+'. Say hi!');
+    clearTimeout(miloInactivityTimer);miloInactivityTimer=setTimeout(function(){if(state==='connected'){sysMsg('Stranger is not active. You can connect with Milo AI Friend.');var mb2=document.createElement('button');mb2.type='button';mb2.className='nav-btn';mb2.textContent='🤖 Connect with Milo AI';mb2.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb2,$('typing'));scrollMsgs()}},45000);
     $('msgInput').focus();refreshOnline();return;
   }
-  if(msg.type==='message'&&state==='connected'){setTyping(false);addMsg(String(msg.text||''),'them');recordMsg('them',String(msg.text||''));return}
+  if(msg.type==='message'&&state==='connected'){clearTimeout(miloInactivityTimer);setTyping(false);addMsg(String(msg.text||''),'them');recordMsg('them',String(msg.text||''));return}
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
   if(msg.type==='partner_left'){if(state==='connected'||state==='searching')searchingUI('Stranger left the chat. Looking for someone new…');return}
   if(msg.type==='gift'){var icons={Rose:'🌹',Coffee:'☕',Star:'⭐',Heart:'❤️'};sysMsg((icons[msg.gift]||'🎁')+' Stranger sent you a '+msg.gift+'!');karma+=5;$('karma').textContent=karma;recordMsg('them','🎁 '+msg.gift);return}
@@ -1447,17 +1451,18 @@ document.querySelectorAll('[data-ai-style]').forEach(function(b){
 });
 
 function connectMiloFallback(){
-  if(state!=='searching')return;
-  clearTimeout(miloFallbackTimer);
+  if(state!=='searching'&&state!=='connected')return;
+  clearTimeout(miloFallbackTimer);clearTimeout(miloInactivityTimer);
   send({type:'stop'});
   state='idle';
   show(aiView);
   aiStarted=true;
-  aiAdd('No stranger is active right now, so I connected you with me — Milo 🤖, your human-like AI Friend. I’m a bot, not a real person. How are you today?','them');
+  aiAdd('No active stranger right now, so I connected you with me — Milo 🤖, your human-like AI Friend. I’m a bot, not a real person. How are you today?','them');
   $('aiInput').focus();
   toast('Connected with Milo AI Friend');
 }
 $('miloFallbackBtn').addEventListener('click',connectMiloFallback);
+$('miloChatBtn').addEventListener('click',function(){if(state==='searching'||state==='connected')connectMiloFallback();else $('aiBtn').click()});
 $('aiBtn').addEventListener('click',function(){
   show(aiView);
   if(!aiStarted){aiStarted=true;aiAdd("Hey! I’m Milo 🤖, your human-like AI Friend. I’m a bot, not a real person, but I chat naturally and remember this visit. What should I call you?",'them')}
