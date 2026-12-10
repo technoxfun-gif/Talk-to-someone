@@ -33,3 +33,16 @@ Random Chat to talk to a real stranger.
 
 `npm test` runs `test-server.js`: pairing, message relay both ways,
 typing, Next, disconnect, Block, Stop, and filter-relax behaviour.
+
+
+## Telegram bot
+
+The server includes an anonymous Telegram bot connected to the same matching pool as the website. It supports 18+ confirmation, Male/Female/Private and Anyone/Male/Female preferences, Find, Next, Stop, Block, Report, text and stickers. Messages are relayed live and are not stored.
+
+To activate it:
+
+1. In Telegram, open **@BotFather**, send `/newbot`, choose a name and a username ending in `bot`.
+2. Copy the bot token privately. Never commit or share it publicly.
+3. In Render, open the `talk-to-someone` service → Environment and add `TELEGRAM_BOT_TOKEN` with that token.
+4. Add `TELEGRAM_WEBHOOK_SECRET` with a long random value.
+5. Redeploy. The server automatically registers `/telegram/webhook` using Render's external URL.

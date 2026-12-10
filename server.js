@@ -495,6 +495,156 @@ function handleFeedReact(client, msg) {
 }
 
 
+
+// ---- Telegram bot (same anonymous matching pool as the website) ----
+// Configure TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET in hosting env.
+// The bot stays inactive until a token is provided; no token is stored in code.
+const telegramClients = new Map(); // Telegram user id -> shared chat client
+function telegramApi(method, payload) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token || typeof fetch !== 'function') return Promise.resolve(null);
+  return fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(5000),
+  }).catch(() => null);
+}
+function telegramKeyboard(rows) { return { inline_keyboard: rows }; }
+function telegramSend(chatId, text, replyMarkup) {
+  return telegramApi('sendMessage', {
+    chat_id: chatId,
+    text,
+    disable_web_page_preview: true,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+}
+const telegramMainKeyboard = () => telegramKeyboard([
+  [{ text: '🎲 Find a stranger', callback_data: 'find' }],
+  [{ text: '🌐 Open website', url: 'https://talk-to-someone.onrender.com/' }],
+]);
+const telegramChatKeyboard = () => telegramKeyboard([
+  [{ text: '⏭ Next', callback_data: 'next' }, { text: '⏹ Stop', callback_data: 'stop' }],
+  [{ text: '🚫 Block', callback_data: 'block' }, { text: '⚠ Report', callback_data: 'report' }],
+]);
+function telegramClientFor(userId, chatId) {
+  let client = telegramClients.get(userId);
+  if (client) { client.telegramChatId = chatId; return client; }
+  client = {
+    id: nextId++, profile: null, partner: null, blocked: new Set(), reports: 0,
+    strikes: 0, banned: false, feedTimes: [], messageTimes: [], lastTypingAt: 0,
+    alive: true, room: null, telegramUserId: userId, telegramChatId: chatId,
+    telegramAgeConfirmed: false, telegramGender: 'unspecified', telegramWantGender: 'anyone',
+    ws: null,
+  };
+  client.ws = {
+    readyState: WebSocket.OPEN,
+    send(raw) {
+      let payload; try { payload = JSON.parse(raw); } catch { return; }
+      const id = client.telegramChatId;
+      if (payload.type === 'waiting') telegramSend(id, '🔎 Searching for a stranger…\nTap Stop anytime.', telegramKeyboard([[{ text: '⏹ Stop searching', callback_data: 'stop' }]]));
+      else if (payload.type === 'paired') telegramSend(id, '✅ Connected to a stranger!\nSay hello. Never share personal information.', telegramChatKeyboard());
+      else if (payload.type === 'message') telegramSend(id, `💬 ${payload.text}`, telegramChatKeyboard());
+      else if (payload.type === 'partner_left') telegramSend(id, '👋 Stranger left. Searching for someone new…');
+      else if (payload.type === 'stopped') telegramSend(id, '⏹ Chat stopped.', telegramMainKeyboard());
+      else if (payload.type === 'warning' || payload.type === 'error') telegramSend(id, `⚠ ${payload.message}`);
+      else if (payload.type === 'banned') telegramSend(id, `🚫 ${payload.message}`);
+      else if (payload.type === 'gift') telegramSend(id, `🎁 Stranger sent you: ${payload.gift}`, telegramChatKeyboard());
+    },
+    ping() { client.alive = true; },
+    close() { client.ws.readyState = WebSocket.CLOSED; },
+    terminate() { client.ws.readyState = WebSocket.CLOSED; },
+  };
+  telegramClients.set(userId, client);
+  clients.add(client);
+  return client;
+}
+function telegramStart(client) {
+  removeFromQueue(client); unpair(client, 'stop', { requeuePartner: true });
+  return telegramSend(client.telegramChatId,
+    '👋 Welcome to Talk-to-someone!\n\nFree anonymous one-to-one chat with strangers. No personal information is shown to your partner and messages are not stored.\n\nAdults 18+ only. Confirm your age to continue.',
+    telegramKeyboard([
+      [{ text: '✅ I am 18 or older', callback_data: 'age_yes' }],
+      [{ text: '🌐 Open website', url: 'https://talk-to-someone.onrender.com/' }],
+    ]));
+}
+function telegramAskGender(client) {
+  return telegramSend(client.telegramChatId, 'Choose how you want to appear:', telegramKeyboard([
+    [{ text: 'Male', callback_data: 'gender_male' }, { text: 'Female', callback_data: 'gender_female' }, { text: 'Private', callback_data: 'gender_unspecified' }],
+  ]));
+}
+function telegramAskWant(client) {
+  return telegramSend(client.telegramChatId, 'Who do you want to meet?', telegramKeyboard([
+    [{ text: 'Anyone', callback_data: 'want_anyone' }, { text: 'Male', callback_data: 'want_male' }, { text: 'Female', callback_data: 'want_female' }],
+  ]));
+}
+function telegramFind(client) {
+  if (!client.telegramAgeConfirmed) return telegramStart(client);
+  if (client.banned) return telegramSend(client.telegramChatId, '🚫 You were removed for breaking the safety rules.');
+  handleJoin(client, {
+    username: 'Stranger', gender: client.telegramGender,
+    wantGender: client.telegramWantGender, interests: [], language: '', country: '',
+  });
+}
+async function handleTelegramUpdate(update) {
+  const callback = update && update.callback_query;
+  const message = callback ? callback.message : update && update.message;
+  const from = callback ? callback.from : message && message.from;
+  if (!message || !from || !message.chat || message.chat.type !== 'private') return;
+  const client = telegramClientFor(from.id, message.chat.id);
+  if (callback) {
+    await telegramApi('answerCallbackQuery', { callback_query_id: callback.id });
+    const action = callback.data;
+    if (action === 'age_yes') { client.telegramAgeConfirmed = true; return telegramAskGender(client); }
+    if (action.startsWith('gender_')) { client.telegramGender = action.slice(7); return telegramAskWant(client); }
+    if (action.startsWith('want_')) { client.telegramWantGender = action.slice(5); return telegramFind(client); }
+    if (action === 'find') return telegramFind(client);
+    if (['next', 'stop', 'block', 'report'].includes(action)) {
+      if (!client.telegramAgeConfirmed) return telegramStart(client);
+      handleLeave(client, action); return;
+    }
+    return;
+  }
+  const text = typeof message.text === 'string' ? message.text.trim() : '';
+  const command = text.split(/\s+/)[0].split('@')[0].toLowerCase();
+  if (command === '/start' || command === '/help') return telegramStart(client);
+  if (command === '/find') return telegramFind(client);
+  if (['/next', '/stop', '/block', '/report'].includes(command)) {
+    if (!client.telegramAgeConfirmed) return telegramStart(client);
+    handleLeave(client, command.slice(1)); return;
+  }
+  if (!client.telegramAgeConfirmed) return telegramStart(client);
+  if (text) { handleMessage(client, { text }); return; }
+  if (message.sticker && client.partner) {
+    if (rateLimited(client)) return telegramSend(client.telegramChatId, '⚠ You are sending too fast. Please slow down.');
+    const partner = client.partner;
+    if (partner.telegramChatId) telegramApi('sendSticker', { chat_id: partner.telegramChatId, sticker: message.sticker.file_id });
+    else send(partner, { type: 'sticker', sticker: '😂' });
+    return;
+  }
+  return telegramSend(client.telegramChatId, 'Please send a text message or sticker, or tap Find a stranger.', telegramMainKeyboard());
+}
+function setupTelegramWebhook() {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const base = process.env.PUBLIC_BASE_URL || process.env.RENDER_EXTERNAL_URL;
+  if (!token || !base) return;
+  telegramApi('setWebhook', {
+    url: `${base.replace(/\/$/, '')}/telegram/webhook`,
+    secret_token: process.env.TELEGRAM_WEBHOOK_SECRET || undefined,
+    allowed_updates: ['message', 'callback_query'],
+    drop_pending_updates: false,
+  });
+  telegramApi('setMyCommands', { commands: [
+    { command: 'start', description: 'Start anonymous chat' },
+    { command: 'find', description: 'Find a stranger' },
+    { command: 'next', description: 'Next stranger' },
+    { command: 'stop', description: 'Stop chatting' },
+    { command: 'block', description: 'Block and find another' },
+    { command: 'report', description: 'Report and find another' },
+    { command: 'help', description: 'Help and safety' },
+  ] });
+}
+
 // ---- SEO landing pages + blog (server-rendered) ----
 const SEO_PAGES = {"/anonymous-chat/": {"title": "Free Anonymous Chat Online \u2013 No Registration | Talk-to-someone", "desc": "Start a free anonymous chat with a stranger in one click. No account, email or phone number needed. Private one-to-one conversations for adults 18+.", "h1": "Free Anonymous Chat Online", "intro": ["Anonymous chat means you talk to a new person without revealing who you are. On Talk-to-someone you invent a chat name for the visit, choose who you would like to meet, and the matching system pairs you one-to-one with someone waiting. There is no profile to build and no account to create.", "Because nothing about your identity is required, a conversation can stay light and honest: talk about your day, a hobby, a film, or simply practise speaking with someone new. When the chat ends, it ends \u2014 messages are not stored on the server."], "how": ["Tap Start Random Chat on the homepage.", "Invent a chat name and pick Male, Female or Private, plus optional country, language and interests.", "You are paired with a waiting stranger. Say hello, and tap Next whenever you want someone new."], "fh": "Why people choose anonymous chat", "fp": ["Many people want company without the pressure of social media profiles, followers or real names. Anonymous one-to-one chat removes that pressure. Free filters still help you find a better match: choose a country or language, or add interests such as music, gaming or study so the system prefers someone who shares them.", "A safety filter masks abusive words, phone numbers, emails and links, and Block and Report are always one tap away. Talk-to-someone is for adults aged 18 and over."], "faq": [["Is anonymous chat really free?", "Yes. Matching, filters, group rooms and video are free, with no registration."], ["Do I need an account?", "No. No login, email or phone number is required; your chat name lasts only for the visit."], ["Are my messages stored?", "No. Chat messages are relayed live and are not stored on the server."]], "rel": ["chat-with-strangers", "chat-without-login", "random-chat"], "crumb": "Free Anonymous Chat Online"}, "/chat-with-strangers/": {"title": "Chat With Strangers Online Free \u2013 Meet New People | Talk-to-someone", "desc": "Chat with strangers online for free and meet new people one-to-one. Instant matching, free filters, no login or registration. Adults 18+.", "h1": "Chat With Strangers Online", "intro": ["Meeting strangers online used to mean signing up, verifying an email and filling in a profile. Here it takes one click: choose a chat name, say who you want to meet, and you are talking to a real person who is online right now.", "Every stranger is different. One conversation might be about cricket, the next about travel or learning a language. If a chat is not for you, Next connects you to someone else without any awkward goodbye."], "how": ["Open the homepage and tap Start Random Chat.", "Set a chat name and free filters for gender, country, language and interests.", "Chat one-to-one, send images or voice messages, or start a video call if you both agree."], "fh": "Making a good first impression", "fp": ["A friendly opening works best: ask about an interest you selected, or what the other person is doing today. Keep personal details private \u2014 never share your real name, address, phone number or passwords with a stranger.", "Filters are a preference, not a wall. If nobody matching is online within about ten seconds, you are connected with anyone waiting so you are never stuck on a searching screen."], "faq": [["How fast can I meet a stranger?", "Matching is instant when someone is waiting; filters relax after about ten seconds."], ["Can I choose who I meet?", "Yes, with free Male/Female, country, language and interest filters."], ["What if someone is rude?", "Tap Block or Report, or press Next to leave immediately."]], "rel": ["anonymous-chat", "random-chat", "india-chat"], "crumb": "Chat With Strangers Online"}, "/random-chat/": {"title": "Random Chat Online Free \u2013 Instant Stranger Matching | Talk-to-someone", "desc": "Try free random chat online with instant one-to-one matching. No registration, free filters and a Next button for a new stranger anytime. Adults 18+.", "h1": "Random Chat Online, Free", "intro": ["Random chat pairs you with whoever is waiting, which is exactly what makes it fun: you never know who you will meet or what you will talk about. Talk-to-someone keeps that surprise while letting you guide it with optional filters.", "Add interests and the system prefers a stranger who shares them; leave everything open and meet anyone in the world. Either way, starting takes seconds and costs nothing."], "how": ["Tap Start Random Chat.", "Choose a chat name; add interests if you want a closer match.", "Chat, and use Next for a fresh random stranger whenever you like."], "fh": "Random, but not careless", "fp": ["Random does not mean unsafe. A built-in filter hides abusive language, phone numbers, emails and links, repeated abuse or reports can remove a user from the session, and you can block anyone instantly.", "Your conversation is private between you and your partner and is not stored. Adults 18+ only."], "faq": [["What is random chat?", "A system that instantly pairs you one-to-one with a randomly chosen person who is online."], ["Can I skip to a new person?", "Yes. Next ends the chat and searches for someone new."], ["Does random chat cost anything?", "No, it is completely free and needs no account."]], "rel": ["chat-with-strangers", "video-chat", "anonymous-chat"], "crumb": "Random Chat Online, Free"}, "/chat-without-login/": {"title": "Chat Without Login or Registration \u2013 Free | Talk-to-someone", "desc": "Chat online without login, registration, email or phone number. Pick a chat name and talk to a stranger instantly and anonymously. Adults 18+.", "h1": "Chat Without Login", "intro": ["Most chat sites ask for an email, a password and personal details before you can say hello. Talk-to-someone asks for none of that. You choose a temporary chat name, and that is your whole identity for the visit.", "No account also means no password to forget, no inbox filling with notifications, and no profile following you around the internet. Close the tab and the visit is over."], "how": ["Tap Start Random Chat on the homepage.", "Invent any chat name \u2014 it does not need to be your real name.", "Pick your filters and start talking in seconds."], "fh": "What you still get without an account", "fp": ["Skipping registration does not mean skipping features. Free gender, country, language and interest filters, group rooms, gifts, voice messages, image sending and video calls are all available without signing up.", "Because there is no account, chats from your visit live only in your browser tab. Messages are not stored on the server, which protects your privacy. Adults 18+ only."], "faq": [["Do I need an email to chat?", "No email, phone number or registration is needed."], ["Is my chat name permanent?", "No, it lasts only for your visit."], ["Are features limited without login?", "No. Filters, rooms, voice, images and video are free without an account."]], "rel": ["anonymous-chat", "chat-with-strangers", "ai-friend"], "crumb": "Chat Without Login"}, "/video-chat/": {"title": "Free Random Video Chat With Strangers | Talk-to-someone", "desc": "Start a free random video chat with a stranger. Match anonymously first, then both allow camera for a peer-to-peer video call. No login. Adults 18+.", "h1": "Random Video Chat With Strangers", "intro": ["Text is a good start, but sometimes seeing a face makes a conversation real. On Talk-to-someone you first match anonymously in random chat, get comfortable, and only then tap Video. The call starts only if the other person accepts and both of you allow camera and microphone.", "Video is peer-to-peer between your browsers and is never recorded by the site. You can end the video at any time and continue by text, or tap Next for a new stranger."], "how": ["Match with a stranger in random chat first.", "Tap Video and allow camera and microphone.", "Your partner accepts, and the free video call begins."], "fh": "Video chat safety", "fp": ["Never feel pressured to turn your camera on. If someone asks for personal details or behaves badly, end the call, block and report them. Keep your background free of anything that identifies where you live.", "Video quality depends on both connections, and some strict networks may block peer-to-peer calls; text chat always remains available. Adults 18+ only."], "faq": [["Is video chat free?", "Yes, with no login or registration."], ["Is video recorded?", "No. Calls are peer-to-peer and not recorded by the site."], ["Must I use my camera?", "No. Video only starts if both people agree and allow camera."]], "rel": ["random-chat", "chat-with-strangers", "group-chat"], "crumb": "Random Video Chat With Strangers"}, "/india-chat/": {"title": "Anonymous Chat India \u2013 Talk to Strangers in India | Talk-to-someone", "desc": "Anonymous chat for India: meet Indian strangers online free with country and language filters, Hindi chat and no login. Adults 18+.", "h1": "Anonymous Chat India", "intro": ["India is full of people who love a good conversation, from cricket and Bollywood to studies, startups and travel. Talk-to-someone lets you meet strangers in India anonymously, or open your filters and talk to the whole world.", "Choose India as your country and Hindi, English or another language you prefer. Matching prefers people who fit your filters, and relaxes after about ten seconds so you still connect quickly."], "how": ["Tap Start Random Chat.", "Choose India as country and your preferred language.", "Chat one-to-one, or join a group room like Cricket, Movies or Study."], "fh": "Made for Indian conversations", "fp": ["Group rooms for cricket, movies, gaming and study give you an easy way to join a crowd, while one-to-one chat is there when you want a private conversation. Voice messages and message translation help when languages differ.", "As always, keep personal details private and use Block and Report for anyone rude. Adults 18+ only."], "faq": [["Can I chat only with people in India?", "Set the country filter to India; matching prefers Indian users and relaxes if none are waiting."], ["Can I chat in Hindi?", "Yes, choose Hindi as your language filter."], ["Is it free in India?", "Yes, completely free with no login."]], "rel": ["hindi-chat", "chat-with-strangers", "group-chat"], "crumb": "Anonymous Chat India"}, "/hindi-chat/": {"title": "Hindi Chat Online Free \u2013 Chat in Hindi With Strangers | Talk-to-someone", "desc": "Hindi chat online for free: talk to strangers in Hindi with language filters, voice messages and translation. No login needed. Adults 18+.", "h1": "Hindi Chat Online", "intro": ["Apni bhasha mein baat karna sabse aasan hota hai. Talk-to-someone par aap Hindi language filter chun kar un strangers se mil sakte hain jo Hindi mein chat karna chahte hain \u2014 bina login, bina email, bilkul free.", "Whether you write Hindi in Devanagari or in Hinglish, a shared language makes conversation flow. Add interests like Bollywood, cricket or music to find someone with common ground."], "how": ["Homepage par Start Random Chat dabayein.", "Chat name chunein aur language mein Hindi select karein.", "Stranger se chat karein, voice message bhejein, ya Next dabakar naye dost se milein."], "fh": "Hindi chat ke fayde", "fp": ["Voice messages let you speak instead of type, and the translate button under received messages helps if your partner switches to English. Group rooms are a friendly place to practise and meet many people at once.", "Apni personal jaankari kabhi share na karein. Rude logo ko Block aur Report karein. Yeh site sirf 18+ adults ke liye hai."], "faq": [["Kya Hindi chat free hai?", "Haan, bilkul free hai aur login bhi nahi chahiye."], ["Hinglish mein chat kar sakte hain?", "Haan, Devanagari ya Hinglish dono chalega."], ["Voice message bhej sakte hain?", "Haan, mic button se voice message bhej sakte hain."]], "rel": ["india-chat", "chat-with-strangers", "anonymous-chat"], "crumb": "Hindi Chat Online"}, "/group-chat/": {"title": "Free Group Chat Rooms Online \u2013 No Login | Talk-to-someone", "desc": "Join free group chat rooms online: Global, Music, Movies, Gaming, Study, Travel, Cricket, Tech and Books. Create public or private rooms. Adults 18+.", "h1": "Free Group Chat Rooms", "intro": ["Sometimes a crowd is better than a pair. Group rooms on Talk-to-someone bring many strangers together around a topic \u2014 music, movies, gaming, study, travel, cricket, tech or books \u2014 plus a Global room for everyone.", "You can also create your own room. Public rooms appear in the list for anyone to join; private rooms are joined only with a code you share with friends."], "how": ["Pick a chat name on the setup screen.", "Open Group Rooms and choose a topic, or create your own room.", "Join the conversation; room messages show your chat name."], "fh": "Group chat that stays friendly", "fp": ["The same safety filter masks abusive words, phone numbers, emails and links in rooms, and repeated abuse can remove a user from the session. Room messages are not stored.", "Private room codes should only be shared with people you trust. Adults 18+ only."], "faq": [["Which group rooms are available?", "Global, Music, Movies, Gaming, Study, Travel, Cricket, Tech and Books, plus user-created rooms."], ["Can I create a private room?", "Yes. Private rooms are joined only with a code."], ["Do I need an account for group chat?", "No login or registration is needed."]], "rel": ["chat-with-strangers", "india-chat", "ai-friend"], "crumb": "Free Group Chat Rooms"}, "/ai-friend/": {"title": "AI Friend Chat \u2013 Talk to a Friendly AI Bot | Talk-to-someone", "desc": "Chat with a friendly AI Friend bot when no stranger is online. Free, anonymous, no login. A non-romantic companion for conversation. Adults 18+.", "h1": "AI Friend Chat", "intro": ["Waiting for a stranger to come online? The AI Friend is a friendly bot you can talk to anytime. It is clearly labelled as a bot \u2014 it never pretends to be a human \u2014 and it is a companion for light conversation, jokes and ideas.", "The AI Friend is non-romantic and keeps conversation friendly and safe. For a real human conversation, random chat is always one tap away."], "how": ["Open AI Friend from the homepage.", "Say hello or tap a quick prompt.", "Chat as long as you like, then try random chat for a real stranger."], "fh": "An honest bot", "fp": ["The AI Friend is a simple rule-based bot, not a person and not a substitute for professional help. Do not share personal or sensitive information with it.", "When you are ready for a real conversation, anonymous random chat connects you with people worldwide. Adults 18+ only."], "faq": [["Is the AI Friend a real person?", "No, it is a clearly labelled friendly bot."], ["Is AI Friend chat free?", "Yes, and no login is needed."], ["Can it replace human chat?", "It is for light conversation; random chat connects you with real people."]], "rel": ["anonymous-chat", "chat-without-login", "group-chat"], "crumb": "AI Friend Chat"}, "/blog/what-is-anonymous-chat/": {"title": "What Is Anonymous Chat and How Does It Work? | Talk-to-someone Blog", "desc": "Learn what anonymous chat means, how random matching works, and how to start a private conversation without an account.", "h1": "What Is Anonymous Chat and How Does It Work?", "intro": ["Anonymous chat is a conversation where neither person knows the other's real identity. Instead of a profile with your name and photo, you use a temporary chat name. On Talk-to-someone there is no registration at all: the name you invent exists only for your visit.", "Matching is simple. When you press Start, you join a queue with your preferences \u2014 who you want to meet, country, language and interests. The system looks for someone waiting whose preferences also fit you, preferring shared interests. If nobody matching is online within about ten seconds, filters relax so you connect with anyone waiting rather than staring at a searching screen."], "how": [], "fh": "Keep reading", "fp": ["Once paired, messages travel directly between you and your partner through the server, which relays them live without storing them. Typing indicators, images, voice messages and even peer-to-peer video are available, and Next or Stop ends the conversation instantly.", "Anonymity is not the same as invisibility. Anything you type, you choose to share \u2014 so keep real names, addresses, phone numbers and passwords to yourself, and use Block and Report whenever someone crosses a line."], "faq": [], "rel": ["anonymous-chat", "chat-without-login", "blog/chat-with-strangers-safely"], "crumb": "What Is Anonymous Chat and How Does It Work?", "blog": true}, "/blog/chat-with-strangers-safely/": {"title": "How to Chat With Strangers Online Safely | Talk-to-someone Blog", "desc": "Practical safety tips for chatting with strangers online: protect personal information, use block and report, and spot red flags.", "h1": "How to Chat With Strangers Online Safely", "intro": ["Chatting with strangers can be fun and genuinely social, but it deserves the same common sense as meeting someone in a public place. The first rule is simple: never share information that identifies you. That means your real full name, home address, school or workplace, phone number, email, passwords and financial details stay private, no matter how friendly someone seems.", "Second, control the conversation. You never owe a stranger a photo, a video call or a move to another app. Pressure to share images or contact details is a red flag \u2014 end the chat. On Talk-to-someone, Next leaves instantly, Block prevents rematching in your session, and Report helps remove abusive users."], "how": [], "fh": "Keep reading", "fp": ["Third, be sceptical. People can claim to be anyone. Treat stories, offers of money and links with suspicion; a built-in filter masks links, emails and phone numbers, but your judgement is the real protection. Never send money or codes to someone you met in chat.", "Finally, remember the site is for adults 18+. If a conversation makes you uncomfortable, leave \u2014 there is always another stranger, and no conversation is worth feeling unsafe."], "faq": [], "rel": ["chat-with-strangers", "blog/protect-privacy-chatting-online", "anonymous-chat"], "crumb": "How to Chat With Strangers Online Safely", "blog": true}, "/blog/meet-people-without-account/": {"title": "How to Meet New People Without Creating an Account | Talk-to-someone Blog", "desc": "Meet new people online without signing up: how no-registration chat works and how to start good conversations.", "h1": "How to Meet New People Without Creating an Account", "intro": ["Creating accounts everywhere is tiring, and every profile is another copy of your personal data. Meeting people without an account flips that around: you arrive, choose a temporary name, and start talking. No email verification, no password, no profile photo required.", "On Talk-to-someone the whole setup is a chat name plus optional filters. Interests are the secret weapon for good conversations \u2014 pick music, gaming, books or travel and you are more likely to meet someone who shares them, which gives you an instant topic."], "how": [], "fh": "Keep reading", "fp": ["Good openers are specific and kind. Instead of a bare hello, ask what song they have on repeat, or what they are studying or watching. Questions invite answers; answers become conversations.", "When a chat clicks, you can add the person as a friend for your visit or send a gift. When it does not, Next is always there. Meeting people this way is low-pressure by design \u2014 that is the point."], "faq": [], "rel": ["chat-without-login", "random-chat", "group-chat"], "crumb": "How to Meet New People Without Creating an Account", "blog": true}, "/blog/protect-privacy-chatting-online/": {"title": "How to Protect Your Privacy While Chatting Online | Talk-to-someone Blog", "desc": "Protect your privacy in online chat: what not to share, how anonymous chat helps, and simple habits that keep you safe.", "h1": "How to Protect Your Privacy While Chatting Online", "intro": ["Privacy in chat starts with choosing services that ask for less. A platform with no registration cannot leak an email or password it never collected. Talk-to-someone needs no login, email or phone number, and chat messages are relayed live rather than stored.", "Your own habits matter just as much. Use a chat name that is not your real name or a username you use elsewhere. Avoid details that narrow down where you live, and be careful with photos: backgrounds, uniforms and landmarks can reveal more than you intend. Video is optional and only starts when both people agree."], "how": [], "fh": "Keep reading", "fp": ["Watch for social engineering. Anyone asking for verification codes, money, gift cards or to move quickly to another platform should be blocked and reported. Legitimate strangers do not need your personal data to have a conversation.", "Finally, close the tab when you are done. With no account and no stored messages, the visit ends when you leave \u2014 a clean, private way to meet new people. Adults 18+ only."], "faq": [], "rel": ["anonymous-chat", "blog/chat-with-strangers-safely", "ai-friend"], "crumb": "How to Protect Your Privacy While Chatting Online", "blog": true}, "/blog/": {"title": "Anonymous Chat Blog \u2013 Tips and Guides | Talk-to-someone", "desc": "Guides about anonymous chat, meeting strangers safely, privacy and starting conversations. From Talk-to-someone.", "h1": "Talk-to-someone Blog", "intro": ["Useful, honest guides about anonymous chatting: how it works, how to stay safe, and how to have better conversations with new people."], "how": [], "fh": "Latest articles", "fp": [], "faq": [], "rel": ["blog/what-is-anonymous-chat", "blog/chat-with-strangers-safely", "blog/meet-people-without-account", "blog/protect-privacy-chatting-online"], "crumb": "Blog", "blogindex": true}};
 const SEO_LABELS = {"anonymous-chat": "Free Anonymous Chat Online", "chat-with-strangers": "Chat With Strangers Online", "random-chat": "Random Chat Online, Free", "chat-without-login": "Chat Without Login", "video-chat": "Random Video Chat With Strangers", "india-chat": "Anonymous Chat India", "hindi-chat": "Hindi Chat Online", "group-chat": "Free Group Chat Rooms", "ai-friend": "AI Friend Chat", "blog/what-is-anonymous-chat": "What Is Anonymous Chat and How Does It Work?", "blog/chat-with-strangers-safely": "How to Chat With Strangers Online Safely", "blog/meet-people-without-account": "How to Meet New People Without Creating an Account", "blog/protect-privacy-chatting-online": "How to Protect Your Privacy While Chatting Online", "blog": "Blog"};
@@ -544,13 +694,26 @@ function seoPage(path,p){
 const server = http.createServer((req, res) => {
   const isRead = req.method === 'GET' || req.method === 'HEAD';
   const urlPath = (req.url || '/').split('?')[0];
+
+  if (req.method === 'POST' && urlPath === '/telegram/webhook') {
+    if (!process.env.TELEGRAM_BOT_TOKEN) { res.writeHead(503, {'Content-Type':'application/json'}); res.end('{"ok":false}'); return; }
+    const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+    if (secret && req.headers['x-telegram-bot-api-secret-token'] !== secret) { res.writeHead(401); res.end(); return; }
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; if (body.length > 65536) req.destroy(); });
+    req.on('end', async () => {
+      try { await handleTelegramUpdate(JSON.parse(body || '{}')); } catch {}
+      res.writeHead(200, {'Content-Type':'application/json'}); res.end('{"ok":true}');
+    });
+    return;
+  }
   if (isRead && urlPath === '/health') {
     const body = JSON.stringify({
       ok: true,
       online: clients.size,
       waiting: queue.length,
       rooms: Object.fromEntries(ROOMS.map((r) => [r, [...clients].filter((c) => c.room === r).length])),
-      publicRooms: publicRoomsList(),
+      publicRooms: publicRoomsList(), telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
     });
     res.writeHead(200, {
       'Content-Type': 'application/json',
@@ -724,6 +887,7 @@ const heartbeat = setInterval(() => {
 heartbeat.unref();
 
 server.listen(PORT, () => {
+  setupTelegramWebhook();
   console.log(`Chat server listening on port ${PORT} (health: /health)`);
 });
 
