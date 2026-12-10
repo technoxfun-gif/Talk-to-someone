@@ -513,6 +513,18 @@ const server = http.createServer((req, res) => {
     res.end(body);
     return;
   }
+  if (isRead && urlPath === '/robots.txt') {
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end('User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nSitemap: https://talk-to-someone.onrender.com/sitemap.xml\n');
+    return;
+  }
+  if (isRead && urlPath === '/sitemap.xml') {
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' });
+    const lastmod = new Date().toISOString().slice(0, 10);
+    res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://talk-to-someone.onrender.com/</loc><lastmod>' + lastmod + '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n</urlset>\n');
+    return;
+  }
+
   if (isRead && urlPath === '/manifest.webmanifest') {
     res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-cache' });
     res.end(JSON.stringify({
@@ -538,8 +550,6 @@ const server = http.createServer((req, res) => {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/index.html': ['index.html', 'text/html; charset=utf-8'],
     '/ads.txt': ['ads.txt', 'text/plain; charset=utf-8'],
-    '/robots.txt': ['robots.txt', 'text/plain; charset=utf-8'],
-    '/sitemap.xml': ['sitemap.xml', 'application/xml; charset=utf-8'],
     '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
     '/icon.svg': ['icon.svg', 'image/svg+xml'],
   };
