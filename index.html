@@ -201,6 +201,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .feed-post .who{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px;color:#E0E4FF;text-transform:uppercase}
 .feed-post p{font-size:16px;line-height:24px}
 .feed-post button{align-self:flex-start;padding:4px 16px;border-radius:999px;background:#2A34B8;border:1px solid #5C68FF;color:#fff;font-family:"JetBrains Mono",monospace;font-size:12px}
+.msg-actions{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.msg-actions button{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}.msg-reaction{margin-top:6px;font-size:16px}.msg-quote{border-left:3px solid #F0C419;padding:4px 8px;margin-bottom:8px;background:rgba(0,0,0,.18);border-radius:8px;font-size:12px;opacity:.92}.msg img.blurred{filter:blur(18px);cursor:pointer}.game-board{display:grid;grid-template-columns:repeat(3,56px);gap:6px;margin:10px 0}.game-board button{height:56px;border-radius:12px;background:#2A34B8;border:1px solid #5C68FF;color:#fff;font-size:24px;font-weight:800}.feed-comments{display:flex;flex-direction:column;gap:6px}.feed-comment{background:rgba(0,0,0,.16);border-radius:12px;padding:8px 12px;font-size:14px}.feed-comment-form{display:flex;gap:8px}.feed-comment-form input{flex:1;border-radius:999px;border:0;padding:8px 14px;color:#14121D}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#14121D;color:#fff;border:1px solid #5C68FF;border-radius:999px;padding:10px 22px;font-size:14px;z-index:60;opacity:0;transition:.3s;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .confetti-bit{position:fixed;z-index:70;pointer-events:none;border-radius:2px}
@@ -632,6 +633,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="friendsBox"></div>
         <p class="font-body text-body-md text-light-on-surface-variant">Add a stranger as friend during chat and they appear here for this visit.</p>
       </div>
+      <div class="p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md"><h2 class="font-headline text-headline-md text-on-cobalt-stage">🏆 Badges &amp; Level</h2><div id="badgesBox" class="font-body text-body-md text-light-on-surface-variant">Level 1 · 🔥 1 day streak</div></div>
     </aside>
   </div>
 </main>
@@ -806,9 +808,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" id="giftBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">redeem</span><span>Gift</span></button>
         <button type="button" id="blockBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">block</span><span>Block</span></button>
         <button type="button" id="reportBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span><span>Report</span></button>
+        <button type="button" id="gamesBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40">🎮 Games</button>
+        <button type="button" id="roomPollBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm">📊 Room Poll</button>
         <button type="button" id="miloChatBtn" class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🤖 Milo AI</button>
         <button type="button" id="voiceRoomBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🎙️ Join Voice Room</button>
         <button type="button" id="privateInviteBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm">🔗 Copy Invite Link</button>
+        <button type="button" id="qrInviteBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">📷 QR Invite</button>
         <button type="button" id="nextBtn" class="hidden inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg"><span>Next</span><span class="material-symbols-outlined text-body-lg" aria-hidden="true">skip_next</span></button>
         <button type="button" id="stopBtn" class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg"><span>Stop</span></button>
       </div>
@@ -844,7 +849,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-label text-label-sm text-on-cobalt-stage uppercase" id="searchStatusLine">Scanning the world for someone free…</span>
           <h2 class="font-title text-title-md text-on-cobalt-stage">Tap Next anytime for a new stranger</h2>
           <p class="font-body text-body-md text-light-on-surface-variant"><span id="searchOnline">…</span> peers online • Nothing is stored.</p>
-          <p class="font-label text-label-sm text-light-on-surface-variant">⏱️ <span id="searchTimer">0s</span></p>
+          <p class="font-label text-label-sm text-light-on-surface-variant">🤖 Milo AI in <span id="searchTimer">60s</span></p>
           <div class="search-progress"><i id="searchProgressBar"></i></div>
           <button type="button" id="miloFallbackBtn" class="self-start px-gutter-md py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🤖 No one active? Chat with Milo AI</button>
           <p class="font-body text-body-md text-light-on-surface-variant" id="searchTip">💡 Tip: Never share your real name, number or address.</p>
@@ -869,6 +874,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       </div>
       <div class="gift-row" id="emojiRow"><button type="button" data-emoji="😀">😀</button><button type="button" data-emoji="😂">😂</button><button type="button" data-emoji="🥰">🥰</button><button type="button" data-emoji="😍">😍</button><button type="button" data-emoji="😎">😎</button><button type="button" data-emoji="🤔">🤔</button><button type="button" data-emoji="😴">😴</button><button type="button" data-emoji="😭">😭</button><button type="button" data-emoji="🔥">🔥</button><button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="👏">👏</button><button type="button" data-emoji="🎉">🎉</button><button type="button" data-emoji="🙏">🙏</button><button type="button" data-emoji="💯">💯</button><button type="button" data-emoji="🤣">🤣</button><button type="button" data-emoji="😅">😅</button><button type="button" data-emoji="🥳">🥳</button><button type="button" data-emoji="😜">😜</button><button type="button" data-emoji="🫡">🫡</button>
       </div>
+      <div id="replyBar" class="hidden px-gutter-md py-gutter-xs bg-light-surface-container text-on-cobalt-stage font-body text-body-md"></div>
       <form id="composer" class="p-gutter-md border-t border-light-outline-variant bg-light-surface-container flex flex-wrap items-center gap-gutter-xs">
         <button type="button" id="imageBtn" disabled aria-label="Send image" title="Send image" class="w-9 h-9 rounded-full bg-light-surface-container-low text-on-cobalt-stage border border-light-outline-variant inline-flex items-center justify-center disabled:opacity-40"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">image</span></button>
         <button type="button" id="gifBtn" disabled aria-label="Send GIF sticker" title="Send GIF sticker" class="w-9 h-9 rounded-full bg-light-surface-container-low text-on-cobalt-stage border border-light-outline-variant inline-flex items-center justify-center disabled:opacity-40"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">gif_box</span></button>
@@ -889,10 +895,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 'use strict';
 var $=function(id){return document.getElementById(id)};
 var homeView=$('homeView'),setupView=$('setupView'),chatView=$('chatView'),inboxView=$('inboxView'),roomsView=$('roomsView'),feedView=$('feedView'),aiView=$('aiView');
-var inbox=[],friends=[],karma=0,currentPeer=null,pendingRoom=null,currentRoom=null,roomCounts={};
+var inbox=[],friends=[],karma=0,replyToText='',msgSeq=0,gameState={board:Array(9).fill(''),symbol:'X',turn:false,rpsMine:'',rpsTheirs:''},currentPeer=null,pendingRoom=null,currentRoom=null,roomCounts={};
 var profile=null,pickedGender='',want='Anyone',interests=[],selectedAvatar='😀',selectedAvatarColor='#D9342E',privateInviteCode='',voiceStream=null,voicePeers={},voiceJoined=false,voiceSelfId=null;
 var socket=null,state='idle',joinPending=false,lastTyping=0,typingTimer=null;
-var dynamicRooms=[],pendingAction=null,miloFallbackTimer=null,miloInactivityTimer=null,feedKind='confession',feedPosts={confession:[],scrollx:[]};
+var dynamicRooms=[],pendingAction=null,miloFallbackTimer=null,miloInactivityTimer=null,miloCountdownTimer=null,miloDeadline=0,feedKind='confession',feedPosts={confession:[],scrollx:[]};
 var pc=null,localStream=null,pendingOffer=null;
 var mediaRecorder=null,voiceChunks=[],voiceStream=null,voiceTimer=null,voiceStartedAt=0,voiceCancelled=false;
 
@@ -954,7 +960,16 @@ function addTranslateBtn(box,text){
   });
   box.appendChild(b);
 }
-function addMsg(text,who){var d=document.createElement('div');d.className='msg '+who;d.textContent=text;if(who==='them')addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
+function decorateMsg(d,text,id,replyTo){
+ if(id)d.dataset.mid=id;
+ if(replyTo){var q=document.createElement('div');q.className='msg-quote';q.textContent='↩ '+replyTo;d.insertBefore(q,d.firstChild)}
+ var actions=document.createElement('div');actions.className='msg-actions';
+ ['❤️','😂','🔥'].forEach(function(e){var b=document.createElement('button');b.type='button';b.textContent=e;b.title='React';b.addEventListener('click',function(){showReaction(id,e);send({type:'reaction',id:id,emoji:e})});actions.appendChild(b)});
+ var rb=document.createElement('button');rb.type='button';rb.textContent='↩ Reply';rb.addEventListener('click',function(){replyToText=text;$('replyBar').textContent='Replying to: '+text+'  (tap to cancel)';$('replyBar').classList.remove('hidden');$('msgInput').focus()});actions.appendChild(rb);
+ d.appendChild(actions);
+}
+function showReaction(id,emoji){if(!id)return;var d=document.querySelector('[data-mid="'+id+'"]');if(!d)return;var r=d.querySelector('.msg-reaction');if(!r){r=document.createElement('div');r.className='msg-reaction';d.appendChild(r)}r.textContent=emoji}
+function addMsg(text,who,id,replyTo){var d=document.createElement('div');d.className='msg '+who;d.appendChild(document.createTextNode(text));decorateMsg(d,text,id,replyTo);if(who==='them')addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
 function scrollMsgs(){var m=$('msgs');m.scrollTop=m.scrollHeight}
 function setTyping(on){$('typing').classList.toggle('show',on);if(on)scrollMsgs()}
 function clearMsgs(){$('msgs').querySelectorAll('.msg,.sys').forEach(function(el){el.remove()});setTyping(false)}
@@ -963,9 +978,9 @@ function genderLabel(g){return g==='male'?'Male':g==='female'?'Female':'Private'
 function send(payload){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify(payload));return true}return false}
 
 function searchingUI(note){
-  clearTimeout(miloFallbackTimer);clearTimeout(miloInactivityTimer);
+  stopMiloCountdown();
   cancelVoice();
-  state='searching';miloFallbackTimer=setTimeout(function(){if(state==='searching')connectMiloFallback()},60000);clearMsgs();
+  state='searching';clearMsgs();startMiloCountdown();
   $('peerAvatar').textContent='?';$('peerName').textContent='Searching…';
   $('peerStatus').textContent='Looking for a stranger…';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='Connecting…';
@@ -974,7 +989,7 @@ function searchingUI(note){
   $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');leaveVoiceRoom(false);
   if(note)sysMsg(note);
   sysMsg('If no stranger is active, Milo AI will connect automatically in 60 seconds.');
-  var mb=document.createElement('button');mb.type='button';mb.className='nav-btn';mb.textContent='🤖 Chat with Milo AI now';mb.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb,$('typing'));scrollMsgs();
+  var mb=document.createElement('button');mb.type='button';mb.className='nav-btn';mb.id='miloNowBtn';mb.textContent='🤖 Chat with Milo AI now (auto in 60s)';mb.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb,$('typing'));scrollMsgs();
 }
 function joinQueue(){
   var country=$('country').value,language=$('language').value;
@@ -1010,16 +1025,16 @@ function handle(msg){
     $('blockBtn').disabled=false;$('reportBtn').disabled=false;$('friendBtn').disabled=false;$('giftBtn').disabled=false;$('videoBtn').disabled=false;$('imageBtn').disabled=false;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=false;
     $('nextBtn').classList.remove('hidden');
     var shared=(msg.sharedInterests||[]).join(', ');
-    sysMsg(shared?'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!':'Connected with '+msg.peer.username+'. Say hi!');
-    clearTimeout(miloInactivityTimer);miloInactivityTimer=setTimeout(function(){if(state==='connected')connectMiloFallback()},60000);
+    sysMsg((shared?'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!':'Connected with '+msg.peer.username+'. Say hi!')+' If stranger stays inactive for 60 seconds, Milo AI will connect automatically.');
+    startMiloCountdown();
     $('msgInput').focus();refreshOnline();return;
   }
-  if(msg.type==='message'&&state==='connected'){clearTimeout(miloInactivityTimer);setTyping(false);addMsg(String(msg.text||''),'them');recordMsg('them',String(msg.text||''));return}
+  if(msg.type==='message'&&state==='connected'){stopMiloCountdown();setTyping(false);addMsg(String(msg.text||''),'them',msg.id,msg.replyTo);recordMsg('them',String(msg.text||''));return}
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
-  if(msg.type==='partner_left'){if(state==='connected'||state==='searching')searchingUI('Stranger left the chat. Looking for someone new…');return}
+  if(msg.type==='partner_left'){if(state==='connected'||state==='searching'){searchingUI('Stranger left the chat. Looking for someone new…');if(msg.canReconnect)showReconnectButton()}return}
   if(msg.type==='gift'){var icons={Rose:'🌹',Coffee:'☕',Star:'⭐',Heart:'❤️'};sysMsg((icons[msg.gift]||'🎁')+' Stranger sent you a '+msg.gift+'!');karma+=5;$('karma').textContent=karma;recordMsg('them','🎁 '+msg.gift);return}
   if(msg.type==='room_joined'){state='room';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+' people here';$('voiceRoomBtn').classList.remove('hidden');if(privateInviteCode)$('privateInviteBtn').classList.remove('hidden');$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=false;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=false;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
-  if(msg.type==='room_message'&&state==='room'){addRoomMsg((msg.avatar?msg.avatar+' ':'')+msg.from,msg.text);return}
+  if(msg.type==='room_message'&&state==='room'){addRoomMsg((msg.avatar?msg.avatar+' ':'')+msg.from,msg.text,msg.id,msg.replyTo);return}
   if(msg.type==='room_system'&&state==='room'){sysMsg(msg.text);$('peerStatus').textContent=msg.members+' people here';return}
   if(msg.type==='image'&&(state==='connected'||state==='room')){addImageMsg(msg.data,'them',msg.from);return}
   if(msg.type==='sticker'&&(state==='connected'||state==='room')){addStickerMsg(msg.sticker,'them',msg.from);return}
@@ -1056,30 +1071,45 @@ function handle(msg){
   if(msg.type==='voice_signal'){handleVoiceSignal(msg);return}
   if(msg.type==='voice_left'){voiceJoined=false;updateVoiceBtn();return}
   if(msg.type==='poll_update'){renderPoll(msg.poll,msg.voted);return}
+  if(msg.type==='reaction'){showReaction(msg.id,msg.emoji);return}
+  if(msg.type==='game'){handleGameMsg(msg);return}
+  if(msg.type==='reconnect_request'){sysMsg('🔁 '+msg.from+' wants to reconnect with you.');var rb2=document.createElement('button');rb2.type='button';rb2.className='nav-btn';rb2.textContent='Accept reconnect';rb2.addEventListener('click',function(){send({type:'reconnect',action:'accept'});rb2.remove()});$('msgs').insertBefore(rb2,$('typing'));var db2=document.createElement('button');db2.type='button';db2.className='nav-btn';db2.textContent='Decline';db2.addEventListener('click',function(){send({type:'reconnect',action:'decline'});db2.remove();rb2.remove()});$('msgs').insertBefore(db2,$('typing'));scrollMsgs();return}
+  if(msg.type==='reconnect_sent'){sysMsg('Reconnect request sent. Waiting for stranger…');return}
+  if(msg.type==='reconnect_response'){sysMsg(msg.message||'Reconnect not available.');return}
+  if(msg.type==='feed_comment'){var arr3=feedPosts[msg.kind]||[];arr3.forEach(function(x){if(x.id===msg.id)x.comments=msg.comments});renderFeed();return}
+  if(msg.type==='room_poll'){renderRoomPoll(msg.poll);return}
   if(msg.type==='error'){toast(msg.message||'Chat error.')}
 }
 function endChat(note){
-  clearTimeout(miloFallbackTimer);leaveVoiceRoom(false);$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');state='idle';show(homeView);if(note)toast(note);refreshOnline();
+  stopMiloCountdown();leaveVoiceRoom(false);$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');state='idle';show(homeView);if(note)toast(note);refreshOnline();
 }
 $('composer').addEventListener('submit',function(ev){
   ev.preventDefault();
   var text=$('msgInput').value.trim();if(!text||(state!=='connected'&&state!=='room'))return;
-  if(state==='room'){if(send({type:'room_message',text:text})){addMsg(text,'me');$('msgInput').value=''}return}
-  if(send({type:'message',text:text})){addMsg(text,'me');recordMsg('me',text);$('msgInput').value='';send({type:'typing',isTyping:false})}
+  var mid='m'+Date.now().toString(36)+(++msgSeq);var reply=replyToText;
+  if(state==='room'){if(send({type:'room_message',text:text,id:mid,replyTo:reply})){addMsg(text,'me',mid,reply);$('msgInput').value='';clearReply()}return}
+  if(send({type:'message',text:text,id:mid,replyTo:reply})){addMsg(text,'me',mid,reply);recordMsg('me',text);$('msgInput').value='';clearReply();send({type:'typing',isTyping:false})}
 });
 $('msgInput').addEventListener('input',function(){
   var now=Date.now();if(now-lastTyping<400)return;lastTyping=now;
   send({type:'typing',isTyping:true});
   clearTimeout(typingTimer);typingTimer=setTimeout(function(){send({type:'typing',isTyping:false})},1500);
 });
-$('nextBtn').addEventListener('click',function(){endVideo(true);if(send({type:'next'}))searchingUI('Looking for someone new…')});
+$('nextBtn').addEventListener('click',function(){endVideo(true);if(send({type:'next'})){searchingUI('Looking for someone new…');showReconnectButton()}});
 $('stopBtn').addEventListener('click',function(){endVideo(true);if(state==='room'){send({type:'leave_room'});currentRoom=null;endChat('Left the room.')}else{send({type:'stop'});endChat('Chat ended.')}});
 $('blockBtn').addEventListener('click',function(){if(send({type:'block'})){toast('Blocked. Finding someone new…');searchingUI('Looking for someone new…')}});
-$('reportBtn').addEventListener('click',function(){if(send({type:'report'})){toast('Reported and blocked. Finding someone new…');searchingUI('Looking for someone new…')}});
+$('reportBtn').addEventListener('click',function(){
+ sysMsg('Why are you reporting this stranger?');
+ [['spam','🚫 Spam'],['abuse','🤬 Abuse'],['fake','🎭 Fake profile'],['unsafe','⚠️ Unsafe content'],['other','Other']].forEach(function(pair){
+  var b=document.createElement('button');b.type='button';b.className='nav-btn';b.textContent=pair[1];
+  b.addEventListener('click',function(){if(send({type:'report',reason:pair[0]})){toast('Reported ('+pair[1]+') and blocked. Finding someone new…');searchingUI('Looking for someone new…')}});
+  $('msgs').insertBefore(b,$('typing'));
+ });scrollMsgs();
+});
 
 function recordMsg(who,text){if(inbox.length&&currentPeer&&inbox[0].name===currentPeer){inbox[0].msgs.push({who:who,text:text});inbox[0].time=Date.now()}}
 function updateBadge(){var b=$('inboxBadge');b.textContent=inbox.length;b.classList.toggle('hidden',inbox.length===0)}
-function addRoomMsg(from,text){var d=document.createElement('div');d.className='msg them';var sp=document.createElement('span');sp.className='sender';sp.textContent=from;d.appendChild(sp);d.appendChild(document.createTextNode(text));addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
+function addRoomMsg(from,text,id,replyTo){var d=document.createElement('div');d.className='msg them';var sp=document.createElement('span');sp.className='sender';sp.textContent=from;d.appendChild(sp);d.appendChild(document.createTextNode(text));decorateMsg(d,text,id,replyTo);addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
 function ensureSocket(cb){
   if(socket&&socket.readyState===WebSocket.OPEN){cb();return}
   if(socket&&socket.readyState===WebSocket.CONNECTING){var iv=setInterval(function(){if(socket&&socket.readyState===WebSocket.OPEN){clearInterval(iv);cb()}},200);return}
@@ -1174,7 +1204,7 @@ document.querySelectorAll('#giftRow button').forEach(function(b){
 function addImageMsg(data,who,from){
   var d=document.createElement('div');d.className='msg '+who;
   if(from){var sp=document.createElement('span');sp.className='sender';sp.textContent=from;d.appendChild(sp)}
-  var img=document.createElement('img');img.src=data;img.alt='Shared image';d.appendChild(img);
+  var img=document.createElement('img');img.src=data;img.alt='Shared image';if(who==='them'){img.className='blurred';img.title='Tap to reveal image';var lab=document.createElement('div');lab.textContent='🛡️ Image hidden for safety — tap image to reveal';d.appendChild(lab);img.addEventListener('click',function(){img.classList.remove('blurred');lab.remove()})}d.appendChild(img);
   $('msgs').insertBefore(d,$('typing'));scrollMsgs();
 }
 function addStickerMsg(sticker,who,from){
@@ -1369,7 +1399,16 @@ function renderFeed(){
     var btn=document.createElement('button');btn.type='button';
     btn.textContent=(feedKind==='confession'?'❤️ ':'👍 ')+(post.likes||0);
     btn.addEventListener('click',function(){send({type:'feed_react',kind:feedKind,id:post.id})});
-    d.appendChild(who);d.appendChild(txt);d.appendChild(btn);box.appendChild(d);
+    d.appendChild(who);d.appendChild(txt);d.appendChild(btn);
+    var comments=document.createElement('div');comments.className='feed-comments';
+    (post.comments||[]).forEach(function(c){var cd=document.createElement('div');cd.className='feed-comment';cd.textContent='🕶️ '+c.text;comments.appendChild(cd)});
+    d.appendChild(comments);
+    var form=document.createElement('div');form.className='feed-comment-form';
+    var input=document.createElement('input');input.type='text';input.maxLength=300;input.placeholder='Comment anonymously…';
+    var cb=document.createElement('button');cb.type='button';cb.textContent='Comment';
+    cb.addEventListener('click',function(){var t=input.value.trim();if(!t)return;ensureSocket(function(){if(send({type:'feed_comment',kind:feedKind,id:post.id,text:t}))input.value=''})});
+    form.appendChild(input);form.appendChild(cb);d.appendChild(form);
+    box.appendChild(d);
   });
 }
 $('confessBtn').addEventListener('click',function(){openFeed('confession')});
@@ -1450,9 +1489,20 @@ document.querySelectorAll('[data-ai-style]').forEach(function(b){
   });
 });
 
+function stopMiloCountdown(){clearTimeout(miloFallbackTimer);clearTimeout(miloInactivityTimer);clearInterval(miloCountdownTimer);miloCountdownTimer=null;miloDeadline=0}
+function startMiloCountdown(){
+ stopMiloCountdown();
+ miloDeadline=Date.now()+60000;
+ miloCountdownTimer=setInterval(function(){
+  if(state!=='searching'&&state!=='connected'){stopMiloCountdown();return}
+  var left=Math.ceil((miloDeadline-Date.now())/1000);
+  var b=$('miloNowBtn');if(b)b.textContent='🤖 Chat with Milo AI now (auto in '+Math.max(0,left)+'s)';
+  if(left<=0)connectMiloFallback();
+ },500);
+}
 function connectMiloFallback(){
   if(state!=='searching'&&state!=='connected')return;
-  clearTimeout(miloFallbackTimer);clearTimeout(miloInactivityTimer);
+  stopMiloCountdown();
   send({type:'stop'});
   state='idle';
   show(aiView);
@@ -1476,6 +1526,146 @@ $('aiComposer').addEventListener('submit',function(ev){
   var reply=aiReply(text);var delay=700+Math.min(1600,reply.length*18)+Math.random()*500;
   setTimeout(function(){aiHideTyping();aiAdd(reply,'them')},delay);
 });
+
+
+/* ---- Reactions/reply/reconnect/games/room poll/QR/badges ---- */
+function clearReply(){replyToText='';var b=$('replyBar');if(b){b.textContent='';b.classList.add('hidden')}}
+$('replyBar').addEventListener('click',clearReply);
+function showReconnectButton(){
+ var b=document.createElement('button');b.type='button';b.className='nav-btn';b.textContent='🔁 Reconnect with last stranger';
+ b.addEventListener('click',function(){send({type:'reconnect',action:'request'});b.remove()});
+ $('msgs').insertBefore(b,$('typing'));scrollMsgs();
+}
+function gamePanel(title){
+ var old=$('gamePanel');if(old)old.remove();
+ var d=document.createElement('div');d.id='gamePanel';d.className='sys';
+ var h=document.createElement('div');h.textContent=title;d.appendChild(h);
+ $('msgs').insertBefore(d,$('typing'));scrollMsgs();return d;
+}
+function tttWinner(b){
+ var lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ for(var i=0;i<lines.length;i++){var l=lines[i];if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]]}
+ return b.every(function(x){return x})?'draw':'';
+}
+function renderTtt(){
+ var d=gamePanel('🎮 Tic-Tac-Toe — you are '+gameState.symbol+(gameState.turn?' · your turn':' · stranger turn'));
+ var board=document.createElement('div');board.className='game-board';
+ gameState.board.forEach(function(v,i){
+  var b=document.createElement('button');b.type='button';b.textContent=v;b.disabled=!!v||!gameState.turn;
+  b.addEventListener('click',function(){
+   if(!gameState.turn||gameState.board[i])return;
+   gameState.board[i]=gameState.symbol;gameState.turn=false;send({type:'game',game:'ttt',action:'move',cell:i});renderTtt();
+   var w=tttWinner(gameState.board);if(w)sysMsg(w==='draw'?'🤝 Tic-Tac-Toe draw!':(w===gameState.symbol?'🏆 You won Tic-Tac-Toe!':'Stranger won Tic-Tac-Toe.'));
+  });
+  board.appendChild(b);
+ });
+ d.appendChild(board);scrollMsgs();
+}
+function startTtt(symbol,turn){gameState.board=Array(9).fill('');gameState.symbol=symbol;gameState.turn=turn;renderTtt()}
+function renderRps(){
+ var d=gamePanel('✊✋✌️ Rock Paper Scissors — choose one');
+ [['rock','✊ Rock'],['paper','✋ Paper'],['scissors','✌️ Scissors']].forEach(function(pair){
+  var b=document.createElement('button');b.type='button';b.className='nav-btn';b.textContent=pair[1];
+  b.addEventListener('click',function(){gameState.rpsMine=pair[0];send({type:'game',game:'rps',action:'choice',choice:pair[0]});sysMsg('You chose '+pair[1]+'. Waiting for stranger…');checkRps()});
+  d.appendChild(b);
+ });
+ scrollMsgs();
+}
+function checkRps(){
+ if(!gameState.rpsMine||!gameState.rpsTheirs)return;
+ var mine=gameState.rpsMine,theirs=gameState.rpsTheirs;
+ var result=mine===theirs?'🤝 Draw!':((mine==='rock'&&theirs==='scissors')||(mine==='paper'&&theirs==='rock')||(mine==='scissors'&&theirs==='paper')?'🏆 You won Rock Paper Scissors!':'Stranger won Rock Paper Scissors.');
+ sysMsg(result+' You: '+mine+' · Stranger: '+theirs);
+ gameState.rpsMine='';gameState.rpsTheirs='';
+}
+function handleGameMsg(msg){
+ if(msg.action==='invite'){
+  sysMsg(msg.game==='ttt'?'🎮 Stranger invited you to Tic-Tac-Toe.':'✊ Stranger invited you to Rock Paper Scissors.');
+  var b=document.createElement('button');b.type='button';b.className='nav-btn';b.textContent='Accept game';
+  b.addEventListener('click',function(){send({type:'game',game:msg.game,action:'accept'});b.remove();if(msg.game==='ttt')startTtt('O',false);else{gameState.rpsMine='';gameState.rpsTheirs='';renderRps()}});
+  $('msgs').insertBefore(b,$('typing'));scrollMsgs();return;
+ }
+ if(msg.action==='accept'){
+  sysMsg('🎮 Game accepted!');
+  if(msg.game==='ttt')startTtt('X',true);else{gameState.rpsMine='';gameState.rpsTheirs='';renderRps()}
+  return;
+ }
+ if(msg.game==='ttt'&&msg.action==='move'){
+  var other=gameState.symbol==='X'?'O':'X';
+  if(!gameState.board[msg.cell])gameState.board[msg.cell]=other;
+  gameState.turn=true;renderTtt();
+  var w=tttWinner(gameState.board);if(w)sysMsg(w==='draw'?'🤝 Tic-Tac-Toe draw!':(w===gameState.symbol?'🏆 You won Tic-Tac-Toe!':'Stranger won Tic-Tac-Toe.'));
+  return;
+ }
+ if(msg.game==='rps'&&msg.action==='choice'){gameState.rpsTheirs=msg.choice;checkRps()}
+}
+$('gamesBtn').addEventListener('click',function(){
+ if(state!=='connected'){toast('Connect with a stranger first');return}
+ var d=gamePanel('🎮 Choose a mini game');
+ var b1=document.createElement('button');b1.type='button';b1.className='nav-btn';b1.textContent='❌⭕ Tic-Tac-Toe';
+ b1.addEventListener('click',function(){send({type:'game',game:'ttt',action:'invite'});sysMsg('Tic-Tac-Toe invite sent. Waiting for stranger…')});
+ var b2=document.createElement('button');b2.type='button';b2.className='nav-btn';b2.textContent='✊✋✌️ Rock Paper Scissors';
+ b2.addEventListener('click',function(){send({type:'game',game:'rps',action:'invite'});sysMsg('Rock Paper Scissors invite sent. Waiting for stranger…')});
+ d.appendChild(b1);d.appendChild(document.createTextNode(' '));d.appendChild(b2);scrollMsgs();
+});
+function renderRoomPoll(poll){
+ if(!poll)return;
+ var old=$('roomPollBox');if(old)old.remove();
+ var d=document.createElement('div');d.id='roomPollBox';d.className='sys';
+ var h=document.createElement('div');h.textContent='📊 Room Poll by '+poll.by+': '+poll.question;d.appendChild(h);
+ var total=poll.votes.reduce(function(a,b){return a+b},0);
+ poll.options.forEach(function(option,i){
+  var b=document.createElement('button');b.type='button';b.className='nav-btn';
+  b.textContent=option+' · '+(poll.votes[i]||0)+(total?' ('+Math.round((poll.votes[i]||0)*100/total)+'%)':'');
+  b.addEventListener('click',function(){send({type:'room_poll',action:'vote',index:i})});
+  d.appendChild(b);d.appendChild(document.createTextNode(' '));
+ });
+ $('msgs').insertBefore(d,$('typing'));scrollMsgs();
+}
+$('roomPollBtn').addEventListener('click',function(){
+ if(state!=='room'){toast('Join a group room first');return}
+ var q=prompt('Room poll question?');if(!q)return;
+ var opts=prompt('Options separated by comma (example: Yes, No, Maybe)');if(!opts)return;
+ send({type:'room_poll',action:'create',question:q,options:opts.split(',').map(function(x){return x.trim()}).filter(Boolean)});
+});
+$('qrInviteBtn').addEventListener('click',function(){
+ if(!privateInviteCode){toast('Create or join a private room first');return}
+ var link=location.origin+'/?room='+encodeURIComponent(privateInviteCode)+'#rooms';
+ var d=document.createElement('div');d.className='sys';
+ var h=document.createElement('div');h.textContent='📷 Scan QR to join private room';d.appendChild(h);
+ var img=document.createElement('img');img.alt='Private room QR invite';img.width=180;img.height=180;
+ img.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(link);
+ d.appendChild(img);
+ var p=document.createElement('div');p.textContent=link;d.appendChild(p);
+ $('msgs').insertBefore(d,$('typing'));scrollMsgs();
+});
+function updateBadges(){
+ var box=$('badgesBox');if(!box)return;
+ var streak=1;
+ try{
+  var today=new Date().toDateString();var last=localStorage.getItem('ttsLastDay');streak=Number(localStorage.getItem('ttsStreak')||1);
+  if(last!==today){
+   var yesterday=new Date(Date.now()-86400000).toDateString();
+   streak=last===yesterday?streak+1:1;
+   localStorage.setItem('ttsLastDay',today);localStorage.setItem('ttsStreak',String(streak));
+  }
+ }catch(e){}
+ var level=karma>=100?5:karma>=50?4:karma>=25?3:karma>=10?2:1;
+ var badges=[];
+ if(inbox.length)badges.push('💬 First Chat');
+ if(friends.length)badges.push('⭐ Friendly');
+ if(karma>=10)badges.push('🔥 Karma 10');
+ if(karma>=25)badges.push('🏆 Karma 25');
+ if(streak>=3)badges.push('📅 3-Day Streak');
+ box.textContent='Level '+level+' · 🔥 '+streak+' day streak'+(badges.length?' · '+badges.join(' · '):' · Chat to earn badges');
+}
+setInterval(function(){
+ updateBadges();
+ var g=$('gamesBtn');if(g)g.disabled=state!=='connected';
+ var rp=$('roomPollBtn');if(rp)rp.classList.toggle('hidden',state!=='room');
+ var qr=$('qrInviteBtn');if(qr)qr.classList.toggle('hidden',!privateInviteCode||state!=='room');
+},1000);
+updateBadges();
 
 /* Private invite link */
 function copyPrivateInvite(){
@@ -1740,9 +1930,9 @@ function swapText(el,text){
 function tickSearch(){
   if(!searchStartedAt)return;
   var secs=Math.floor((Date.now()-searchStartedAt)/1000);
-  var timer=$('searchTimer');if(timer)timer.textContent=secs+'s';
+  var timer=$('searchTimer');if(timer)timer.textContent=Math.max(0,60-secs)+'s';
   var bar=$('searchProgressBar');
-  if(bar)bar.style.width=Math.min(94,10+secs*7)+'%';
+  if(bar)bar.style.width=Math.min(100,secs/60*100)+'%';
   var online=$('searchOnline'),count=$('onlineCount');
   if(online&&count)online.textContent=count.textContent;
   var sIdx=Math.floor(secs/3)%searchLines.length;

@@ -54,7 +54,8 @@ const AVATARS = new Set(['😀','😎','🦊','🐼','🦁','🐯','🚀','⭐',
 const AVATAR_COLORS = new Set(['#D9342E','#3D4BFF','#F0C419','#4CE0B3','#9333EA','#EC4899']);
 const MAX_IMAGE_LENGTH = 260000; // base64 chars (~195 KB)
 const MAX_VOICE_LENGTH = 400000; // data-URL chars (~300 KB audio)
-const dynamicRooms = new Map(); // id -> {id,name,private,code,createdAt}
+const dynamicRooms = new Map();
+const roomPolls = new Map(); // id -> {id,name,private,code,createdAt}
 let nextRoomId = 1;
 const confessions = []; // in-memory only, max 50, lost on restart
 const scrollxPosts = [];
@@ -249,7 +250,9 @@ function unpair(client, reason, { requeuePartner = true } = {}) {
   client.partner = null;
   if (!partner) return null;
   partner.partner = null;
-  send(partner, { type: 'partner_left', reason });
+  const canReconnect = reason === 'next' || reason === 'stop';
+  if (canReconnect) { client.lastPartnerId = partner.id; partner.lastPartnerId = client.id; }
+  send(partner, { type: 'partner_left', reason, canReconnect });
   if (requeuePartner && clients.has(partner)) enqueue(partner);
   return partner;
 }
@@ -285,7 +288,7 @@ function handleMessage(client, msg) {
     return;
   }
   if (moderationStrike(client, text)) return;
-  send(client.partner, { type: 'message', text: safetyFilter(text) });
+  send(client.partner, { type: 'message', id: String(msg.id || '').slice(0, 40), text: safetyFilter(text), replyTo: safetyFilter(String(msg.replyTo || '').slice(0, 160)) });
 }
 
 
@@ -338,7 +341,7 @@ function handleTyping(client, msg) {
   send(client.partner, { type: 'typing', isTyping: msg.isTyping === true });
 }
 
-function handleLeave(client, action) {
+function handleLeave(client, action, reason) {
   removeFromQueue(client);
   leaveRoom(client);
   if (action === 'block' || action === 'report') {
@@ -347,7 +350,7 @@ function handleLeave(client, action) {
       // Neither side is rematched with the other for this session.
       client.blocked.add(partner.id);
       partner.blocked.add(client.id);
-      if (action === 'report') partner.reports += 1;
+      if (action === 'report') { partner.reports += 1; partner.lastReportReason = ['spam','abuse','fake','unsafe','other'].includes(reason) ? reason : 'other'; }
     }
   }
   const previousPartnerId = client.partner ? client.partner.id : null;
@@ -475,7 +478,7 @@ function handleRoomMessage(client, msg) {
     return;
   }
   if (moderationStrike(client, text)) return;
-  broadcastRoom(client.room, { type: 'room_message', room: client.room, from: client.profile.username, avatar: client.profile.avatar, gender: client.profile.gender, text: safetyFilter(text) }, client.id);
+  broadcastRoom(client.room, { type: 'room_message', room: client.room, id: String(msg.id || '').slice(0, 40), from: client.profile.username, avatar: client.profile.avatar, gender: client.profile.gender, text: safetyFilter(text), replyTo: safetyFilter(String(msg.replyTo || '').slice(0, 160)) }, client.id);
 }
 function handleGift(client, msg) {
   if (!client.partner || !GIFTS.has(msg.gift)) return;
@@ -544,7 +547,7 @@ function handleFeedPost(client, msg) {
   if (client.feedTimes.length >= 10) { send(client, { type: 'error', message: 'Posting too fast. Please wait a minute.' }); return; }
   client.feedTimes.push(now);
   if (moderationStrike(client, text)) return;
-  const post = { id: nextPostId++, kind: msg.kind, text: safetyFilter(text), likes: 0, ts: now };
+  const post = { id: nextPostId++, kind: msg.kind, text: safetyFilter(text), likes: 0, ts: now, comments: [] };
   store.unshift(post);
   if (store.length > 50) store.length = 50;
   for (const c of clients) send(c, { type: 'feed_post', post });
@@ -562,6 +565,81 @@ function handleFeedReact(client, msg) {
   for (const c of clients) send(c, { type: 'feed_react', kind: msg.kind, id: post.id, likes: post.likes });
 }
 
+function handleFeedComment(client, msg) {
+  const store = feedStore(msg.kind);
+  const text = typeof msg.text === 'string' ? msg.text.trim().slice(0, 300) : '';
+  if (!store || !text) return;
+  const post = store.find((x) => x.id === msg.id);
+  if (!post) return;
+  if (moderationStrike(client, text)) return;
+  post.comments = post.comments || [];
+  const comment = { text: safetyFilter(text), ts: Date.now() };
+  post.comments.push(comment);
+  if (post.comments.length > 50) post.comments.shift();
+  for (const c of clients) send(c, { type: 'feed_comment', kind: msg.kind, id: post.id, comment, comments: post.comments });
+}
+function handleReaction(client, msg) {
+  if (!['❤️','😂','🔥','👍','😮'].includes(msg.emoji)) return;
+  const payload = { type: 'reaction', id: String(msg.id || '').slice(0, 40), emoji: msg.emoji };
+  if (client.partner) send(client.partner, payload);
+  else if (client.room) broadcastRoom(client.room, payload, client.id);
+}
+function handleGame(client, msg) {
+  if (!client.partner) return;
+  if (!['ttt','rps'].includes(msg.game)) return;
+  if (!['invite','accept','move','choice','reset'].includes(msg.action)) return;
+  const payload = { type: 'game', game: msg.game, action: msg.action };
+  if (msg.action === 'move') {
+    const cell = Number(msg.cell);
+    if (!Number.isInteger(cell) || cell < 0 || cell > 8) return;
+    payload.cell = cell;
+  }
+  if (msg.action === 'choice') {
+    if (!['rock','paper','scissors'].includes(msg.choice)) return;
+    payload.choice = msg.choice;
+  }
+  send(client.partner, payload);
+}
+function handleReconnect(client, msg) {
+  if (msg.action === 'request') {
+    const target = [...clients].find((c) => c.id === client.lastPartnerId);
+    if (!target || !target.profile || target.partner || client.partner || client.blocked.has(target.id) || target.blocked.has(client.id)) {
+      send(client, { type: 'reconnect_response', accepted: false, message: 'That stranger is not available now.' });
+      return;
+    }
+    target.reconnectFrom = client.id;
+    send(target, { type: 'reconnect_request', from: client.profile ? client.profile.username : 'Stranger' });
+    send(client, { type: 'reconnect_sent' });
+  } else if (msg.action === 'accept') {
+    const target = [...clients].find((c) => c.id === client.reconnectFrom);
+    client.reconnectFrom = null;
+    if (!target || !target.profile || !client.profile || target.partner || client.partner) return;
+    removeFromQueue(client); removeFromQueue(target);
+    leaveRoom(client); leaveRoom(target);
+    pair(client, target);
+  } else if (msg.action === 'decline') {
+    const target = [...clients].find((c) => c.id === client.reconnectFrom);
+    client.reconnectFrom = null;
+    if (target) send(target, { type: 'reconnect_response', accepted: false, message: 'Stranger declined reconnect.' });
+  }
+}
+function handleRoomPoll(client, msg) {
+  if (!client.room || !client.profile) return;
+  if (msg.action === 'create') {
+    const question = cleanText(msg.question, 120);
+    const options = Array.isArray(msg.options) ? msg.options.map((o) => cleanText(o, 60)).filter(Boolean).slice(0, 4) : [];
+    if (question.length < 3 || options.length < 2) { send(client, { type: 'error', message: 'Poll needs a question and 2 options.' }); return; }
+    const poll = { question: safetyFilter(question), options: options.map(safetyFilter), votes: options.map(() => 0), voters: new Set(), by: client.profile.username };
+    roomPolls.set(client.room, poll);
+    broadcastRoom(client.room, { type: 'room_poll', poll: { question: poll.question, options: poll.options, votes: poll.votes, by: poll.by } }, -1);
+  } else if (msg.action === 'vote') {
+    const poll = roomPolls.get(client.room);
+    const index = Number(msg.index);
+    if (!poll || !Number.isInteger(index) || index < 0 || index >= poll.options.length || poll.voters.has(client.id)) return;
+    poll.voters.add(client.id); poll.votes[index] += 1;
+    broadcastRoom(client.room, { type: 'room_poll', poll: { question: poll.question, options: poll.options, votes: poll.votes, by: poll.by } }, -1);
+  }
+}
 
 
 // ---- Telegram bot (same anonymous matching pool as the website) ----
@@ -908,6 +986,8 @@ wss.on('connection', (ws) => {
     room: null,
     voiceRoom: false,
     lastFriendAt: 0,
+    lastPartnerId: null,
+    reconnectFrom: null,
   };
   clients.add(client);
 
@@ -942,6 +1022,11 @@ wss.on('connection', (ws) => {
       case 'rooms_list': send(client, { type: 'rooms_list', rooms: publicRoomsList() }); break;
       case 'feed_post': handleFeedPost(client, msg); break;
       case 'feed_react': handleFeedReact(client, msg); break;
+      case 'feed_comment': handleFeedComment(client, msg); break;
+      case 'reaction': handleReaction(client, msg); break;
+      case 'game': handleGame(client, msg); break;
+      case 'reconnect': handleReconnect(client, msg); break;
+      case 'room_poll': handleRoomPoll(client, msg); break;
       case 'feed_list': send(client, { type: 'feed_list', confessions, scrollx: scrollxPosts }); break;
       case 'friend': handleFriend(client, msg); break;
       case 'poll_get':
@@ -951,7 +1036,7 @@ wss.on('connection', (ws) => {
       case 'stop':
       case 'block':
       case 'report':
-        handleLeave(client, msg.type);
+        handleLeave(client, msg.type, msg.reason);
         break;
       default:
         send(client, { type: 'error', message: 'Unknown message type.' });
