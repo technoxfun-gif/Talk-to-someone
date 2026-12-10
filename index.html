@@ -377,12 +377,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
       <span class="font-label text-label-sm text-solar-amber uppercase">New Chat Toolkit</span>
       <h2 class="font-display text-display-md-mobile md:text-display-md text-balance">Start a better conversation</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-gutter-md">
         <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🎲</span><h3 class="font-headline text-headline-md mt-gutter-sm">Nickname Generator</h3><p id="generatedName" class="font-body text-body-lg text-solar-amber mt-gutter-sm">Tap generate</p><button id="generateNameBtn" type="button" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg">Generate &amp; Use</button></article>
         <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">💬</span><h3 class="font-headline text-headline-md mt-gutter-sm">Conversation Starter</h3><p id="starterText" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Get a friendly first message.</p><div class="flex gap-gutter-xs mt-gutter-md"><button id="starterBtn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-lg">New Idea</button><button id="copyStarterBtn" type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-lg">Copy</button></div></article>
         <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🎯</span><h3 class="font-headline text-headline-md mt-gutter-sm">Mood Match</h3><p class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Pick a mood and we select the interest for you.</p><div class="flex flex-wrap gap-gutter-xs mt-gutter-md"><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Memes">😂 Fun</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Music">🎵 Music</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Gaming">🎮 Gaming</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Study">📚 Study</button></div></article>
         <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🏆</span><h3 class="font-headline text-headline-md mt-gutter-sm">Today’s Challenge</h3><p id="dailyChallenge" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm"></p><button type="button" data-nav="random" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg">Start Challenge</button></article>
-      </div>
+      <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">📊</span><h3 class="font-headline text-headline-md mt-gutter-sm">Daily Poll</h3><p id="pollQuestion" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Loading today’s poll…</p><div id="pollOptions" class="flex flex-col gap-gutter-xs mt-gutter-md"></div><p id="pollTotal" class="font-label text-label-sm text-light-on-surface-variant mt-gutter-sm"></p></article>
+        </div>
     </div>
   </section>
 
@@ -532,6 +533,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <input type="text" id="username" placeholder="Enter any nickname..." maxlength="20" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-lg border-0 focus:ring-2 focus:ring-solar-amber">
         <span class="err" id="usernameErr">Please enter 2–20 letters, numbers or _.</span>
       </label>
+      <div class="flex flex-col gap-gutter-sm rounded-lg border border-light-outline-variant p-gutter-md">
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase">AVATAR MAKER</span>
+        <div class="flex items-center gap-gutter-md"><span id="avatarPreview" class="w-16 h-16 rounded-full inline-flex items-center justify-center text-4xl" style="background:#D9342E">😀</span><div><strong class="font-headline text-headline-md">Your anonymous avatar</strong><p class="font-body text-body-md text-light-on-surface-variant">Choose an emoji and colour. No photo needed.</p></div></div>
+        <div id="avatarChoices" class="flex flex-wrap gap-gutter-xs"></div>
+        <div id="avatarColors" class="flex flex-wrap gap-gutter-xs"></div>
+      </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
         <div class="flex flex-col gap-gutter-xs">
           <span class="font-label text-label-sm text-light-on-surface-variant uppercase">2. I AM</span>
@@ -798,6 +805,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button type="button" id="giftBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">redeem</span><span>Gift</span></button>
         <button type="button" id="blockBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">block</span><span>Block</span></button>
         <button type="button" id="reportBtn" disabled class="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-on-cobalt-stage border border-light-outline-variant font-label text-label-sm disabled:opacity-40"><span class="material-symbols-outlined text-body-md" aria-hidden="true">flag</span><span>Report</span></button>
+        <button type="button" id="voiceRoomBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🎙️ Join Voice Room</button>
+        <button type="button" id="privateInviteBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm">🔗 Copy Invite Link</button>
         <button type="button" id="nextBtn" class="hidden inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg"><span>Next</span><span class="material-symbols-outlined text-body-lg" aria-hidden="true">skip_next</span></button>
         <button type="button" id="stopBtn" class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg"><span>Stop</span></button>
       </div>
@@ -870,7 +879,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </main>
 </div>
 </main>
-<div class="hidden" aria-hidden="true"><button type="button" id="roomsBtn"></button><button type="button" id="confessBtn"></button><button type="button" id="scrollxBtn"></button><button type="button" id="aiBtn"></button></div><div class="toast" id="toast"></div>
+<div class="hidden" aria-hidden="true"><button type="button" id="roomsBtn"></button><button type="button" id="confessBtn"></button><button type="button" id="scrollxBtn"></button><button type="button" id="aiBtn"></button></div><div id="voiceRoomAudios" class="hidden"></div><div class="toast" id="toast"></div>
 
 <script>
 (function(){
@@ -878,7 +887,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 var $=function(id){return document.getElementById(id)};
 var homeView=$('homeView'),setupView=$('setupView'),chatView=$('chatView'),inboxView=$('inboxView'),roomsView=$('roomsView'),feedView=$('feedView'),aiView=$('aiView');
 var inbox=[],friends=[],karma=0,currentPeer=null,pendingRoom=null,currentRoom=null,roomCounts={};
-var profile=null,pickedGender='',want='Anyone',interests=[];
+var profile=null,pickedGender='',want='Anyone',interests=[],selectedAvatar='😀',selectedAvatarColor='#D9342E',privateInviteCode='',voiceStream=null,voicePeers={},voiceJoined=false,voiceSelfId=null;
 var socket=null,state='idle',joinPending=false,lastTyping=0,typingTimer=null;
 var dynamicRooms=[],pendingAction=null,feedKind='confession',feedPosts={confession:[],scrollx:[]};
 var pc=null,localStream=null,pendingOffer=null;
@@ -901,13 +910,23 @@ document.querySelectorAll('#wantRow .pill').forEach(function(p){p.addEventListen
   b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')==='true';b.setAttribute('aria-pressed',String(!on));interests=on?interests.filter(function(i){return i!==name}):interests.concat(name)});
   $('interestChips').appendChild(b);
 });
+
+/* Avatar maker */
+['😀','😎','🦊','🐼','🦁','🐯','🚀','⭐','🎧','⚽','🌙','🔥'].forEach(function(icon){
+ var b=document.createElement('button');b.type='button';b.textContent=icon;b.className='w-11 h-11 rounded-full bg-light-surface-container border border-light-outline-variant text-2xl';b.setAttribute('aria-label','Choose avatar '+icon);
+ b.addEventListener('click',function(){selectedAvatar=icon;$('avatarPreview').textContent=icon});$('avatarChoices').appendChild(b);
+});
+['#D9342E','#3D4BFF','#F0C419','#4CE0B3','#9333EA','#EC4899'].forEach(function(color){
+ var b=document.createElement('button');b.type='button';b.className='w-9 h-9 rounded-full border-2 border-white';b.style.background=color;b.setAttribute('aria-label','Choose avatar colour');
+ b.addEventListener('click',function(){selectedAvatarColor=color;$('avatarPreview').style.background=color});$('avatarColors').appendChild(b);
+});
 $('startBtn').addEventListener('click',function(){
   var name=$('username').value.trim();
   var ok=/^[A-Za-z0-9_]{2,20}$/.test(name);
   $('usernameErr').classList.toggle('show',!ok);
   $('genderErr').classList.toggle('show',!pickedGender);
   if(!ok||!pickedGender)return;
-  profile={name:name,gender:pickedGender};
+  profile={name:name,gender:pickedGender,avatar:selectedAvatar,avatarColor:selectedAvatarColor};
   if(pendingAction){var act=pendingAction;pendingAction=null;act();return}
   show(chatView);if(pendingRoom){var r=pendingRoom;pendingRoom=null;joinRoom(r.room||r,r.code,r.name)}else startSearch();
 });
@@ -948,14 +967,14 @@ function searchingUI(note){
   $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='Connecting…';
   $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;$('giftRow').classList.remove('show');
   $('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;$('emojiRow').classList.remove('show');$('stickerRow').classList.remove('show');endVideo(false);
-  $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';
+  $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');leaveVoiceRoom(false);
   if(note)sysMsg(note);
 }
 function joinQueue(){
   var country=$('country').value,language=$('language').value;
   var sent=send({type:'join',username:profile.name,gender:genderValue(profile.gender),
     wantGender:want==='Anyone'?'anyone':genderValue(want),interests:interests.slice(),
-    language:language==='Any language'?'':language,country:country==='Anywhere'?'':country});
+    language:language==='Any language'?'':language,country:country==='Anywhere'?'':country,avatar:profile.avatar,avatarColor:profile.avatarColor});
   joinPending=!sent;
 }
 function startSearch(){
@@ -978,7 +997,7 @@ function handle(msg){
   if(msg.type==='waiting'){if(state==='connected')searchingUI('Looking for someone new…');return}
   if(msg.type==='paired'&&msg.peer&&state==='searching'){
     state='connected';currentRoom=null;clearMsgs();currentPeer=msg.peer.username;inbox.unshift({name:msg.peer.username,gender:msg.peer.gender,msgs:[],time:Date.now()});updateBadge();
-    $('peerAvatar').textContent=msg.peer.username.charAt(0).toUpperCase();
+    $('peerAvatar').textContent=msg.peer.avatar||msg.peer.username.charAt(0).toUpperCase();$('peerAvatar').style.background=msg.peer.avatarColor||'#D9342E';
     $('peerName').textContent=msg.peer.username;
     $('peerStatus').textContent='Connected · '+genderLabel(msg.peer.gender)+(msg.peer.country?' · '+msg.peer.country:'');
     $('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Type a message…';
@@ -992,8 +1011,8 @@ function handle(msg){
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
   if(msg.type==='partner_left'){if(state==='connected'||state==='searching')searchingUI('Stranger left the chat. Looking for someone new…');return}
   if(msg.type==='gift'){var icons={Rose:'🌹',Coffee:'☕',Star:'⭐',Heart:'❤️'};sysMsg((icons[msg.gift]||'🎁')+' Stranger sent you a '+msg.gift+'!');karma+=5;$('karma').textContent=karma;recordMsg('them','🎁 '+msg.gift);return}
-  if(msg.type==='room_joined'){state='room';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+' people here';$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=false;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=false;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
-  if(msg.type==='room_message'&&state==='room'){addRoomMsg(msg.from,msg.text);return}
+  if(msg.type==='room_joined'){state='room';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+' people here';$('voiceRoomBtn').classList.remove('hidden');if(privateInviteCode)$('privateInviteBtn').classList.remove('hidden');$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=false;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=false;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
+  if(msg.type==='room_message'&&state==='room'){addRoomMsg((msg.avatar?msg.avatar+' ':'')+msg.from,msg.text);return}
   if(msg.type==='room_system'&&state==='room'){sysMsg(msg.text);$('peerStatus').textContent=msg.members+' people here';return}
   if(msg.type==='image'&&(state==='connected'||state==='room')){addImageMsg(msg.data,'them',msg.from);return}
   if(msg.type==='sticker'&&(state==='connected'||state==='room')){addStickerMsg(msg.sticker,'them',msg.from);return}
@@ -1004,15 +1023,36 @@ function handle(msg){
   if(msg.type==='rtc_end'){endVideo(false);sysMsg('Video call ended.');return}
   if(msg.type==='warning'){toast(msg.message);sysMsg('⚠️ '+msg.message);return}
   if(msg.type==='banned'){endVideo(false);endChat(msg.message||'You have been removed.');return}
-  if(msg.type==='room_created'){toast(msg.private?'🔒 Private room created. Code: '+msg.code:'Room created: '+msg.name);if(msg.private)sysMsg('Share this private room code: '+msg.code);return}
+  if(msg.type==='room_created'){toast(msg.private?'🔒 Private room created. Code: '+msg.code:'Room created: '+msg.name);if(msg.private){privateInviteCode=msg.code;$('privateInviteBtn').classList.remove('hidden');sysMsg('Private room ready. Tap Copy Invite Link to invite friends. Code: '+msg.code)}return}
   if(msg.type==='rooms_list'){dynamicRooms=msg.rooms||[];renderRooms();return}
   if(msg.type==='feed_list'){feedPosts.confession=msg.confessions||[];feedPosts.scrollx=msg.scrollx||[];renderFeed();return}
   if(msg.type==='feed_post'&&msg.post){var arr=feedPosts[msg.post.kind];if(arr&&!arr.some(function(x){return x.id===msg.post.id})){arr.unshift(msg.post);if(arr.length>50)arr.length=50}renderFeed();return}
   if(msg.type==='feed_react'){var arr2=feedPosts[msg.kind]||[];arr2.forEach(function(x){if(x.id===msg.id)x.likes=msg.likes});renderFeed();return}
+
+  if(msg.type==='friend_request'&&state==='connected'){
+    sysMsg((msg.avatar||'⭐')+' '+msg.from+' sent you a friend request.');
+    var fr=document.createElement('div');fr.className='sys';
+    var yes=document.createElement('button');yes.type='button';yes.className='nav-btn';yes.textContent='Accept friend';
+    var no=document.createElement('button');no.type='button';no.className='nav-btn';no.textContent='Decline';
+    yes.addEventListener('click',function(){send({type:'friend',action:'accept'});if(friends.indexOf(msg.from)<0)friends.push(msg.from);karma+=2;$('karma').textContent=karma;fr.remove();sysMsg('⭐ You and '+msg.from+' are now friends for this visit.')});
+    no.addEventListener('click',function(){send({type:'friend',action:'decline'});fr.remove();sysMsg('Friend request declined.')});
+    fr.appendChild(yes);fr.appendChild(document.createTextNode(' '));fr.appendChild(no);$('msgs').insertBefore(fr,$('typing'));scrollMsgs();return;
+  }
+  if(msg.type==='friend_response'&&state==='connected'){
+    if(msg.accepted){if(friends.indexOf(msg.from)<0)friends.push(msg.from);karma+=2;$('karma').textContent=karma;sysMsg('⭐ '+msg.from+' accepted your friend request!')}
+    else sysMsg(msg.from+' declined the friend request.');
+    return;
+  }
+  if(msg.type==='voice_joined'){voiceJoined=true;voiceSelfId=msg.selfId;updateVoiceBtn();sysMsg('🎙️ You joined the voice room. '+(msg.members.length?msg.members.length+' voice member(s) here.':'You are first in voice.'));(msg.members||[]).forEach(function(m){createVoicePeer(m.id,true)});return}
+  if(msg.type==='voice_member_joined'&&state==='room'){sysMsg('🎙️ '+(msg.member.avatar||'')+' '+msg.member.username+' joined voice.');return}
+  if(msg.type==='voice_member_left'){closeVoicePeer(msg.id);return}
+  if(msg.type==='voice_signal'){handleVoiceSignal(msg);return}
+  if(msg.type==='voice_left'){voiceJoined=false;updateVoiceBtn();return}
+  if(msg.type==='poll_update'){renderPoll(msg.poll,msg.voted);return}
   if(msg.type==='error'){toast(msg.message||'Chat error.')}
 }
 function endChat(note){
-  state='idle';show(homeView);if(note)toast(note);refreshOnline();
+  leaveVoiceRoom(false);$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');state='idle';show(homeView);if(note)toast(note);refreshOnline();
 }
 $('composer').addEventListener('submit',function(ev){
   ev.preventDefault();
@@ -1044,11 +1084,11 @@ function ensureSocket(cb){
   socket.addEventListener('error',function(){});
 }
 function joinRoom(room,code,name){
-  state='room';clearMsgs();endVideo(false);
+  privateInviteCode=code||'';state='room';clearMsgs();endVideo(false);
   $('peerAvatar').textContent='👥';$('peerName').textContent=(name||room)+' room';$('peerStatus').textContent='Joining…';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;
   $('blockBtn').disabled=true;$('reportBtn').disabled=true;$('friendBtn').disabled=true;$('giftBtn').disabled=true;$('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;$('emojiRow').classList.remove('show');
-  ensureSocket(function(){send({type:'join_room',room:room,code:code||'',username:profile.name,gender:genderValue(profile.gender),wantGender:'anyone',interests:[],language:'',country:''})});
+  ensureSocket(function(){send({type:'join_room',room:room,code:code||'',username:profile.name,gender:genderValue(profile.gender),wantGender:'anyone',interests:[],language:'',country:'',avatar:profile.avatar,avatarColor:profile.avatarColor})});
 }
 function requireProfile(action){
   if(profile){action();return}
@@ -1112,9 +1152,9 @@ $('roomsBtn').addEventListener('click',function(){refreshOnline();renderRooms();
 $('inboxBack').addEventListener('click',function(){show(homeView)});
 $('roomsBack').addEventListener('click',function(){show(homeView)});
 $('friendBtn').addEventListener('click',function(){
-  if(!currentPeer)return;
-  if(friends.indexOf(currentPeer)<0){friends.push(currentPeer);karma+=2;$('karma').textContent=karma;toast('⭐ '+currentPeer+' added to friends')}
-  else toast(currentPeer+' is already your friend');
+  if(!currentPeer||state!=='connected')return;
+  if(friends.indexOf(currentPeer)>=0){toast(currentPeer+' is already your friend');return}
+  if(send({type:'friend',action:'request'})){toast('⭐ Friend request sent to '+currentPeer);sysMsg('Friend request sent. Waiting for reply…')}
 });
 $('giftBtn').addEventListener('click',function(){$('giftRow').classList.toggle('show')});
 document.querySelectorAll('#giftRow button').forEach(function(b){
@@ -1292,7 +1332,7 @@ $('createRoomBtn').addEventListener('click',function(){
   requireProfile(function(){
     show(chatView);state='room';clearMsgs();
     $('peerName').textContent=name+' room';$('peerStatus').textContent='Creating…';
-    ensureSocket(function(){send({type:'create_room',name:name,private:priv,username:profile.name,gender:genderValue(profile.gender),wantGender:'anyone',interests:[],language:'',country:''})});
+    ensureSocket(function(){send({type:'create_room',name:name,private:priv,username:profile.name,gender:genderValue(profile.gender),wantGender:'anyone',interests:[],language:'',country:'',avatar:profile.avatar,avatarColor:profile.avatarColor})});
   });
 });
 $('joinCodeBtn').addEventListener('click',function(){
@@ -1384,6 +1424,66 @@ $('aiComposer').addEventListener('submit',function(ev){
   setTimeout(function(){aiAdd(aiReply(text),'them')},450);
 });
 
+/* Private invite link */
+function copyPrivateInvite(){
+ if(!privateInviteCode){toast('Create or join a private room first');return}
+ var link=location.origin+'/?room='+encodeURIComponent(privateInviteCode)+'#rooms';
+ var text='Join my private Talk-to-someone room — no login: '+link;
+ if(navigator.share)navigator.share({title:'Private room invite',text:text,url:link}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast('Private invite link copied!')}).catch(function(){toast(link)});
+ else toast(link);
+}
+$('privateInviteBtn').addEventListener('click',copyPrivateInvite);
+
+/* Daily poll */
+function pollToken(){
+ var t='';try{t=localStorage.getItem('ttsPollToken')||'';if(!t){t='p'+Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('ttsPollToken',t)}}catch(e){t='session'+Math.random().toString(36).slice(2)}
+ return t;
+}
+function renderPoll(poll,voted){
+ if(!poll)return;$('pollQuestion').textContent=poll.question;var box=$('pollOptions');box.innerHTML='';
+ poll.options.forEach(function(option,i){
+  var pct=poll.total?Math.round((poll.votes[i]||0)*100/poll.total):0;
+  var b=document.createElement('button');b.type='button';b.className='px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm text-left';
+  b.textContent=option+(voted?' — '+pct+'% ('+(poll.votes[i]||0)+')':'');b.disabled=Boolean(voted);
+  b.addEventListener('click',function(){fetch('/api/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({option:i,token:pollToken()})}).then(function(r){return r.json()}).then(function(d){renderPoll(d.poll,d.voted);toast('Vote counted 📊')}).catch(function(){toast('Poll vote failed')})});
+  box.appendChild(b);
+ });
+ $('pollTotal').textContent=poll.total+' vote(s) today'+(voted?' · You voted':'');
+}
+fetch('/api/poll').then(function(r){return r.json()}).then(function(d){renderPoll(d.poll,false)}).catch(function(){$('pollQuestion').textContent='Daily poll will load when the server wakes.'});
+
+/* Voice rooms: small WebRTC mesh, audio only, consent by tapping Join */
+function updateVoiceBtn(){$('voiceRoomBtn').textContent=voiceJoined?'🔇 Leave Voice Room':'🎙️ Join Voice Room'}
+function closeVoicePeer(id){var pc=voicePeers[id];if(pc){try{pc.close()}catch(e){}delete voicePeers[id]}var a=$('voiceAudio'+id);if(a)a.remove()}
+function leaveVoiceRoom(notify){
+ Object.keys(voicePeers).forEach(closeVoicePeer);
+ if(voiceStream){voiceStream.getTracks().forEach(function(t){t.stop()});voiceStream=null}
+ if(voiceJoined&&notify!==false)send({type:'voice_room',action:'leave'});
+ voiceJoined=false;updateVoiceBtn();
+}
+function createVoicePeer(id,initiator){
+ if(!voiceStream||voicePeers[id])return voicePeers[id];
+ var pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});voicePeers[id]=pc;
+ voiceStream.getTracks().forEach(function(t){pc.addTrack(t,voiceStream)});
+ pc.onicecandidate=function(ev){if(ev.candidate)send({type:'voice_room',action:'signal',targetId:id,signal:{kind:'ice',candidate:ev.candidate}})};
+ pc.ontrack=function(ev){var a=$('voiceAudio'+id);if(!a){a=document.createElement('audio');a.id='voiceAudio'+id;a.autoplay=true;a.playsInline=true;$('voiceRoomAudios').appendChild(a)}a.srcObject=ev.streams[0]};
+ if(initiator)pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){send({type:'voice_room',action:'signal',targetId:id,signal:{kind:'offer',sdp:pc.localDescription}})}).catch(function(){});
+ return pc;
+}
+function handleVoiceSignal(msg){
+ if(!voiceStream)return;var pc=createVoicePeer(msg.fromId,false);if(!pc)return;var sig=msg.signal||{};
+ if(sig.kind==='offer')pc.setRemoteDescription(new RTCSessionDescription(sig.sdp)).then(function(){return pc.createAnswer()}).then(function(a){return pc.setLocalDescription(a)}).then(function(){send({type:'voice_room',action:'signal',targetId:msg.fromId,signal:{kind:'answer',sdp:pc.localDescription}})}).catch(function(){});
+ else if(sig.kind==='answer')pc.setRemoteDescription(new RTCSessionDescription(sig.sdp)).catch(function(){});
+ else if(sig.kind==='ice'&&sig.candidate)pc.addIceCandidate(new RTCIceCandidate(sig.candidate)).catch(function(){});
+}
+$('voiceRoomBtn').addEventListener('click',function(){
+ if(state!=='room'){toast('Join a group room first');return}
+ if(voiceJoined){leaveVoiceRoom(true);sysMsg('You left the voice room.');return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Voice rooms are not supported in this browser');return}
+ navigator.mediaDevices.getUserMedia({audio:true,video:false}).then(function(stream){voiceStream=stream;send({type:'voice_room',action:'join'})}).catch(function(){toast('Microphone permission needed for voice room')});
+});
+
 renderRooms();
 $('inviteRoomsBtn').addEventListener('click',function(){
   var link=location.origin+'/#rooms';
@@ -1392,7 +1492,7 @@ $('inviteRoomsBtn').addEventListener('click',function(){
   else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){toast('Invite link copied! Share it with friends')}).catch(function(){toast(link)})}
   else toast(link);
 });
-if(location.hash==='#rooms'){refreshOnline();renderRooms();show(roomsView)}
+var inviteCode=new URLSearchParams(location.search).get('room');if(inviteCode){$('joinCode').value=inviteCode.toUpperCase();refreshOnline();renderRooms();show(roomsView);toast('Private room invite found. Create your name, then tap Join with code.')}else if(location.hash==='#rooms'){refreshOnline();renderRooms();show(roomsView)}
 $('copyLinkBtn').addEventListener('click',function(){
   var link='https://talk-to-someone.onrender.com';
   if(navigator.share){navigator.share({title:'Chat with Strangers',text:'Chat with strangers online free — anonymous random chat, no login',url:link}).catch(function(){})}

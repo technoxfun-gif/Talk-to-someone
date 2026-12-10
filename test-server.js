@@ -90,10 +90,10 @@ async function main() {
     a.send({ type: 'join', username: 'Alice_1', gender: 'female', wantGender: 'anyone', interests: ['Music', 'Cricket'], language: 'Hindi', country: 'India' });
     await a.waitFor('waiting');
     b.send({ type: 'join', username: 'Bob_2', gender: 'male', wantGender: 'female', interests: ['Music'], language: '', country: '' });
-    const [pairedA, pairedB] = await Promise.all([a.waitFor('paired'), b.waitFor('paired')]);
-    assert.strictEqual(pairedA.peer.username, 'Bob_2');
-    assert.strictEqual(pairedB.peer.username, 'Alice_1');
-    assert.deepStrictEqual(pairedA.sharedInterests, ['Music']);
+    const [pairedAvatarA, pairedAvatarB] = await Promise.all([a.waitFor('paired'), b.waitFor('paired')]);
+    assert.strictEqual(pairedAvatarA.peer.username, 'Bob_2');
+    assert.strictEqual(pairedAvatarB.peer.username, 'Alice_1');
+    assert.deepStrictEqual(pairedAvatarA.sharedInterests, ['Music']);
     console.log('ok - pairing with shared interests');
 
     // Messages relay both ways; over-long messages are rejected.
@@ -122,17 +122,17 @@ async function main() {
     const c = connect('C');
     await new Promise((r) => c.ws.on('open', r));
     c.send({ type: 'join', username: 'Cara_3', gender: 'female', wantGender: 'anyone', interests: ['Music'], language: '', country: '' });
-    const [pairedC, pairedB2] = await Promise.all([c.waitFor('paired'), b.waitFor('paired')]);
+    const [pairedC, pairedAvatarB2] = await Promise.all([c.waitFor('paired'), b.waitFor('paired')]);
     assert.strictEqual(pairedC.peer.username, 'Bob_2');
-    assert.strictEqual(pairedB2.peer.username, 'Cara_3');
+    assert.strictEqual(pairedAvatarB2.peer.username, 'Cara_3');
     console.log('ok - next requeues and rematches');
 
     // Disconnect: C drops, B is told and requeued, then pairs with A again.
     c.close();
     assert.strictEqual((await b.waitFor('partner_left')).reason, 'disconnect');
-    const [pairedB3, pairedA2] = await Promise.all([b.waitFor('paired'), a.waitFor('paired')]);
-    assert.strictEqual(pairedB3.peer.username, 'Alice_1');
-    assert.strictEqual(pairedA2.peer.username, 'Bob_2');
+    const [pairedAvatarB3, pairedAvatarA2] = await Promise.all([b.waitFor('paired'), a.waitFor('paired')]);
+    assert.strictEqual(pairedAvatarB3.peer.username, 'Alice_1');
+    assert.strictEqual(pairedAvatarA2.peer.username, 'Bob_2');
     console.log('ok - disconnect notifies partner and rematches');
 
     // Block: B blocks A; both requeue but must NOT be rematched together.
@@ -318,6 +318,39 @@ async function main() {
     assert.strictEqual(roomVoice.duration, 30, 'duration clamped to 30');
     console.log('ok - voice relay + validation + manifest/sitemap');
     vr1.close(); vr2.close();
+
+
+    // Avatar, friend requests, daily poll, voice-room signaling.
+    const fa = connect('FA'); const fb = connect('FB');
+    await Promise.all([fa, fb].map((c) => new Promise((r) => c.ws.on('open', r))));
+    fa.send({ type: 'join', username: 'Asha_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🦊', avatarColor: '#9333EA' });
+    await fa.waitFor('waiting');
+    fb.send({ type: 'join', username: 'Bala_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🚀', avatarColor: '#3D4BFF' });
+    const [avatarPairA, avatarPairB] = await Promise.all([fa.waitFor('paired'), fb.waitFor('paired')]);
+    assert.strictEqual(avatarPairA.peer.avatar, '🚀');
+    assert.strictEqual(avatarPairB.peer.avatar, '🦊');
+    fa.send({ type: 'friend', action: 'request' });
+    assert.strictEqual((await fb.waitFor('friend_request')).from, 'Asha_1');
+    fb.send({ type: 'friend', action: 'accept' });
+    assert.strictEqual((await fa.waitFor('friend_response')).accepted, true);
+    const pollBefore = await (await fetch(`http://127.0.0.1:${PORT}/api/poll`)).json();
+    const pollAfter = await (await fetch(`http://127.0.0.1:${PORT}/api/poll`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ option: 1, token: 'test-token-1' }) })).json();
+    assert.strictEqual(pollAfter.poll.total, pollBefore.poll.total + 1);
+    assert.strictEqual(pollAfter.voted, true);
+    fa.send({ type: 'join_room', room: 'Global', username: 'Asha_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🦊' });
+    const roomA = await fa.waitFor('room_joined');
+    fb.send({ type: 'join_room', room: 'Global', username: 'Bala_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🚀' });
+    const roomB = await fb.waitFor('room_joined'); await fa.waitFor('room_system');
+    fa.send({ type: 'voice_room', action: 'join' });
+    await fa.waitFor('voice_joined');
+    fb.send({ type: 'voice_room', action: 'join' });
+    const voiceB = await fb.waitFor('voice_joined');
+    assert.ok(voiceB.members.some((m) => m.id === roomA.selfId));
+    await fa.waitFor('voice_member_joined');
+    fb.send({ type: 'voice_room', action: 'signal', targetId: roomA.selfId, signal: { kind: 'offer', sdp: { type: 'offer', sdp: 'fake' } } });
+    assert.strictEqual((await fa.waitFor('voice_signal')).fromId, roomB.selfId);
+    console.log('ok - avatar + friend request + daily poll + voice room');
+    fa.close(); fb.close();
 
     // Strike ban: 3 abusive messages = removed.
     const o = connect('O'); const q = connect('Q');

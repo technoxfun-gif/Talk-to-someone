@@ -50,6 +50,8 @@ const WANTS = new Set(['anyone', 'male', 'female']);
 const ROOMS = ['Global','Music','Movies','Gaming','Study','Travel','Cricket','Tech','Books'];
 const GIFTS = new Set(['Rose','Coffee','Star','Heart']);
 const STICKERS = new Set(['😂','❤️','🔥','👍','🎉','😍','😮','👏']);
+const AVATARS = new Set(['😀','😎','🦊','🐼','🦁','🐯','🚀','⭐','🎧','⚽','🌙','🔥']);
+const AVATAR_COLORS = new Set(['#D9342E','#3D4BFF','#F0C419','#4CE0B3','#9333EA','#EC4899']);
 const MAX_IMAGE_LENGTH = 260000; // base64 chars (~195 KB)
 const MAX_VOICE_LENGTH = 400000; // data-URL chars (~300 KB audio)
 const dynamicRooms = new Map(); // id -> {id,name,private,code,createdAt}
@@ -57,6 +59,44 @@ let nextRoomId = 1;
 const confessions = []; // in-memory only, max 50, lost on restart
 const scrollxPosts = [];
 let nextPostId = 1;
+const DAILY_POLLS = [
+  { question: 'What is the best way to start a chat?', options: ['Friendly hello', 'Funny joke', 'Interesting question'] },
+  { question: 'Which chat do you like most?', options: ['Text chat', 'Voice chat', 'Video chat'] },
+  { question: 'What topic is most fun with strangers?', options: ['Music', 'Movies', 'Cricket'] },
+  { question: 'When do you like chatting most?', options: ['Morning', 'Evening', 'Late night'] },
+  { question: 'Which room should be most active?', options: ['Global', 'Gaming', 'Study'] },
+  { question: 'What makes a good stranger?', options: ['Kind words', 'Good humour', 'Interesting stories'] },
+  { question: 'Tea, coffee, or cold drink?', options: ['Tea', 'Coffee', 'Cold drink'] },
+];
+let pollDay = '';
+let pollVotes = [0,0,0];
+const pollVoters = new Set();
+function currentPoll() {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  if (day !== pollDay) { pollDay = day; pollVotes = [0,0,0]; pollVoters.clear(); }
+  const index = Math.abs([...day].reduce((a,c)=>a+c.charCodeAt(0),0)) % DAILY_POLLS.length;
+  return { day, ...DAILY_POLLS[index], votes: pollVotes, total: pollVotes.reduce((a,b)=>a+b,0) };
+}
+function handlePoll(client, msg) {
+  if (msg.type === 'poll_vote') {
+    currentPoll();
+    const option = Number(msg.option);
+    if (!Number.isInteger(option) || option < 0 || option > 2 || pollVoters.has(client.id)) {
+      send(client, { type: 'poll_update', poll: currentPoll(), voted: pollVoters.has(client.id) }); return;
+    }
+    pollVoters.add(client.id); pollVotes[option] += 1;
+    for (const c of clients) send(c, { type: 'poll_update', poll: currentPoll(), voted: pollVoters.has(c.id) });
+  } else send(client, { type: 'poll_update', poll: currentPoll(), voted: pollVoters.has(client.id) });
+}
+function handleFriend(client, msg) {
+  if (!client.partner || !client.profile) return;
+  if (msg.action === 'request') {
+    const now = Date.now(); if (now - (client.lastFriendAt || 0) < 3000) return; client.lastFriendAt = now;
+    send(client.partner, { type: 'friend_request', from: client.profile.username, avatar: client.profile.avatar });
+  } else if (msg.action === 'accept' || msg.action === 'decline') {
+    send(client.partner, { type: 'friend_response', from: client.profile.username, accepted: msg.action === 'accept' });
+  }
+}
 
 let nextId = 1;
 const clients = new Set(); // every connected client object
@@ -96,6 +136,8 @@ function parseProfile(msg) {
     interests,
     language: cleanText(msg.language, 30),
     country: cleanText(msg.country, 40),
+    avatar: AVATARS.has(msg.avatar) ? msg.avatar : '😀',
+    avatarColor: AVATAR_COLORS.has(msg.avatarColor) ? msg.avatarColor : '#D9342E',
   };
 }
 
@@ -128,6 +170,8 @@ function publicProfile(profile) {
     interests: profile.interests,
     language: profile.language,
     country: profile.country,
+    avatar: profile.avatar,
+    avatarColor: profile.avatarColor,
   };
 }
 
@@ -326,7 +370,31 @@ function broadcastRoom(room, payload, exceptId) {
     if (member.id !== exceptId) send(member, payload);
   }
 }
+function voiceMembers(room) { return roomMembers(room).filter((c) => c.voiceRoom); }
+function publicVoiceMember(c) { return { id: c.id, username: c.profile ? c.profile.username : 'Someone', avatar: c.profile ? c.profile.avatar : '😀' }; }
+function leaveVoiceRoom(client) {
+  if (!client.voiceRoom || !client.room) { client.voiceRoom = false; return; }
+  const room = client.room; client.voiceRoom = false;
+  broadcastRoom(room, { type: 'voice_member_left', id: client.id, members: voiceMembers(room).map(publicVoiceMember) }, client.id);
+}
+function handleVoiceRoom(client, msg) {
+  if (!client.room || !client.profile) return;
+  if (msg.action === 'join') {
+    const existing = voiceMembers(client.room).filter((c) => c.id !== client.id).map(publicVoiceMember);
+    client.voiceRoom = true;
+    send(client, { type: 'voice_joined', selfId: client.id, members: existing });
+    broadcastRoom(client.room, { type: 'voice_member_joined', member: publicVoiceMember(client), members: voiceMembers(client.room).map(publicVoiceMember) }, client.id);
+  } else if (msg.action === 'leave') {
+    leaveVoiceRoom(client); send(client, { type: 'voice_left' });
+  } else if (msg.action === 'signal' && client.voiceRoom) {
+    const target = [...clients].find((c) => c.id === Number(msg.targetId));
+    if (!target || target.room !== client.room || !target.voiceRoom) return;
+    if (msg.signal && JSON.stringify(msg.signal).length > 24000) return;
+    send(target, { type: 'voice_signal', fromId: client.id, signal: msg.signal });
+  }
+}
 function leaveRoom(client) {
+  leaveVoiceRoom(client);
   if (!client.room) return;
   const room = client.room;
   client.room = null;
@@ -391,7 +459,7 @@ function handleJoinRoom(client, msg) {
   leaveRoom(client);
   client.profile = profile;
   client.room = room;
-  send(client, { type: 'room_joined', room, name: roomDisplayName(room), members: roomMembers(room).length });
+  send(client, { type: 'room_joined', room, name: roomDisplayName(room), members: roomMembers(room).length, selfId: client.id, voiceMembers: voiceMembers(room).map(publicVoiceMember) });
   broadcastRoom(room, { type: 'room_system', room, text: `${profile.username} joined the room.`, members: roomMembers(room).length }, client.id);
 }
 function handleRoomMessage(client, msg) {
@@ -407,7 +475,7 @@ function handleRoomMessage(client, msg) {
     return;
   }
   if (moderationStrike(client, text)) return;
-  broadcastRoom(client.room, { type: 'room_message', room: client.room, from: client.profile.username, gender: client.profile.gender, text: safetyFilter(text) }, client.id);
+  broadcastRoom(client.room, { type: 'room_message', room: client.room, from: client.profile.username, avatar: client.profile.avatar, gender: client.profile.gender, text: safetyFilter(text) }, client.id);
 }
 function handleGift(client, msg) {
   if (!client.partner || !GIFTS.has(msg.gift)) return;
@@ -432,7 +500,7 @@ function handleMedia(client, msg) {
     ? { type: 'image', data: msg.data }
     : { type: 'sticker', sticker: msg.sticker };
   if (client.partner) send(client.partner, payload);
-  else broadcastRoom(client.room, { ...payload, room: client.room, from: client.profile ? client.profile.username : 'Someone' }, client.id);
+  else broadcastRoom(client.room, { ...payload, room: client.room, from: client.profile ? client.profile.username : 'Someone', avatar: client.profile ? client.profile.avatar : '😀' }, client.id);
 }
 
 // Voice message relay to partner or room. Nothing stored.
@@ -450,7 +518,7 @@ function handleVoice(client, msg) {
   const duration = Math.min(30, Math.max(0, Number(msg.duration) || 0));
   const payload = { type: 'voice', data: msg.data, duration };
   if (client.partner) send(client.partner, payload);
-  else broadcastRoom(client.room, { ...payload, room: client.room, from: client.profile ? client.profile.username : 'Someone' }, client.id);
+  else broadcastRoom(client.room, { ...payload, room: client.room, from: client.profile ? client.profile.username : 'Someone', avatar: client.profile ? client.profile.avatar : '😀' }, client.id);
 }
 // WebRTC signaling relay: only between paired partners, size-guarded.
 function handleRtc(client, msg) {
@@ -722,6 +790,13 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (urlPath === '/api/poll' && (req.method === 'GET' || req.method === 'POST')) {
+    const reply = (voted) => { res.writeHead(200, {'Content-Type':'application/json','Cache-Control':'no-store'}); res.end(JSON.stringify({ poll: currentPoll(), voted: Boolean(voted) })); };
+    if (req.method === 'GET') { reply(false); return; }
+    let body=''; req.on('data',(chunk)=>{body+=chunk;if(body.length>4096)req.destroy();});
+    req.on('end',()=>{ let data={}; try{data=JSON.parse(body||'{}')}catch{} currentPoll(); const token=typeof data.token==='string'?data.token.slice(0,80):''; const option=Number(data.option); if(token&&Number.isInteger(option)&&option>=0&&option<=2&&!pollVoters.has(token)){pollVoters.add(token);pollVotes[option]+=1;} reply(token&&pollVoters.has(token)); });
+    return;
+  }
   if (isRead && urlPath === '/health') {
     const body = JSON.stringify({
       ok: true,
@@ -831,6 +906,8 @@ wss.on('connection', (ws) => {
     lastTypingAt: 0,
     alive: true,
     room: null,
+    voiceRoom: false,
+    lastFriendAt: 0,
   };
   clients.add(client);
 
@@ -845,7 +922,7 @@ wss.on('connection', (ws) => {
       return;
     }
     if (!msg || typeof msg.type !== 'string' || client.banned) return;
-    if (data.length > 8192 && !['image', 'voice', 'rtc_offer', 'rtc_answer', 'rtc_ice'].includes(msg.type)) return;
+    if (data.length > 8192 && !['image', 'voice', 'rtc_offer', 'rtc_answer', 'rtc_ice', 'voice_room'].includes(msg.type)) return;
     switch (msg.type) {
       case 'join': handleJoin(client, msg); break;
       case 'message': handleMessage(client, msg); break;
@@ -866,6 +943,10 @@ wss.on('connection', (ws) => {
       case 'feed_post': handleFeedPost(client, msg); break;
       case 'feed_react': handleFeedReact(client, msg); break;
       case 'feed_list': send(client, { type: 'feed_list', confessions, scrollx: scrollxPosts }); break;
+      case 'friend': handleFriend(client, msg); break;
+      case 'poll_get':
+      case 'poll_vote': handlePoll(client, msg); break;
+      case 'voice_room': handleVoiceRoom(client, msg); break;
       case 'next':
       case 'stop':
       case 'block':
