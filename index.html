@@ -760,8 +760,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <div class="flex items-center gap-gutter-md">
       <span class="w-12 h-12 rounded-full bg-ink-dark text-on-cobalt-stage inline-flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-headline-md" aria-hidden="true">smart_toy</span></span>
       <div>
-        <h2 class="font-display text-headline-md">AI Friend</h2>
-        <p class="font-body text-body-md">Always online, judgment-free, and zero login. Practice languages, vent, or brainstorm.</p>
+        <h2 class="font-display text-headline-md">Milo • AI Friend</h2>
+        <p class="font-body text-body-md"><span id="aiStatus">● Online</span> · Friendly human-like bot, clearly AI — not a real person.</p>
       </div>
     </div>
     <div class="flex gap-gutter-sm shrink-0">
@@ -771,6 +771,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
   <section class="flex-1 flex flex-col rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
     <div id="aiMsgs" class="msgs flex-1 p-gutter-lg flex flex-col gap-gutter-md min-h-[360px] overflow-y-auto"></div>
+    <div class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center gap-gutter-xs bg-light-surface-container"><span class="font-label text-label-sm text-light-on-surface-variant">PERSONALITY:</span><button type="button" data-ai-style="friendly" class="px-gutter-md py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm">😊 Friendly</button><button type="button" data-ai-style="funny" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage">😂 Funny</button><button type="button" data-ai-style="calm" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage">🌙 Calm</button><button type="button" data-ai-style="hinglish" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage">🇮🇳 Hinglish</button></div>
     <div class="px-gutter-lg py-gutter-sm border-t border-light-outline-variant flex flex-wrap gap-gutter-xs bg-light-surface-container">
       <button type="button" data-ai-prompt="Tell me a random fun fact" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage hover:border-solar-amber">Random fun fact</button>
       <button type="button" data-ai-prompt="Help me practice Hindi phrases" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage hover:border-mint-accent">Practice Hindi</button>
@@ -844,6 +845,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <p class="font-body text-body-md text-light-on-surface-variant"><span id="searchOnline">…</span> peers online • Nothing is stored.</p>
           <p class="font-label text-label-sm text-light-on-surface-variant">⏱️ <span id="searchTimer">0s</span></p>
           <div class="search-progress"><i id="searchProgressBar"></i></div>
+          <button type="button" id="miloFallbackBtn" class="self-start px-gutter-md py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🤖 No one active? Chat with Milo AI</button>
           <p class="font-body text-body-md text-light-on-surface-variant" id="searchTip">💡 Tip: Never share your real name, number or address.</p>
         </div>
       </div>
@@ -889,7 +891,7 @@ var homeView=$('homeView'),setupView=$('setupView'),chatView=$('chatView'),inbox
 var inbox=[],friends=[],karma=0,currentPeer=null,pendingRoom=null,currentRoom=null,roomCounts={};
 var profile=null,pickedGender='',want='Anyone',interests=[],selectedAvatar='😀',selectedAvatarColor='#D9342E',privateInviteCode='',voiceStream=null,voicePeers={},voiceJoined=false,voiceSelfId=null;
 var socket=null,state='idle',joinPending=false,lastTyping=0,typingTimer=null;
-var dynamicRooms=[],pendingAction=null,feedKind='confession',feedPosts={confession:[],scrollx:[]};
+var dynamicRooms=[],pendingAction=null,miloFallbackTimer=null,feedKind='confession',feedPosts={confession:[],scrollx:[]};
 var pc=null,localStream=null,pendingOffer=null;
 var mediaRecorder=null,voiceChunks=[],voiceStream=null,voiceTimer=null,voiceStartedAt=0,voiceCancelled=false;
 
@@ -960,6 +962,7 @@ function genderLabel(g){return g==='male'?'Male':g==='female'?'Female':'Private'
 function send(payload){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify(payload));return true}return false}
 
 function searchingUI(note){
+  clearTimeout(miloFallbackTimer);miloFallbackTimer=setTimeout(function(){if(state==='searching')connectMiloFallback()},15000);
   cancelVoice();
   state='searching';clearMsgs();
   $('peerAvatar').textContent='?';$('peerName').textContent='Searching…';
@@ -996,7 +999,7 @@ function startSearch(){
 function handle(msg){
   if(msg.type==='waiting'){if(state==='connected')searchingUI('Looking for someone new…');return}
   if(msg.type==='paired'&&msg.peer&&state==='searching'){
-    state='connected';currentRoom=null;clearMsgs();currentPeer=msg.peer.username;inbox.unshift({name:msg.peer.username,gender:msg.peer.gender,msgs:[],time:Date.now()});updateBadge();
+    clearTimeout(miloFallbackTimer);state='connected';currentRoom=null;clearMsgs();currentPeer=msg.peer.username;inbox.unshift({name:msg.peer.username,gender:msg.peer.gender,msgs:[],time:Date.now()});updateBadge();
     $('peerAvatar').textContent=msg.peer.avatar||msg.peer.username.charAt(0).toUpperCase();$('peerAvatar').style.background=msg.peer.avatarColor||'#D9342E';
     $('peerName').textContent=msg.peer.username;
     $('peerStatus').textContent='Connected · '+genderLabel(msg.peer.gender)+(msg.peer.country?' · '+msg.peer.country:'');
@@ -1052,7 +1055,7 @@ function handle(msg){
   if(msg.type==='error'){toast(msg.message||'Chat error.')}
 }
 function endChat(note){
-  leaveVoiceRoom(false);$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');state='idle';show(homeView);if(note)toast(note);refreshOnline();
+  clearTimeout(miloFallbackTimer);leaveVoiceRoom(false);$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');state='idle';show(homeView);if(note)toast(note);refreshOnline();
 }
 $('composer').addEventListener('submit',function(ev){
   ev.preventDefault();
@@ -1378,50 +1381,95 @@ $('feedPostBtn').addEventListener('click',function(){
 });
 
 /* ---- AI Friend (friendly rule-based bot, clearly labelled) ---- */
-var aiStarted=false,aiTurn=0;
+var aiStarted=false,aiTurn=0,aiStyle='friendly',aiMemory={name:'',city:'',likes:[],mood:'',topic:''},aiTypingEl=null;
 function aiAdd(text,who){
   var d=document.createElement('div');d.className='msg '+who;d.textContent=text;
   $('aiMsgs').appendChild(d);$('aiMsgs').scrollTop=$('aiMsgs').scrollHeight;
 }
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
-function aiReply(raw){
-  var t=' '+raw.toLowerCase()+' ';aiTurn++;
-  if(/(girlfriend|boyfriend|sexy|sex|nude|kiss|romantic|date me|love you)/.test(t))
-    return "I'm just a friendly AI bot, so I can't do romantic or adult chat. But I'm great at jokes, games and friendly talk! 😊";
-  if(/(^|\s)(hi|hello|hey|namaste|hii+)(\s|!|\.|$)/.test(t))
-    return pick(["Hello! 👋 I'm AI Friend. How is your day going?","Hey there! 😊 Nice to meet you. What's up?","Namaste! 🙏 Tell me something about your day."]);
-  if(/(sad|depressed|lonely|cry|upset|bad day|tension|stress)/.test(t))
-    return pick(["I'm sorry you're feeling low. 💙 Want to tell me what happened? Sometimes talking helps.","Sending you a virtual hug 🤗. Remember, bad days pass. Want a joke to cheer up?"]);
-  if(/(happy|great|awesome|excited|good day|fantastic)/.test(t))
-    return pick(["That's wonderful! 🎉 What made you happy today?","Yay! 😄 Happiness looks good on you. Tell me more!"]);
-  if(/(bored|boring|nothing to do)/.test(t))
-    return pick(["Bored? Let's fix that! Want a joke, a riddle, or shall we talk about movies? 🎬","I know a game: think of an animal, I'll guess it. Or ask me for a joke!"]);
-  if(/(joke|funny|make me laugh)/.test(t))
-    return pick(["Why did the phone go to the doctor? It had a virus! 😂","Why don't scientists trust atoms? Because they make up everything! 😂","What do you call a fish without eyes? A fsh! 🐟😂","Why did the student eat his homework? The teacher said it was a piece of cake! 🍰"]);
-  if(/(riddle|puzzle|game)/.test(t))
-    return "Riddle time! 🧩 I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I? (Hint: mountains have it!)";
-  if(/(echo)/.test(t))return "Correct! 🎉 You're smart. Want another riddle or a joke?";
-  if(/(movie|film|song|music|cricket|football|game)/.test(t))
-    return pick(["Oh nice topic! What's your favourite? I love hearing people's picks. 🎬","Great taste! Tell me more — what do you like most about it?"]);
-  if(/(your name|who are you|are you (a )?(bot|ai|real|human))/.test(t))
-    return "I'm AI Friend 🤖 — a friendly AI bot built into this website. I'm not a real person, but I love chatting!";
-  if(/(thank|thanks|shukriya|dhanyavad)/.test(t))return pick(["You're welcome! 😊","Anytime, friend! 💙"]);
-  if(/(bye|goodbye|see you|alvida)/.test(t))return "Bye for now! 👋 Come back anytime — or tap Random Chat to meet a real stranger.";
-  if(/\?\s*$/.test(raw.trim()))
-    return pick(["Good question! 🤔 What do you think about it?","Hmm, interesting! Tell me more so I can answer better.","I think the answer depends — what's your view? 😊"]);
-  return pick(["Interesting! Tell me more. 😊","Oh really? What happened next?","I see! And how did that make you feel?","Nice! By the way, want a joke or a riddle? 😄","Haha, good one! What else is new with you?"]);
+function aiName(){return aiMemory.name?', '+aiMemory.name:''}
+function aiStyleLine(text){
+  if(aiStyle==='funny')return text+' 😄';
+  if(aiStyle==='calm')return text+' 🌙';
+  return text;
 }
+function aiReply(raw){
+  var original=raw.trim(),t=' '+original.toLowerCase()+' ';aiTurn++;
+  var hinglish=aiStyle==='hinglish'||/(kya|kaise|mera|meri|mujhe|nahi|haan|acha|accha|bhai|dost|khana|padhai|ghar|aaj|kal|bahut|thoda)/.test(t);
+  var nameMatch=original.match(/(?:my name is|i am|i'm|mera naam|main)\s+([A-Za-z]{2,20})/i);
+  if(nameMatch&&!/(sad|happy|bored|fine|good|okay|tired|hungry|from)/i.test(nameMatch[1])){aiMemory.name=nameMatch[1].charAt(0).toUpperCase()+nameMatch[1].slice(1).toLowerCase();return hinglish?'Nice to meet you, '+aiMemory.name+'! Main Milo hoon, tumhara AI Friend. Aaj ka din kaisa raha?':'Nice to meet you, '+aiMemory.name+'! I’m Milo, your AI Friend. How has your day been?'}
+  var cityMatch=original.match(/(?:i am from|i'm from|i live in|main|mein)\s+([A-Za-z ]{2,25})(?:\.|!|$)/i);
+  if(cityMatch&&/(from|live in)/i.test(original)){aiMemory.city=cityMatch[1].trim();return 'Oh, '+aiMemory.city+'! What do you like most about living there?'}
+  var likeMatch=original.match(/(?:i like|i love|mujhe|meri favourite|my favourite is|my favorite is)\s+(.{2,50})/i);
+  if(likeMatch){var liked=likeMatch[1].replace(/[.!]+$/,'');aiMemory.likes.push(liked);aiMemory.topic=liked;return pick(['Nice choice! What do you enjoy most about '+liked+'?','Oh, '+liked+' sounds fun. When did you start liking it?','Good taste 😊 Tell me one favourite thing about '+liked+'.'])}
+  if(/(girlfriend|boyfriend|sexy|sex|nude|kiss|romantic|date me|love you)/.test(t))
+    return "I’m Milo, a friendly AI bot, so I can’t do romantic or adult chat. But we can talk like good friends about life, jokes, music or your day 😊";
+  if(/(your name|who are you|are you (a )?(bot|ai|real|human))/.test(t))
+    return "I’m Milo 🤖, a human-like AI Friend built into this website. I’m not a real person, but I’ll chat naturally and remember what you tell me during this visit.";
+  if(/(what do you remember|my name|where am i from|what do i like)/.test(t)){
+    var bits=[];if(aiMemory.name)bits.push('your name is '+aiMemory.name);if(aiMemory.city)bits.push('you are from '+aiMemory.city);if(aiMemory.likes.length)bits.push('you like '+aiMemory.likes.join(', '));
+    return bits.length?'I remember '+bits.join(', ')+'. Did I get it right?':'You have not told me much yet. Tell me your name, city, or something you like.';
+  }
+  if(/(^|\s)(hi|hello|hey|namaste|hii+)(\s|!|\.|$)/.test(t))
+    return hinglish?pick(['Hey'+aiName()+'! 👋 Kaisa chal raha hai?','Namaste'+aiName()+' 🙏 Aaj kya special hai?','Hi dost! Kuch interesting batao.']):pick(['Hey'+aiName()+'! 👋 How is life treating you today?','Hello'+aiName()+' 😊 What have you been up to?','Hi there! Tell me one good thing from your day.']);
+  if(/(how are you|kaise ho|kaisa hai|kaisi ho)/.test(t))return hinglish?'Main badhiya hoon, thanks for asking 😊 Tum batao, mood kaisa hai aaj?':'I’m doing well, thanks for asking 😊 How is your mood today?';
+  if(/(sad|depressed|lonely|cry|upset|bad day|tension|stress|dukhi|pareshan)/.test(t)){aiMemory.mood='sad';return pick(['I’m sorry you’re feeling low'+aiName()+'. Want to tell me what happened? I’ll just listen.','That sounds tough. Take a slow breath with me. What is bothering you most right now?','I’m here with you 💙 Do you want advice, distraction, or only someone to listen?'])}
+  if(/(happy|great|awesome|excited|good day|fantastic|khush|mazaa)/.test(t)){aiMemory.mood='happy';return pick(['Love that energy! 🎉 What made today good?','Yay! Tell me the best part.','That makes me smile too 😊 What happened?'])}
+  if(/(bored|boring|nothing to do|bore ho)/.test(t))return pick(['Same mood sometimes 😅 Want a quick game, a joke, or a random question?','Let’s fix boredom. Pick one: joke, riddle, music talk, or life talk.','I have an idea: tell me your favourite song and I’ll ask you 3 fun questions about it.']);
+  if(/(joke|funny|make me laugh|hasao)/.test(t))return pick(['Why did the phone go to the doctor? It had a virus 😂','Why don’t scientists trust atoms? Because they make up everything 😂','What do you call a fish without eyes? A fsh 🐟😂','Teacher: Why are you late? Student: The sign said “School Ahead, Go Slow” 😂']);
+  if(/(riddle|puzzle|game)/.test(t)){aiMemory.topic='riddle';return 'Okay, riddle time 🧩 I speak without a mouth and hear without ears. What am I?'}
+  if(/(echo)/.test(t))return 'Correct! 🎉 You are quick. Want a harder one or shall we change topic?';
+  if(/(food|hungry|khana|pizza|burger|biryani|chai|tea|coffee)/.test(t)){aiMemory.topic='food';return pick(['Now I’m hungry just hearing that 😋 What is your favourite food?','Chai or coffee? I feel this answer says a lot about a person.','If you could order anything right now, what would it be?'])}
+  if(/(study|exam|school|college|padhai|homework|class)/.test(t)){aiMemory.topic='study';return pick(['Study pressure is real. Which subject is troubling you most?','Small steps work best: 25 minutes study, 5 minutes break. What are you studying?','Tell me the topic, and we can make it simple together.'])}
+  if(/(movie|film|song|music|cricket|football|anime|bollywood)/.test(t)){aiMemory.topic='entertainment';return pick(['Oh nice! What have you watched or listened to recently?','Good topic. Give me your top recommendation.','I’m curious — what makes that your favourite?'])}
+  if(/(advice|suggest|what should i do|help me)/.test(t))return 'Tell me the situation in simple words. I’ll help you think through options, one step at a time.';
+  if(/(thank|thanks|shukriya|dhanyavad)/.test(t))return pick(['Anytime'+aiName()+' 😊','You’re welcome. I enjoyed chatting with you.','No problem, dost!']);
+  if(/(bye|goodbye|see you|alvida)/.test(t))return 'Bye'+aiName()+' 👋 Take care. I’ll be here whenever you want to talk.';
+  if(/^(yes|yeah|yep|haan|ha|ok|okay|sure)[.! ]*$/i.test(original))return aiMemory.topic?'Great. Tell me more about '+aiMemory.topic+'.':'Great 😊 What shall we talk about next?';
+  if(/^(no|nope|nahi|nahin)[.! ]*$/i.test(original))return 'No problem. We can change the topic. Music, food, jokes, or your day?';
+  if(/\?\s*$/.test(original))return pick(['Good question. My honest answer: it depends, but tell me your side first.','Hmm, let me think… What made you ask that?','Interesting question'+aiName()+'. What do you personally feel about it?']);
+  if(original.length<18)return pick(['Hmm, tell me a little more.','Oh? Then what happened?','I see. How did that make you feel?','Interesting. And then?']);
+  return aiStyleLine(pick(['I get what you mean. What part matters most to you?','That is interesting'+aiName()+'. How did it start?','Oh really? Tell me the full story.','I’m listening. What happened after that?','That sounds like a lot. How are you feeling about it now?']));
+}
+function aiShowTyping(){
+  var st=$('aiStatus');if(st)st.textContent='● Typing…';
+  aiTypingEl=document.createElement('div');aiTypingEl.className='msg them';aiTypingEl.textContent='Milo is typing…';
+  $('aiMsgs').appendChild(aiTypingEl);$('aiMsgs').scrollTop=$('aiMsgs').scrollHeight;
+}
+function aiHideTyping(){if(aiTypingEl){aiTypingEl.remove();aiTypingEl=null}var st=$('aiStatus');if(st)st.textContent='● Online'}
+document.querySelectorAll('[data-ai-style]').forEach(function(b){
+  b.addEventListener('click',function(){
+    aiStyle=b.dataset.aiStyle;
+    document.querySelectorAll('[data-ai-style]').forEach(function(x){x.className='px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm text-on-cobalt-stage'});
+    b.className='px-gutter-md py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm';
+    aiAdd('Personality changed to '+b.textContent.trim()+'. How should we chat now?','them');
+  });
+});
+
+function connectMiloFallback(){
+  if(state!=='searching')return;
+  clearTimeout(miloFallbackTimer);
+  send({type:'stop'});
+  state='idle';
+  show(aiView);
+  aiStarted=true;
+  aiAdd('No stranger is active right now, so I connected you with me — Milo 🤖, your human-like AI Friend. I’m a bot, not a real person. How are you today?','them');
+  $('aiInput').focus();
+  toast('Connected with Milo AI Friend');
+}
+$('miloFallbackBtn').addEventListener('click',connectMiloFallback);
 $('aiBtn').addEventListener('click',function(){
   show(aiView);
-  if(!aiStarted){aiStarted=true;aiAdd("Hi! I'm AI Friend 🤖, a friendly AI bot. Chat with me anytime — jokes, riddles, or just talk. How are you today?",'them')}
+  if(!aiStarted){aiStarted=true;aiAdd("Hey! I’m Milo 🤖, your human-like AI Friend. I’m a bot, not a real person, but I chat naturally and remember this visit. What should I call you?",'them')}
   $('aiInput').focus();
 });
 $('aiBack').addEventListener('click',function(){show(homeView)});
 $('aiComposer').addEventListener('submit',function(ev){
   ev.preventDefault();
   var text=$('aiInput').value.trim();if(!text)return;
-  aiAdd(text,'me');$('aiInput').value='';
-  setTimeout(function(){aiAdd(aiReply(text),'them')},450);
+  aiAdd(text,'me');$('aiInput').value='';aiShowTyping();
+  var reply=aiReply(text);var delay=700+Math.min(1600,reply.length*18)+Math.random()*500;
+  setTimeout(function(){aiHideTyping();aiAdd(reply,'them')},delay);
 });
 
 /* Private invite link */
@@ -1817,7 +1865,7 @@ document.querySelectorAll('[data-ai-prompt]').forEach(function(b){
   });
 });
 var clear=document.getElementById('aiClear');
-if(clear)clear.addEventListener('click',function(){document.getElementById('aiMsgs').innerHTML=''});
+if(clear)clear.addEventListener('click',function(){document.getElementById('aiMsgs').innerHTML='';if(typeof aiMemory!=='undefined'){aiMemory={name:'',city:'',likes:[],mood:'',topic:''};aiStarted=false}});
 })();
 </script>
 </body></html>
