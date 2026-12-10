@@ -373,6 +373,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     </div>
   </section>
 
+  <section class="bg-violet-stage text-on-violet-stage py-section">
+    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
+      <span class="font-label text-label-sm text-solar-amber uppercase">New Chat Toolkit</span>
+      <h2 class="font-display text-display-md-mobile md:text-display-md text-balance">Start a better conversation</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🎲</span><h3 class="font-headline text-headline-md mt-gutter-sm">Nickname Generator</h3><p id="generatedName" class="font-body text-body-lg text-solar-amber mt-gutter-sm">Tap generate</p><button id="generateNameBtn" type="button" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg">Generate &amp; Use</button></article>
+        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">💬</span><h3 class="font-headline text-headline-md mt-gutter-sm">Conversation Starter</h3><p id="starterText" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Get a friendly first message.</p><div class="flex gap-gutter-xs mt-gutter-md"><button id="starterBtn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-lg">New Idea</button><button id="copyStarterBtn" type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-lg">Copy</button></div></article>
+        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🎯</span><h3 class="font-headline text-headline-md mt-gutter-sm">Mood Match</h3><p class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Pick a mood and we select the interest for you.</p><div class="flex flex-wrap gap-gutter-xs mt-gutter-md"><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Memes">😂 Fun</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Music">🎵 Music</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Gaming">🎮 Gaming</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Study">📚 Study</button></div></article>
+        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🏆</span><h3 class="font-headline text-headline-md mt-gutter-sm">Today’s Challenge</h3><p id="dailyChallenge" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm"></p><button type="button" data-nav="random" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg">Start Challenge</button></article>
+      </div>
+    </div>
+  </section>
+
   <footer id="quick-launch" class="bg-violet-stage text-on-violet-stage py-section">
     <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col items-center text-center gap-gutter-lg">
       <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-violet-stage text-balance">Zero Login.<br>Start Now.</h2>
@@ -1677,6 +1690,19 @@ function mirror(srcId,cls){
   new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});sync();
 }
 mirror('onlineCount','onlineMirror');mirror('karma','karmaMirror');
+/* Chat Toolkit */
+(function(){
+ var names=['HappyTiger','SilentRiver','BlueFalcon','GoldenLeaf','CosmicFox','BrightMoon','SwiftPanda','CalmOcean','LuckyStar','NeonWolf'];
+ var starters=['Hi! What made you smile today?','Hello! Which song is stuck in your head right now?','Hi! If you could travel anywhere tomorrow, where would you go?','Hello! What is your favourite movie or web series?','Hi! Tea, coffee, or cold drink?','Hello! What hobby do you enjoy most?','Hi! Which city are you chatting from?','Hello! What is one small thing you are grateful for today?'];
+ var challenges=['Say hello in three languages.','Ask your stranger for a song recommendation.','Share one positive thing about your day.','Ask about a favourite movie, then share yours.','Learn one new word from your stranger.','Send a kind compliment and earn good Karma.','Talk about your favourite place in India or the world.'];
+ function pick(a){return a[Math.floor(Math.random()*a.length)]}
+ var gn=$('generateNameBtn');if(gn)gn.addEventListener('click',function(){var n=pick(names)+Math.floor(10+Math.random()*90);$('generatedName').textContent=n;$('quickName').value=n;$('username').value=n;toast('Nickname ready: '+n)});
+ var sb=$('starterBtn');if(sb)sb.addEventListener('click',function(){$('starterText').textContent=pick(starters)});
+ var cb=$('copyStarterBtn');if(cb)cb.addEventListener('click',function(){var t=$('starterText').textContent;if(t.indexOf('Get a friendly')===0){t=pick(starters);$('starterText').textContent=t}if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Conversation starter copied')});else toast(t)});
+ document.querySelectorAll('.moodBtn').forEach(function(b){b.addEventListener('click',function(){var wanted=b.dataset.interest;document.querySelectorAll('#interestChips .chip').forEach(function(c){if(c.textContent===wanted&&c.getAttribute('aria-pressed')!=='true')c.click()});show(setupView);toast(wanted+' interest selected')})});
+ var dc=$('dailyChallenge');if(dc)dc.textContent=challenges[new Date().getDate()%challenges.length];
+})();
+
 var qf=document.getElementById('quickLaunchForm');
 if(qf)qf.addEventListener('submit',function(ev){
   ev.preventDefault();
