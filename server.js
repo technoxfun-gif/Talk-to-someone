@@ -552,6 +552,10 @@ const server = http.createServer((req, res) => {
     '/ads.txt': ['ads.txt', 'text/plain; charset=utf-8'],
     '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
     '/icon.svg': ['icon.svg', 'image/svg+xml'],
+    '/assets/hero-lounge.jpg': ['assets/hero-lounge.jpg', 'image/jpeg'],
+    '/assets/video-preview.jpg': ['assets/video-preview.jpg', 'image/jpeg'],
+    '/assets/camera-preview.jpg': ['assets/camera-preview.jpg', 'image/jpeg'],
+    '/assets/solar-studio.jpg': ['assets/solar-studio.jpg', 'image/jpeg'],
   };
   const entry = isRead ? staticFiles[urlPath] : null;
   if (entry) {
