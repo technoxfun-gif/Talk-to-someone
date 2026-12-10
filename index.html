@@ -847,7 +847,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <div class="flex flex-col gap-1 min-w-0">
           <span class="font-label text-label-sm text-on-cobalt-stage uppercase" id="searchStatusLine">Scanning the world for someone free…</span>
-          <h2 class="font-title text-title-md text-on-cobalt-stage">Tap Next anytime for a new stranger</h2>
+          <h2 class="font-title text-title-md text-on-cobalt-stage">Waiting for a stranger or Milo AI</h2>
           <p class="font-body text-body-md text-light-on-surface-variant"><span id="searchOnline">…</span> peers online • Nothing is stored.</p>
           <p class="font-label text-label-sm text-light-on-surface-variant">🤖 Milo AI in <span id="searchTimer">60s</span></p>
           <div class="search-progress"><i id="searchProgressBar"></i></div>
@@ -972,7 +972,7 @@ function showReaction(id,emoji){if(!id)return;var d=document.querySelector('[dat
 function addMsg(text,who,id,replyTo){var d=document.createElement('div');d.className='msg '+who;d.appendChild(document.createTextNode(text));decorateMsg(d,text,id,replyTo);if(who==='them')addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
 function scrollMsgs(){var m=$('msgs');m.scrollTop=m.scrollHeight}
 function setTyping(on){$('typing').classList.toggle('show',on);if(on)scrollMsgs()}
-function clearMsgs(){$('msgs').querySelectorAll('.msg,.sys').forEach(function(el){el.remove()});setTyping(false)}
+function clearMsgs(){$('msgs').querySelectorAll('.msg,.sys,.nav-btn,#gamePanel,#roomPollBox').forEach(function(el){el.remove()});setTyping(false)}
 function genderValue(g){return g==='Male'?'male':g==='Female'?'female':'unspecified'}
 function genderLabel(g){return g==='male'?'Male':g==='female'?'Female':'Private'}
 function send(payload){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify(payload));return true}return false}
