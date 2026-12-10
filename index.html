@@ -965,7 +965,7 @@ function send(payload){if(socket&&socket.readyState===WebSocket.OPEN){socket.sen
 function searchingUI(note){
   clearTimeout(miloFallbackTimer);clearTimeout(miloInactivityTimer);
   cancelVoice();
-  state='searching';miloFallbackTimer=setTimeout(function(){if(state==='searching')connectMiloFallback()},10000);clearMsgs();
+  state='searching';miloFallbackTimer=setTimeout(function(){if(state==='searching')connectMiloFallback()},60000);clearMsgs();
   $('peerAvatar').textContent='?';$('peerName').textContent='Searching…';
   $('peerStatus').textContent='Looking for a stranger…';
   $('msgInput').disabled=true;$('sendBtn').disabled=true;$('msgInput').placeholder='Connecting…';
@@ -973,7 +973,7 @@ function searchingUI(note){
   $('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;$('emojiRow').classList.remove('show');$('stickerRow').classList.remove('show');endVideo(false);
   $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');leaveVoiceRoom(false);
   if(note)sysMsg(note);
-  sysMsg('If no stranger is active, Milo AI will connect automatically in 10 seconds.');
+  sysMsg('If no stranger is active, Milo AI will connect automatically in 60 seconds.');
   var mb=document.createElement('button');mb.type='button';mb.className='nav-btn';mb.textContent='🤖 Chat with Milo AI now';mb.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb,$('typing'));scrollMsgs();
 }
 function joinQueue(){
@@ -1011,7 +1011,7 @@ function handle(msg){
     $('nextBtn').classList.remove('hidden');
     var shared=(msg.sharedInterests||[]).join(', ');
     sysMsg(shared?'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!':'Connected with '+msg.peer.username+'. Say hi!');
-    clearTimeout(miloInactivityTimer);miloInactivityTimer=setTimeout(function(){if(state==='connected'){sysMsg('Stranger is not active. You can connect with Milo AI Friend.');var mb2=document.createElement('button');mb2.type='button';mb2.className='nav-btn';mb2.textContent='🤖 Connect with Milo AI';mb2.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb2,$('typing'));scrollMsgs()}},45000);
+    clearTimeout(miloInactivityTimer);miloInactivityTimer=setTimeout(function(){if(state==='connected')connectMiloFallback()},60000);
     $('msgInput').focus();refreshOnline();return;
   }
   if(msg.type==='message'&&state==='connected'){clearTimeout(miloInactivityTimer);setTyping(false);addMsg(String(msg.text||''),'them');recordMsg('them',String(msg.text||''));return}
