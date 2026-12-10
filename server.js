@@ -495,7 +495,9 @@ function handleFeedReact(client, msg) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.method === 'GET' && req.url === '/health') {
+  const isRead = req.method === 'GET' || req.method === 'HEAD';
+  const urlPath = (req.url || '/').split('?')[0];
+  if (isRead && urlPath === '/health') {
     const body = JSON.stringify({
       ok: true,
       online: clients.size,
@@ -511,19 +513,19 @@ const server = http.createServer((req, res) => {
     res.end(body);
     return;
   }
-  if (req.method === 'GET' && req.url === '/robots.txt') {
+  if (isRead && urlPath === '/robots.txt') {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' });
-    res.end('User-agent: *\nAllow: /\nDisallow: /health\nSitemap: https://talk-to-someone.onrender.com/sitemap.xml\n');
+    res.end('User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nSitemap: https://talk-to-someone.onrender.com/sitemap.xml\n');
     return;
   }
-  if (req.method === 'GET' && req.url === '/sitemap.xml') {
+  if (isRead && urlPath === '/sitemap.xml') {
     res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' });
     const lastmod = new Date().toISOString().slice(0, 10);
     res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>https://talk-to-someone.onrender.com/</loc><lastmod>' + lastmod + '</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>\n</urlset>\n');
     return;
   }
 
-  if (req.method === 'GET' && req.url === '/manifest.webmanifest') {
+  if (isRead && urlPath === '/manifest.webmanifest') {
     res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-cache' });
     res.end(JSON.stringify({
       name: 'Chat with Strangers — Free Anonymous Random Chat',
@@ -539,7 +541,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   // INDEXNOW key file for Bing/Yandex instant indexing
-  if (req.method === 'GET' && req.url === '/256f189f783da6ebf092a0e2e4880eaf.txt') {
+  if (isRead && urlPath === '/256f189f783da6ebf092a0e2e4880eaf.txt') {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('256f189f783da6ebf092a0e2e4880eaf');
     return;
@@ -551,7 +553,7 @@ const server = http.createServer((req, res) => {
     '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
     '/icon.svg': ['icon.svg', 'image/svg+xml'],
   };
-  const entry = req.method === 'GET' ? staticFiles[req.url] : null;
+  const entry = isRead ? staticFiles[urlPath] : null;
   if (entry) {
     fs.readFile(path.join(__dirname, entry[0]), (err, data) => {
       if (err) {
