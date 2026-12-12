@@ -880,6 +880,118 @@ SEO_PAGES["/blog/online-chat-etiquette/"]={"title": "Online Chat Etiquette: How 
 SEO_LABELS["blog/online-chat-etiquette"]="Online Chat Etiquette";
 SEO_PAGES["/blog/hindi-chat-conversation-guide/"]={"title": "Hindi Chat Guide: Friendly Hinglish Conversation Tips", "desc": "A practical Hindi and Hinglish chat guide with friendly openers, respectful phrases and safety tips for talking with strangers online.", "h1": "Hindi Chat Conversation Guide", "intro": ["Hindi ya Hinglish mein chat karna bahut natural lagta hai, especially jab dono log same language choose karte hain. Aap simple opener se start kar sakte hain: Namaste, aaj ka din kaisa raha? Aapko music, cricket ya movies mein sabse zyada kya pasand hai?", "Conversation ko friendly rakhne ke liye ek time par ek question poochhein aur answer ko dhyaan se padhein. Agar saamne wala kisi topic par comfortable nahi hai, topic change kar dein ya Next use karein."], "how": ["Hindi language filter choose karein.", "Ek friendly greeting aur shared interest par question bhejein.", "Personal jaankari share na karein.", "Rude behaviour par Block aur Report karein."], "fh": "Respectful Hinglish phrases", "fp": ["Useful phrases include: Aap kahan se chat kar rahe hain? ki jagah Aapko kis type ki jagah pasand hai, pahad ya samundar? Isse personal location poochhe bina conversation aage badhti hai. Dhanyavaad, bahut accha laga baat karke ek polite closing hai.", "Apna real name, address, phone number, school, workplace, password ya verification code kabhi share na karein. Video ya photo ke liye pressure na dein. Yeh service sirf adults 18+ ke liye hai."], "faq": [["Hinglish chat allowed hai?", "Haan, Hindi Devanagari ya Hinglish dono use kar sakte hain."], ["Hindi filter kaise milega?", "Setup mein language Hindi choose karein; matching us preference ko priority deta hai."], ["Personal information share karni chahiye?", "Nahi. Apni private jaankari hamesha safe rakhein."]], "rel": ["hindi-chat", "india-chat", "blog/conversation-starters-with-strangers"], "crumb": "Hindi Chat Conversation Guide", "blog": true};
 SEO_LABELS["blog/hindi-chat-conversation-guide"]="Hindi Chat Conversation Guide";
+
+// SEO_ENRICH_2026_12_12: deeper helpful content + FAQs + internal links for key
+// landing pages (position/CTR round). Genuine product facts only.
+function seoEnrich(path, paras, faqs, rels){
+  const pg = SEO_PAGES[path]; if(!pg) return;
+  pg.fp = (pg.fp||[]).concat(paras);
+  pg.faq = (pg.faq||[]).concat(faqs);
+  (rels||[]).forEach(r=>{ if(!pg.rel.includes(r)) pg.rel.push(r); });
+}
+seoEnrich('/anonymous-chat/', [
+ "Unlike many random chat sites, the filters here are free: you can prefer Anyone, Male or Female and add country, language and interests without paying or creating an account. Filters are a preference, not a wall \u2014 if nobody matching is online within about ten seconds, you are connected with anyone waiting instead of staring at a searching screen.",
+ "Anonymous does not have to mean careless. Keep your real name, phone number, school or workplace and address private, use the built-in safety filter, and leave any conversation instantly with Next, Block or Report. If no stranger is active, a clearly labelled AI Friend can keep you company until a real person arrives."
+], [
+ ["Can I chat anonymously without showing my face?", "Yes. Text chat is the default and the camera stays off unless both people agree to a video call."],
+ ["Are the gender and country filters free?", "Yes. Gender, country, language and interest filters are free and need no account."]
+], ['india-chat','hindi-chat','omegle-alternative','safety']);
+seoEnrich('/chat-with-strangers/', [
+ "What makes a stranger chat enjoyable is a good match and an easy start. Interest matching prefers people who picked the same topics \u2014 music, movies, gaming, study, travel, cricket, tech or books \u2014 so your first message can be about something you both like instead of a plain hello.",
+ "You can also send images, voice messages, stickers and gifts, react to messages, play a mini game, or move into a group room when one-to-one chat feels too quiet. Everything works in the browser on phone or computer, with nothing to install."
+], [
+ ["What should I say first to a stranger?", "Ask about a shared interest or their day. Our conversation starters guide has friendly openers you can copy."],
+ ["Can I chat with strangers from India?", "Yes. Choose India in the free country filter, or pick Hindi as your language."]
+], ['talk-to-strangers','text-chat-with-strangers','meet-new-people-online','blog/conversation-starters-with-strangers']);
+seoEnrich('/random-chat/', [
+ "Random chat works best when leaving is as easy as joining. Here Next instantly ends the current chat and searches for a new stranger, Stop returns you home, and Block or Report removes rude people from your session. You are never locked into a conversation.",
+ "Matching prefers shared interests first and then the person waiting longest, so chats feel less random in a good way. If the queue is quiet, group rooms and the labelled AI Friend give you someone to talk to while more people arrive."
+], [
+ ["How does random matching work?", "You join a queue with your free filter choices. The system prefers a compatible person with shared interests, then the longest-waiting person."],
+ ["Can I skip to a new stranger?", "Yes. Tap Next at any time to end the chat and search for someone new."]
+], ['omegle-alternative','talk-to-strangers','group-chat','chat-without-login']);
+seoEnrich('/chat-without-login/', [
+ "No login also means no password to leak, no email for spam and no profile that follows you around. Your chat name, avatar and Karma exist for the visit, and private chat messages are relayed live instead of being stored on the server.",
+ "This is useful on a shared or borrowed device too: close the tab and the visit is over. The trade-off is honest \u2014 without an account, friends and inbox chats cannot follow you to another device, because there is nothing identifying you to restore."
+], [
+ ["Do I need an app to chat without login?", "No. Talk-to-someone runs in your phone or computer browser; nothing needs installing."],
+ ["Will my chat name be saved?", "Your name is for the visit only. Pick a new one whenever you return."]
+], ['anonymous-chat','random-chat','india-chat','privacy']);
+seoEnrich('/india-chat/', [
+ "India chat is built for how people here actually talk: choose India as country, Hindi or another Indian language, and interests like cricket, Bollywood, study or gaming. Voice messages help when typing is slow, and the translate button helps when your partner writes in a different language.",
+ "Conversations can stay light \u2014 exam stress, a match, a film, your city \u2014 without sharing personal details. Group rooms such as Cricket, Study and Movies are a friendly way to meet several Indian strangers at once before trying one-to-one chat."
+], [
+ ["Can I chat in Hindi with Indian strangers?", "Yes. Set country to India and language to Hindi in the free filters before you start."],
+ ["Is India chat free on mobile?", "Yes. It works free in a mobile browser with no login or app download."]
+], ['hindi-chat','group-chat','blog/hindi-chat-conversation-guide','chat-with-strangers']);
+seoEnrich('/hindi-chat/', [
+ "Hindi chat yahan simple hai: language filter me Hindi chuno, apna chat name banao, aur kisi naye dost se baat shuru karo. Hinglish bhi chalega \u2014 bahut log Roman Hindi me hi type karte hain, aur voice message bhej kar bina type kiye baat ho sakti hai.",
+ "Agar saamne wala English me likhe, to message ke neeche translate button dabao. Apna asli naam, number ya address kabhi mat batao; koi rude ho to Block ya Report karke Next dabao aur naye stranger se baat karo."
+], [
+ ["Kya Hindi chat bilkul free hai?", "Haan. Hindi chat, filters aur group rooms free hain, login bhi nahi chahiye."],
+ ["Kya main Hinglish me chat kar sakta hoon?", "Haan, Hinglish bilkul chalega. Voice message bhi bhej sakte ho."]
+], ['india-chat','blog/hindi-chat-conversation-guide','group-chat','anonymous-chat']);
+seoEnrich('/omegle-alternative/', [
+ "Omegle closed in November 2023, and many alternatives now charge for the gender and country filters Omegle users expected, or ask for an account before you can talk. Talk-to-someone keeps those filters free and lets you start with only a chat name \u2014 no login, email or phone number.",
+ "It is also text-first: you meet in anonymous text chat and only turn cameras on if both people agree, instead of appearing on video immediately. Group rooms, interest matching, voice messages and a clearly labelled AI Friend for quiet moments go beyond the old one-button roulette."
+], [
+ ["What is the best free Omegle alternative without login?", "Look for free filters, text chat before video, and block/report tools. Talk-to-someone offers all three with no account."],
+ ["Do I need a camera like on Omegle?", "No. Text chat is the default; video starts only when both people allow their cameras."]
+], ['random-chat','chat-without-login','blog/best-anonymous-chat-sites','text-chat-with-strangers']);
+seoEnrich('/talk-to-strangers/', [
+ "Talking to strangers is easier when you control the pace. Start with text, share only a chat name, and decide later whether to send a voice message, join a group room or try video. There is no profile to judge and no follower count to impress.",
+ "Good conversations usually start small: a shared interest, a question about their city or day, or a friendly joke. If replies turn rude or pushy, you owe nobody an explanation \u2014 Next, Block and Report end it immediately."
+], [
+ ["How can I talk to strangers safely?", "Use a chat name, never share personal details, and use Block or Report for anyone rude. Adults 18+ only."],
+ ["Can I talk to strangers without a camera?", "Yes. Text chat needs no camera, and video is optional for both people."]
+], ['chat-with-strangers','anonymous-chat','blog/conversation-starters-with-strangers','safety']);
+seoEnrich('/text-chat-with-strangers/', [
+ "Text chat suits people who think before they type, are in a quiet place, or simply do not want to be on camera. You still get images, stickers, voice messages, reactions and mini games, so a text conversation does not have to feel plain.",
+ "Because messages are not stored, a text chat here is a moment, not a record. That makes it a relaxed way to practise a language, ask for a second opinion, or pass a boring evening with someone new."
+], [
+ ["Is text chat with strangers free?", "Yes, with free filters and no login, email or phone number."],
+ ["Can I send photos in text chat?", "Yes. Images are blurred for the receiver until they tap to reveal them."]
+], ['anonymous-chat','talk-to-strangers','chat-without-login','video-chat']);
+seoEnrich('/video-chat/', [
+ "Video here is consent-first: you first match anonymously in text, and a call starts only when one person invites and the other accepts and allows the camera. Either person can end the video and keep texting, or leave the chat completely.",
+ "For the smoothest call, use a modern browser, good light and a stable connection. If video fails on a strict network, text chat, voice messages and group rooms still work \u2014 you never lose the conversation just because a camera would not connect."
+], [
+ ["Is random video chat free?", "Yes. Matching and peer-to-peer video are free, with no login."],
+ ["Is my video recorded?", "No. Video is peer-to-peer between the two browsers and is not recorded by Talk-to-someone."]
+], ['random-chat','text-chat-with-strangers','safety','anonymous-chat']);
+seoEnrich('/group-chat/', [
+ "Group rooms are the low-pressure way in: read the room, react to a message, then join the topic you like. Rooms cover Global, Music, Movies, Gaming, Study, Travel, Cricket, Tech and Books, and you can create your own public room or a private room with an invite code and QR link.",
+ "Rooms have the same safety tools as one-to-one chat \u2014 a filter for abusive words, phone numbers, emails and links, plus reporting. Voice rooms inside group chat let members talk by microphone when typing is too slow."
+], [
+ ["Can I create my own group chat room?", "Yes. Create a public room anyone can join, or a private room shared by invite code or link."],
+ ["Do group rooms need login?", "No. Pick a chat name and join free from your browser."]
+], ['india-chat','chat-with-strangers','meet-new-people-online','anonymous-chat']);
+seoEnrich('/meet-new-people-online/', [
+ "Meeting new people online does not need a dating profile or a social media account. A short anonymous conversation, a group room about your hobby, or a shared interest match can be enough to make an evening less lonely \u2014 and you can leave whenever you like.",
+ "Start with interests you genuinely enjoy, be curious about the other person, and keep personal details private until trust is earned. Friendly regulars often begin exactly this way: one good random chat at a time."
+], [
+ ["How can I meet new people online for free?", "Use anonymous one-to-one chat or topic group rooms with free interest filters and no account."],
+ ["Is this a dating site?", "No. Talk-to-someone is for friendly conversation with new people, adults 18+."]
+], ['chat-with-strangers','group-chat','india-chat','blog/meet-people-without-account']);
+seoEnrich('/blog/what-is-anonymous-chat/', [], [
+ ["Is anonymous chat the same as random chat?", "Random chat describes how you are matched; anonymous chat describes that you do not reveal your identity. Talk-to-someone is both."],
+ ["Do anonymous chat sites store messages?", "Good ones should not need to. Here messages are relayed live and not stored on the server."]
+], ['random-chat','safety']);
+seoEnrich('/blog/chat-with-strangers-safely/', [], [
+ ["What should I never share with a stranger online?", "Your real name, address, phone number, passwords, school or workplace, and financial details."],
+ ["What if a stranger asks for personal photos?", "Refuse, then Block or Report them and tap Next. You never owe anyone a photo."]
+], ['safety','privacy']);
+seoEnrich('/blog/best-anonymous-chat-sites/', [], [
+ ["Which anonymous chat sites have free gender filters?", "Many charge for filters. Talk-to-someone keeps gender, country, language and interest filters free with no account."],
+ ["What matters most when choosing a chat site?", "Free filters, text before video, working block/report tools, no stored messages and honest labelling of bots."]
+], ['omegle-alternative','anonymous-chat']);
+seoEnrich('/blog/conversation-starters-with-strangers/', [], [
+ ["What is a good first message to a stranger?", "A short question about a shared interest works better than a plain hello."],
+ ["How do I keep a stranger chat going?", "Ask follow-up questions, share a little about your day, and react to what they say."]
+], ['chat-with-strangers','talk-to-strangers']);
+if(SEO_PAGES['/hindi-chat/']) SEO_PAGES['/hindi-chat/'].title = 'Hindi Chat Online Free \u2013 Talk in Hindi | Talk-to-someone';
+if(SEO_PAGES['/random-chat/']) SEO_PAGES['/random-chat/'].title = 'Random Chat Online Free \u2013 Instant Matching | Talk-to-someone';
+
 function seoPage(path,p){
   const url='https://talk-to-someone.onrender.com'+path;
   const rel=p.rel.map(r=>'<li><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></li>').join('');
@@ -904,7 +1016,7 @@ function seoPage(path,p){
   +'<h2>'+seoEsc(p.fh)+'</h2>'+fp+table+faq
   +'<div class="card"><h2>Related pages</h2><ul>'+rel+'</ul></div>'
   +'<p>Adults 18+ only. Never share personal information with strangers.</p></main>'
-  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers</a> · <a href="/text-chat-with-strangers/">Text chat</a> · <a href="/india-chat/">India chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/blog/">Blog</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
+  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to strangers</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/blog/">Blog</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
 }
 
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
