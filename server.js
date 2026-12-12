@@ -31,6 +31,7 @@ const http = require('http');
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
+const zlib = require('zlib');
 const { WebSocketServer, WebSocket } = require('ws');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -55,6 +56,11 @@ const AVATARS = new Set(['😀','😎','🦊','🐼','🦁','🐯','🚀','⭐',
 const AVATAR_COLORS = new Set(['#D9342E','#3D4BFF','#F0C419','#4CE0B3','#9333EA','#EC4899']);
 const MAX_IMAGE_LENGTH = 260000; // base64 chars (~195 KB)
 const MAX_VOICE_LENGTH = 400000; // data-URL chars (~300 KB audio)
+// Load guards: cap simultaneous connections so one instance cannot be
+// exhausted; slow consumers are skipped/closed instead of buffering forever.
+const MAX_CLIENTS = Number(process.env.MAX_CLIENTS) || 3000;
+const MAX_BUFFERED_BYTES = 2_000_000; // per-socket send backlog before dropping
+const MAX_BLOCKED_IDS = 500;
 const dynamicRooms = new Map();
 const roomPolls = new Map(); // id -> {id,name,private,code,createdAt}
 let nextRoomId = 1;
@@ -87,8 +93,18 @@ function handlePoll(client, msg) {
       send(client, { type: 'poll_update', poll: currentPoll(), voted: pollVoters.has(client.id) }); return;
     }
     pollVoters.add(client.id); pollVotes[option] += 1;
-    for (const c of clients) send(c, { type: 'poll_update', poll: currentPoll(), voted: pollVoters.has(c.id) });
+    send(client, { type: 'poll_update', poll: currentPoll(), voted: true }); schedulePollBroadcast();
   } else send(client, { type: 'poll_update', poll: currentPoll(), voted: pollVoters.has(client.id) });
+}
+let pollBroadcastTimer = null;
+function schedulePollBroadcast() {
+  if (pollBroadcastTimer) return; // coalesce bursts into one broadcast/second
+  pollBroadcastTimer = setTimeout(() => {
+    pollBroadcastTimer = null;
+    const poll = currentPoll();
+    for (const c of clients) send(c, { type: 'poll_update', poll, voted: pollVoters.has(c.id) });
+  }, 1000);
+  pollBroadcastTimer.unref();
 }
 function handleFriend(client, msg) {
   if (!client.partner || !client.profile) return;
@@ -104,10 +120,21 @@ let nextId = 1;
 const clients = new Set(); // every connected client object
 const queue = []; // clients waiting for a partner, oldest first
 
-function send(client, payload) {
-  if (client.ws.readyState === WebSocket.OPEN) {
-    client.ws.send(JSON.stringify(payload));
+function sendRaw(client, raw) {
+  const ws = client.ws;
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  // Backpressure: a client that cannot keep up must not grow server memory.
+  // Telegram shim sockets have no bufferedAmount and are unaffected.
+  if (typeof ws.bufferedAmount === 'number' && ws.bufferedAmount > MAX_BUFFERED_BYTES) {
+    try { ws.terminate(); } catch {}
+    return;
   }
+  try { ws.send(raw); } catch {}
+}
+function send(client, payload) { sendRaw(client, JSON.stringify(payload)); }
+function broadcastAll(payload) {
+  const raw = JSON.stringify(payload); // stringify once, not per client
+  for (const c of clients) sendRaw(c, raw);
 }
 
 function cleanText(value, maxLength) {
@@ -132,6 +159,7 @@ function parseProfile(msg) {
   }
 
   return {
+    interestSet: new Set(interests.map((i) => i.toLowerCase())),
     username,
     gender,
     wantGender,
@@ -161,7 +189,7 @@ function compatible(a, b) {
 }
 
 function sharedInterests(a, b) {
-  const bSet = new Set(b.profile.interests.map((i) => i.toLowerCase()));
+  const bSet = b.profile.interestSet || new Set();
   return a.profile.interests.filter((i) => bSet.has(i.toLowerCase()));
 }
 
@@ -243,6 +271,24 @@ function matchRelaxed() {
 
 const relaxTimer = setInterval(matchRelaxed, 1000);
 relaxTimer.unref();
+// Periodic housekeeping so in-memory maps cannot grow without bound.
+const housekeeping = setInterval(() => {
+  const now = Date.now();
+  for (const [id, r] of dynamicRooms) {
+    if (roomMembers(id).length === 0 && now - r.createdAt > 3600_000) {
+      dynamicRooms.delete(id); roomPolls.delete(id);
+    }
+  }
+  for (const room of [...roomPolls.keys()]) {
+    if (roomMembers(room).length === 0) roomPolls.delete(room);
+  }
+  for (const [userId, c] of telegramClients) {
+    if (!c.partner && !queue.includes(c) && now - (c.lastSeenAt || 0) > 7 * 24 * 3600_000) {
+      telegramClients.delete(userId); clients.delete(c);
+    }
+  }
+}, 60_000);
+housekeeping.unref();
 
 /* End the current pairing. The partner is told why and put back in the
  * queue (unless they have disconnected). */
@@ -349,8 +395,8 @@ function handleLeave(client, action, reason) {
     const partner = client.partner;
     if (partner) {
       // Neither side is rematched with the other for this session.
-      client.blocked.add(partner.id);
-      partner.blocked.add(client.id);
+      if (client.blocked.size < MAX_BLOCKED_IDS) client.blocked.add(partner.id);
+      if (partner.blocked.size < MAX_BLOCKED_IDS) partner.blocked.add(client.id);
       if (action === 'report') { partner.reports += 1; partner.lastReportReason = ['spam','abuse','fake','unsafe','other'].includes(reason) ? reason : 'other'; }
     }
   }
@@ -370,8 +416,9 @@ function handleLeave(client, action, reason) {
 
 function roomMembers(room) { return [...clients].filter((c) => c.room === room); }
 function broadcastRoom(room, payload, exceptId) {
+  const raw = JSON.stringify(payload);
   for (const member of roomMembers(room)) {
-    if (member.id !== exceptId) send(member, payload);
+    if (member.id !== exceptId) sendRaw(member, raw);
   }
 }
 function voiceMembers(room) { return roomMembers(room).filter((c) => c.voiceRoom); }
@@ -408,10 +455,7 @@ function publicRoomsList() {
   return [...dynamicRooms.values()].filter((r) => !r.private)
     .map((r) => ({ id: r.id, name: r.name, members: roomMembers(r.id).length }));
 }
-function broadcastRoomsList() {
-  const payload = { type: 'rooms_list', rooms: publicRoomsList() };
-  for (const c of clients) send(c, payload);
-}
+function broadcastRoomsList() { broadcastAll({ type: 'rooms_list', rooms: publicRoomsList() }); }
 function roomDisplayName(room) {
   const dyn = dynamicRooms.get(room);
   return dyn ? dyn.name : room;
@@ -481,8 +525,13 @@ function handleRoomMessage(client, msg) {
   if (moderationStrike(client, text)) return;
   broadcastRoom(client.room, { type: 'room_message', room: client.room, id: String(msg.id || '').slice(0, 40), from: client.profile.username, avatar: client.profile.avatar, gender: client.profile.gender, text: safetyFilter(text), replyTo: safetyFilter(String(msg.replyTo || '').slice(0, 160)) }, client.id);
 }
+function actionTooFast(client, ms) {
+  const now = Date.now();
+  if (now - (client.lastActionAt || 0) < ms) return true;
+  client.lastActionAt = now; return false;
+}
 function handleGift(client, msg) {
-  if (!client.partner || !GIFTS.has(msg.gift)) return;
+  if (!client.partner || !GIFTS.has(msg.gift) || actionTooFast(client, 500)) return;
   send(client.partner, { type: 'gift', gift: msg.gift });
 }
 // Image / animated sticker relay to partner or room. Nothing stored.
@@ -551,7 +600,7 @@ function handleFeedPost(client, msg) {
   const post = { id: nextPostId++, kind: msg.kind, text: safetyFilter(text), likes: 0, ts: now, comments: [] };
   store.unshift(post);
   if (store.length > 50) store.length = 50;
-  for (const c of clients) send(c, { type: 'feed_post', post });
+  broadcastAll({ type: 'feed_post', post });
 }
 function handleFeedReact(client, msg) {
   const store = feedStore(msg.kind);
@@ -561,9 +610,10 @@ function handleFeedReact(client, msg) {
   client.reacted = client.reacted || new Set();
   const key = msg.kind + ':' + msg.id;
   if (client.reacted.has(key)) return;
+  if (client.reacted.size > 200) client.reacted.clear();
   client.reacted.add(key);
   post.likes += 1;
-  for (const c of clients) send(c, { type: 'feed_react', kind: msg.kind, id: post.id, likes: post.likes });
+  broadcastAll({ type: 'feed_react', kind: msg.kind, id: post.id, likes: post.likes });
 }
 
 function handleFeedComment(client, msg) {
@@ -572,15 +622,19 @@ function handleFeedComment(client, msg) {
   if (!store || !text) return;
   const post = store.find((x) => x.id === msg.id);
   if (!post) return;
+  const now = Date.now();
+  client.feedTimes = (client.feedTimes || []).filter((t) => now - t < 60000);
+  if (client.feedTimes.length >= 20) { send(client, { type: 'error', message: 'Commenting too fast. Please wait a minute.' }); return; }
+  client.feedTimes.push(now);
   if (moderationStrike(client, text)) return;
   post.comments = post.comments || [];
   const comment = { text: safetyFilter(text), ts: Date.now() };
   post.comments.push(comment);
   if (post.comments.length > 50) post.comments.shift();
-  for (const c of clients) send(c, { type: 'feed_comment', kind: msg.kind, id: post.id, comment, comments: post.comments });
+  broadcastAll({ type: 'feed_comment', kind: msg.kind, id: post.id, comment, comments: post.comments });
 }
 function handleReaction(client, msg) {
-  if (!['❤️','😂','🔥','👍','😮'].includes(msg.emoji)) return;
+  if (!['❤️','😂','🔥','👍','😮'].includes(msg.emoji) || actionTooFast(client, 200)) return;
   const payload = { type: 'reaction', id: String(msg.id || '').slice(0, 40), emoji: msg.emoji };
   if (client.partner) send(client.partner, payload);
   else if (client.room) broadcastRoom(client.room, payload, client.id);
@@ -676,12 +730,12 @@ const telegramChatKeyboard = () => telegramKeyboard([
 ]);
 function telegramClientFor(userId, chatId) {
   let client = telegramClients.get(userId);
-  if (client) { client.telegramChatId = chatId; return client; }
+  if (client) { client.telegramChatId = chatId; client.lastSeenAt = Date.now(); return client; }
   client = {
     id: nextId++, profile: null, partner: null, blocked: new Set(), reports: 0,
     strikes: 0, banned: false, feedTimes: [], messageTimes: [], lastTypingAt: 0,
     alive: true, room: null, telegramUserId: userId, telegramChatId: chatId,
-    telegramAgeConfirmed: false, telegramGender: 'unspecified', telegramWantGender: 'anyone',
+    lastSeenAt: Date.now(), telegramAgeConfirmed: false, telegramGender: 'unspecified', telegramWantGender: 'anyone',
     ws: null,
   };
   client.ws = {
@@ -837,7 +891,7 @@ function seoPage(path,p){
   const crumbs=[{"@type":"ListItem","position":1,"name":"Home","item":"https://talk-to-someone.onrender.com/"}];
   if(path.startsWith('/blog/')&&path!=='/blog/')crumbs.push({"@type":"ListItem","position":2,"name":"Blog","item":"https://talk-to-someone.onrender.com/blog/"});
   crumbs.push({"@type":"ListItem","position":crumbs.length+1,"name":p.crumb,"item":url});
-  const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":path==='/hindi-chat/'?'hi':'en',"dateModified":"2026-12-11","author":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"publisher":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph});
+  const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":path==='/hindi-chat/'?'hi':'en',"dateModified":"2026-12-12","author":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"publisher":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph});
   return '<!doctype html><html lang="'+(path==='/hindi-chat/'?'hi':'en')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
   +'<title>'+seoEsc(p.title)+'</title><meta name="description" content="'+seoEsc(p.desc)+'">'
   +'<meta name="robots" content="index, follow"><link rel="canonical" href="'+url+'">'
@@ -854,11 +908,31 @@ function seoPage(path,p){
 }
 
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
-function sendCached(req,res,body,headers){
-  const etag=etagFor(body);
+// Rendered/static bodies are cached in memory with a precomputed ETag and a
+// precompressed gzip copy, so repeat requests cost no disk read, hashing or
+// compression CPU. Content only changes on deploy (new process).
+const bodyCache = new Map();
+function cachedBody(key, produce) {
+  let entry = bodyCache.get(key);
+  if (!entry) {
+    const body = produce();
+    if (body == null) return null;
+    const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
+    entry = { buf, etag: etagFor(buf), gz: buf.length > 1024 && !key.endsWith('.jpg') ? zlib.gzipSync(buf, { level: 6 }) : null };
+    if (bodyCache.size < 64) bodyCache.set(key, entry);
+  }
+  return entry;
+}
+function sendCached(req,res,body,headers,key){
+  const entry = key ? cachedBody(key, () => (typeof body === 'function' ? body() : body)) : null;
+  const buf = entry ? entry.buf : (Buffer.isBuffer(body) ? body : Buffer.from(body));
+  const etag = entry ? entry.etag : etagFor(buf);
   if(req.headers['if-none-match']===etag){res.writeHead(304,{ETag:etag,'Cache-Control':headers['Cache-Control']});res.end();return;}
-  res.writeHead(200,Object.assign({},headers,{ETag:etag}));
-  res.end(req.method==='HEAD'?undefined:body);
+  const useGz = entry && entry.gz && req.method!=='HEAD' && /\bgzip\b/.test(req.headers['accept-encoding']||'');
+  const outHeaders = Object.assign({},headers,{ETag:etag,'Content-Length':useGz?entry.gz.length:buf.length});
+  if (useGz) { outHeaders['Content-Encoding']='gzip'; outHeaders['Vary']='Accept-Encoding'; }
+  res.writeHead(200,outHeaders);
+  res.end(req.method==='HEAD'?undefined:(useGz?entry.gz:buf));
 }
 const server = http.createServer((req, res) => {
   const isRead = req.method === 'GET' || req.method === 'HEAD';
@@ -888,7 +962,7 @@ const server = http.createServer((req, res) => {
       ok: true,
       online: clients.size,
       waiting: queue.length,
-      rooms: Object.fromEntries(ROOMS.map((r) => [r, [...clients].filter((c) => c.room === r).length])),
+      rooms: (() => { const counts = Object.fromEntries(ROOMS.map((r) => [r, 0])); for (const c of clients) if (c.room in counts) counts[c.room] += 1; return counts; })(),
       publicRooms: publicRoomsList(), telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
     });
     res.writeHead(200, {
@@ -907,7 +981,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ["/", "/anonymous-chat/", "/chat-with-strangers/", "/random-chat/", "/chat-without-login/", "/video-chat/", "/india-chat/", "/hindi-chat/", "/group-chat/", "/ai-friend/", "/blog/", "/blog/what-is-anonymous-chat/", "/blog/chat-with-strangers-safely/", "/blog/meet-people-without-account/", "/blog/protect-privacy-chatting-online/", "/omegle-alternative/", "/talk-to-strangers/", "/blog/best-anonymous-chat-sites/", "/text-chat-with-strangers/", "/meet-new-people-online/", "/safety/", "/privacy/", "/about/", "/contact/", "/terms/", "/blog/conversation-starters-with-strangers/", "/blog/online-chat-etiquette/", "/blog/hindi-chat-conversation-guide/"];
-    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://talk-to-someone.onrender.com' + u + '</loc><lastmod>2026-12-11</lastmod></url>').join('\n') + '\n</urlset>\n');
+    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://talk-to-someone.onrender.com' + u + '</loc><lastmod>2026-12-12</lastmod></url>').join('\n') + '\n</urlset>\n');
     return;
   }
 
@@ -938,7 +1012,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (isRead && SEO_PAGES[urlPath]) {
-    sendCached(req, res, seoPage(urlPath, SEO_PAGES[urlPath]), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+    sendCached(req, res, () => seoPage(urlPath, SEO_PAGES[urlPath]), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' }, 'seo:' + urlPath);
     return;
   }
   if (isRead && SEO_PAGES[urlPath + '/']) {
@@ -964,14 +1038,18 @@ const server = http.createServer((req, res) => {
   };
   const entry = isRead ? staticFiles[urlPath] : null;
   if (entry) {
+    const cache = urlPath === '/icon.svg' ? 'public, max-age=86400' : urlPath === '/ads.txt' ? 'public, max-age=3600' : 'no-cache';
+    if (bodyCache.has('static:' + urlPath)) {
+      sendCached(req, res, null, { 'Content-Type': entry[1], 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' }, 'static:' + urlPath);
+      return;
+    }
     fs.readFile(path.join(__dirname, entry[0]), (err, data) => {
       if (err) {
         res.writeHead(404, { 'Content-Type': 'text/plain' });
         res.end('Not found\n');
         return;
       }
-      const cache = urlPath === '/icon.svg' ? 'public, max-age=86400' : urlPath === '/ads.txt' ? 'public, max-age=3600' : 'no-cache';
-      sendCached(req, res, data, { 'Content-Type': entry[1], 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' });
+      sendCached(req, res, data, { 'Content-Type': entry[1], 'Cache-Control': cache, 'X-Content-Type-Options': 'nosniff' }, 'static:' + urlPath);
     });
     return;
   }
@@ -982,6 +1060,7 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, maxPayload: 600000 });
 
 wss.on('connection', (ws) => {
+  if (clients.size >= MAX_CLIENTS) { try { ws.close(1013, 'Server busy, try again shortly'); } catch {} return; }
   const client = {
     id: nextId++,
     ws,
