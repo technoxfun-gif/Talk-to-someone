@@ -1022,6 +1022,37 @@ seoEnrich('/safety/',[
 ],['blog/chat-with-strangers-safely','privacy','anonymous-chat']);
 
 
+
+// QUERY_TARGET 12 Dec 2026: Search Console showed real query "talk to random
+// people" (1 impression). /talk-to-strangers/ is the best-matching page, so it
+// now answers that intent directly. Variants used naturally, no stuffing;
+// /random-chat/ and /chat-with-strangers/ keep their own intents.
+(function(){
+  const pg = SEO_PAGES['/talk-to-strangers/']; if(!pg) return;
+  pg.title = 'Talk to Random People Online Free \u2013 No Login | Talk-to-someone';
+  pg.desc = 'Talk to random people online for free. Chat with random people one-to-one by text, no camera, login or registration. Free filters, instant matching. Adults 18+.';
+  pg.h1 = 'Talk to Random People Online';
+  pg.crumb = 'Talk to Random People Online';
+  SEO_LABELS['talk-to-strangers'] = 'Talk to Random People Online';
+  pg.intro = [
+    'Want to talk to random people online without signing up for anything? Talk-to-someone pairs you one-to-one with a random person who is online right now. Pick a temporary chat name, tap start, and you are in a private text conversation in seconds \u2014 no login, email, phone number or camera needed.',
+    'Chatting with random people is the simplest way to meet someone new: one chat might be about cricket or a film, the next about travel, study or learning Hindi. Free filters for gender, country, language and interests help you meet the kind of person you prefer, and Next instantly connects you to someone else whenever a conversation is not for you.'
+  ].concat(pg.intro.slice(1));
+  pg.fp = (pg.fp||[]).concat([
+    'A random people chat here is text-first and anonymous. You share only a chat name, messages are relayed live and not stored, and voice messages, images or video happen only if both people want them. If nobody is waiting, group rooms and the clearly labelled AI Friend mean you never stare at an empty screen.'
+  ]);
+  pg.faq = (pg.faq||[]).concat([
+    ['How can I talk to random people online for free?', 'Open the homepage, tap Start Random Chat, choose a chat name and optional free filters. You are matched one-to-one with a random person who is online, with no account or payment.'],
+    ['Can I chat with random people without a camera?', 'Yes. Random people chat starts as anonymous text. Video only starts if both people agree and allow their cameras.'],
+    ['Is talking to random people online safe?', 'No site can guarantee safety, so use a chat name, never share your real name, address, phone number or passwords, and use Next, Block or Report for anyone rude. Adults 18+ only.']
+  ]);
+  ['random-chat','meet-new-people-online'].forEach(r=>{ if(!pg.rel.includes(r)) pg.rel.push(r); });
+  // Descriptive internal links into this page from related pages.
+  ['/random-chat/','/chat-with-strangers/','/meet-new-people-online/','/blog/meet-people-without-account/','/blog/conversation-starters-with-strangers/','/anonymous-chat/'].forEach(function(path){
+    const q = SEO_PAGES[path]; if(q && q.rel && !q.rel.includes('talk-to-strangers')) q.rel.push('talk-to-strangers');
+  });
+})();
+
 function seoPage(path,p){
   const url='https://talk-to-someone.onrender.com'+path;
   const rel=p.rel.map(r=>'<li><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></li>').join('');
@@ -1046,7 +1077,7 @@ function seoPage(path,p){
   +'<h2>'+seoEsc(p.fh)+'</h2>'+fp+table+faq
   +'<div class="card"><h2>Related pages</h2><ul>'+rel+'</ul></div>'
   +'<p>Adults 18+ only. Never share personal information with strangers.</p></main>'
-  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to strangers</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/blog/">Blog</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
+  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to random people online</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/blog/">Blog</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
 }
 
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
