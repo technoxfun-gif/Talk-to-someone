@@ -371,6 +371,20 @@ async function main() {
     console.log('ok - 3 strikes ban');
     o.close(); q.close();
 
+    // Aggregate metrics: counters only, no usernames/IDs, noindex.
+    const metricsRes = await fetch(`http://127.0.0.1:${PORT}/api/metrics`);
+    assert.strictEqual(metricsRes.status, 200);
+    assert.strictEqual(metricsRes.headers.get('x-robots-tag'), 'noindex');
+    const metricsBody = await metricsRes.json();
+    assert.ok(metricsBody.metrics.chatStarts >= 2);
+    assert.ok(metricsBody.metrics.matches >= 1);
+    assert.ok(metricsBody.metrics.queueJoins >= 1);
+    assert.ok(metricsBody.metrics.waitSamples >= 2);
+    assert.ok(!JSON.stringify(metricsBody).includes('Alice_1'));
+    const health2 = await (await fetch(`http://127.0.0.1:${PORT}/health`)).json();
+    assert.ok(health2.metrics && health2.metrics.resetsOnRestart === true);
+    console.log('ok - aggregate metrics (privacy-safe, noindex)');
+
     console.log('\nAll chat server tests passed.');
   } finally {
     server.kill('SIGTERM');

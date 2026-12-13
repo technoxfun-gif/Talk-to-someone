@@ -119,6 +119,39 @@ function handleFriend(client, msg) {
 let nextId = 1;
 const clients = new Set(); // every connected client object
 const queue = []; // clients waiting for a partner, oldest first
+// Privacy-safe aggregate funnel metrics (Phase 4): in-memory counters only.
+// No IDs, IPs, usernames, messages or per-user records are stored; the
+// returning flag is a client-sent boolean counted in aggregate, never kept.
+// Counters reset on restart (Render free tier sleeps/restarts), so read them
+// with uptimeSeconds, never as lifetime totals.
+const metrics = {
+  chatStarts: 0, firstChatStarts: 0, returningChatStarts: 0, unknownReturningChatStarts: 0,
+  queueJoins: 0, queueExitsWithoutMatch: 0, matches: 0, matchedClients: 0,
+  waitSamples: 0, waitTotalMs: 0,
+  waitBuckets: { under5s: 0, '5to15s': 0, '15to30s': 0, '30to60s': 0, '60to120s': 0, over120s: 0 },
+};
+function metricsSnapshot() {
+  return {
+    ...metrics,
+    waitBuckets: { ...metrics.waitBuckets },
+    avgWaitSeconds: metrics.waitSamples ? Math.round((metrics.waitTotalMs / metrics.waitSamples / 1000) * 10) / 10 : null,
+    uptimeSeconds: Math.round(process.uptime()),
+    resetsOnRestart: true,
+    privacy: 'aggregate counters only; no IDs, IPs, usernames or messages stored',
+  };
+}
+function recordWait(client, now) {
+  const waitMs = client.queuedAt ? Math.max(0, now - client.queuedAt) : 0;
+  client.queuedAt = null;
+  metrics.waitSamples += 1; metrics.waitTotalMs += waitMs;
+  const sec = waitMs / 1000;
+  if (sec < 5) metrics.waitBuckets.under5s += 1;
+  else if (sec < 15) metrics.waitBuckets['5to15s'] += 1;
+  else if (sec < 30) metrics.waitBuckets['15to30s'] += 1;
+  else if (sec < 60) metrics.waitBuckets['30to60s'] += 1;
+  else if (sec < 120) metrics.waitBuckets['60to120s'] += 1;
+  else metrics.waitBuckets.over120s += 1;
+}
 
 function sendRaw(client, raw) {
   const ws = client.ws;
@@ -205,14 +238,20 @@ function publicProfile(profile) {
   };
 }
 
-function removeFromQueue(client) {
+function removeFromQueue(client, { matched = false } = {}) {
   const index = queue.indexOf(client);
-  if (index !== -1) queue.splice(index, 1);
+  if (index !== -1) {
+    queue.splice(index, 1);
+    if (!matched) { metrics.queueExitsWithoutMatch += 1; client.queuedAt = null; }
+  }
 }
 
 function pair(a, b) {
-  removeFromQueue(a);
-  removeFromQueue(b);
+  const now = Date.now();
+  metrics.matches += 1; metrics.matchedClients += 2;
+  recordWait(a, now); recordWait(b, now);
+  removeFromQueue(a, { matched: true });
+  removeFromQueue(b, { matched: true });
   a.partner = b;
   b.partner = a;
   const shared = sharedInterests(a, b);
@@ -239,6 +278,7 @@ function enqueue(client, { excludeId = null } = {}) {
     pair(client, best);
   } else {
     client.queuedAt = Date.now();
+    metrics.queueJoins += 1;
     queue.push(client);
     send(client, { type: 'waiting' });
   }
@@ -310,6 +350,10 @@ function handleJoin(client, msg) {
     send(client, { type: 'error', message: 'Please choose a username (2-20 letters, numbers or _).' });
     return;
   }
+  metrics.chatStarts += 1;
+  if (msg.returning === true) metrics.returningChatStarts += 1;
+  else if (msg.returning === false) metrics.firstChatStarts += 1;
+  else metrics.unknownReturningChatStarts += 1;
   // Re-joining while paired/queued starts fresh with the new profile.
   const previousPartnerId = client.partner ? client.partner.id : null;
   unpair(client, 'next');
@@ -1066,8 +1110,8 @@ function seoAdd(path, obj, label){ SEO_PAGES[path] = obj; if(label) SEO_LABELS[p
 
 // Keyword-primary titles/H1s/descriptions (all titles <=60, descs <=160).
 seoSet('/chat-without-login/', {
-  title: "Random Chat Without Login or Registration | Talk-to-someone",
-  desc: "Random chat without login, registration, phone number or email. One click, no app to download: pick a chat name and talk to strangers without signup. 18+.",
+  title: "Free Random Chat Without Login – No Registration",
+  desc: "Start random chat without login in seconds — no registration, email, phone number or app. Pick a chat name and meet a stranger anonymously. Free, 18+.",
   h1: "Random Chat Without Login", crumb: "Random Chat Without Login",
   intro: [
     "This is random chat without login and without registration: there is no account to create, no password to remember and no profile to fill in. You pick a temporary chat name, choose free filters if you want them, and one click pairs you with a stranger who is online now.",
@@ -1605,13 +1649,18 @@ const server = http.createServer((req, res) => {
     req.on('end',()=>{ let data={}; try{data=JSON.parse(body||'{}')}catch{} currentPoll(); const token=typeof data.token==='string'?data.token.slice(0,80):''; const option=Number(data.option); if(token&&Number.isInteger(option)&&option>=0&&option<=2&&!pollVoters.has(token)){pollVoters.add(token);pollVotes[option]+=1;} reply(token&&pollVoters.has(token)); });
     return;
   }
+  if (isRead && urlPath === '/api/metrics') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
+    res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ ok: true, online: clients.size, waiting: queue.length, metrics: metricsSnapshot() }));
+    return;
+  }
   if (isRead && urlPath === '/health') {
     const body = JSON.stringify({
       ok: true,
       online: clients.size,
       waiting: queue.length,
       rooms: (() => { const counts = Object.fromEntries(ROOMS.map((r) => [r, 0])); for (const c of clients) if (c.room in counts) counts[c.room] += 1; return counts; })(),
-      publicRooms: publicRoomsList(), telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN),
+      publicRooms: publicRoomsList(), telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN), metrics: metricsSnapshot(),
     });
     res.writeHead(200, {
       'Content-Type': 'application/json',

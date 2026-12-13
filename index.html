@@ -1013,7 +1013,8 @@ function searchingUI(note){
 }
 function joinQueue(){
   var country=$('country').value,language=$('language').value;
-  var sent=send({type:'join',username:profile.name,gender:genderValue(profile.gender),
+  var returning=false;try{returning=localStorage.getItem('ttsSeenChat')==='1';localStorage.setItem('ttsSeenChat','1')}catch(_){}
+  var sent=send({type:'join',returning:returning,username:profile.name,gender:genderValue(profile.gender),
     wantGender:want==='Anyone'?'anyone':genderValue(want),interests:interests.slice(),
     language:language==='Any language'?'':language,country:country==='Anywhere'?'':country,avatar:profile.avatar,avatarColor:profile.avatarColor});
   joinPending=!sent;
