@@ -1104,7 +1104,7 @@ seoEnrich('/safety/',[
 // 7 -> /video-chat/ ; 8 -> /text-chat-with-strangers/ ;
 // 9 -> /omegle-alternative/ ; 12 -> /group-chat/ ; 14 -> /india-chat/ ;
 // 15 -> /talk-to-strangers/ . Homepage only supports with anchors.
-const SEO_LANG_ALT = [['en','https://talk-to-someone.onrender.com/'],['hi','https://talk-to-someone.onrender.com/hi/'],['es','https://talk-to-someone.onrender.com/es/'],['pt','https://talk-to-someone.onrender.com/pt/'],['id','https://talk-to-someone.onrender.com/id/'],['x-default','https://talk-to-someone.onrender.com/']];
+const SEO_LANG_ALT = [['en','https://talk-to-someone.onrender.com/'],['hi','https://talk-to-someone.onrender.com/hi/'],['es','https://talk-to-someone.onrender.com/es/'],['pt','https://talk-to-someone.onrender.com/pt/'],['id','https://talk-to-someone.onrender.com/id/'],['ms-MY','https://talk-to-someone.onrender.com/ms/'],['x-default','https://talk-to-someone.onrender.com/']];
 function seoSet(path, obj){ if(SEO_PAGES[path]) Object.assign(SEO_PAGES[path], obj); }
 function seoAdd(path, obj, label){ SEO_PAGES[path] = obj; if(label) SEO_LABELS[path.replace(/^\//,'').replace(/\/$/,'')] = label; }
 
@@ -1559,10 +1559,37 @@ seoAdd('/id/', {
   ctx: [["Kenalan dengan orang dari negara lain di ", "/international-chat/", "international chat with strangers", " (dalam Bahasa Inggris)."],["Aturan komunitas ada di ", "/community-guidelines/", "community guidelines", "."]]
 }, "Chat acak Bahasa Indonesia");
 
+// ---- Malay page: measured Malaysia impressions pos2.5 in GSC 12Dec; native MY copy, honest worldwide matching ----
+seoAdd('/ms/', {
+  lang: 'ms', alt: SEO_LANG_ALT, cta: "Mula bersembang percuma",
+  title: "Chat rawak tanpa login | Talk-to-someone",
+  desc: "Sembang anonim dengan orang baharu tanpa akaun, e-mel atau nombor telefon. Percuma, terus dalam pelayar, penapis percuma. 18+ sahaja.",
+  h1: "Sembang dengan orang baharu, tanpa perlu login", crumb: "Chat rawak Bahasa Melayu",
+  intro: [
+    "Kadang-kadang kita cuma mahu berbual dengan seseorang yang baharu. Di sini anda boleh memulakan sembang rawak secara anonim tanpa membuat akaun atau berkongsi nombor telefon: tekan mula, bertegur sapa, dan tekan seterusnya bila-bila masa.",
+    "Tiada aplikasi untuk dimuat turun dan tiada kata laluan untuk diingati. Mesej dihantar secara langsung dan tidak disimpan di pelayan, jadi perbualan tamat apabila anda menutup tab."
+  ],
+  how: ["Tekan Start Random Chat di halaman utama.", "Buat nama sembang sementara dan pilih Malaysia serta Bahasa Melayu pada penapis.", "Berbual satu lawan satu melalui teks; video hanya jika kedua-duanya bersetuju."],
+  fh: "Cara sembang anonim ini berfungsi",
+  fp: [
+    "Penapis jantina, negara, bahasa dan minat semuanya percuma. Penapis ialah pilihan, bukan tembok: jika tiada yang sepadan dalam masa kira-kira sepuluh saat, anda akan dihubungkan dengan sesiapa yang sedang menunggu supaya tidak tersekat di skrin carian.",
+    "Nota jujur: butang dalam aplikasi masih dalam Bahasa Inggeris, tetapi perbualan boleh sepenuhnya dalam Bahasa Melayu, English atau Manglish, dan butang terjemahan di bawah mesej membantu jika pasangan anda menulis dalam bahasa lain. Padanan dibuat secara rawak di seluruh dunia dan tidak menjamin pengguna dari Malaysia.",
+    "Berbual dengan selamat: jangan kongsi nama penuh, nombor IC, alamat, kata laluan, kod OTP/TAC atau butiran bank, jangan pindahkan wang kepada orang yang baru dikenali, dan gunakan Block atau Report untuk sesiapa yang kasar. Layanan ini untuk orang dewasa 18 tahun ke atas sahaja."
+  ],
+  faq: [
+    ["Adakah saya perlu login untuk bersembang?", "Tidak. Anda tidak perlu akaun, e-mel atau nombor telefon; cukup nama sembang sementara."],
+    ["Adakah chat rawak ini percuma?", "Ya. Padanan, penapis, bilik kumpulan dan video semuanya percuma tanpa daftar."],
+    ["Bolehkah saya bersembang dengan orang Malaysia sahaja?", "Pilih Malaysia dan Bahasa Melayu pada penapis untuk mengutamakan mereka. Jika tiada yang dalam talian dalam sepuluh saat, padanan diperluas ke seluruh dunia."],
+    ["Perlukah saya menyalakan kamera?", "Tidak. Semuanya bermula dengan teks anonim; video hanya bermula jika kedua-duanya bersetuju."]
+  ],
+  rel: ['international-chat','anonymous-chat','chat-without-login','safety'],
+  ctx: [["Kenalan dengan orang dari negara lain di ", "/international-chat/", "international chat with strangers", " (dalam Bahasa Inggeris)."],["Peraturan komuniti ada di ", "/community-guidelines/", "community guidelines", "."]]
+}, "Chat rawak Bahasa Melayu");
+
 function seoPage(path,p){
   const url='https://talk-to-someone.onrender.com'+path;
   const lang=p.lang||'en';
-  const locale={en:'en_IN',hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID'}[lang]||'en_IN';
+  const locale={en:'en_IN',hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY'}[lang]||'en_IN';
   const altLinks=p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):'';
   const ctx=(p.ctx||[]).map(c=>'<p>'+seoEsc(c[0])+'<a href="'+c[1]+'">'+seoEsc(c[2])+'</a>'+seoEsc(c[3])+'</p>').join('');
   const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
@@ -1590,7 +1617,7 @@ function seoPage(path,p){
   +'<h2>'+seoEsc(p.fh)+'</h2>'+fp+table+blogList+ctx+faq
   +'<div class="card"><h2>Related pages</h2><ul>'+rel+'</ul></div>'
   +'<p>Adults 18+ only. Never share personal information with strangers.</p></main>'
-  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to random people online</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/community-guidelines/">Community guidelines</a> · <a href="/bored-chat/">Bored chat</a> · <a href="/international-chat/">International chat</a> · <a href="/meet-new-people-online/">Meet new people</a> · <a href="/ai-friend/">AI Friend</a> · <a href="/blog/">Blog</a> · <a href="/" hreflang="en">English</a> · <a href="/hi/" hreflang="hi">\u0939\u093f\u0928\u094d\u0926\u0940</a> · <a href="/es/" hreflang="es">Espa\u00f1ol</a> · <a href="/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/pt/" hreflang="pt">Portugu\u00eas</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
+  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to random people online</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/community-guidelines/">Community guidelines</a> · <a href="/bored-chat/">Bored chat</a> · <a href="/international-chat/">International chat</a> · <a href="/meet-new-people-online/">Meet new people</a> · <a href="/ai-friend/">AI Friend</a> · <a href="/blog/">Blog</a> · <a href="/" hreflang="en">English</a> · <a href="/hi/" hreflang="hi">\u0939\u093f\u0928\u094d\u0926\u0940</a> · <a href="/es/" hreflang="es">Espa\u00f1ol</a> · <a href="/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/pt/" hreflang="pt">Portugu\u00eas</a> · <a href="/ms/" hreflang="ms-MY">Bahasa Melayu</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
 }
 
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
