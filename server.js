@@ -687,13 +687,18 @@ function handleReaction(client, msg) {
 }
 function handleGame(client, msg) {
   if (!client.partner) return;
-  if (!['ttt','rps'].includes(msg.game)) return;
+  if (!['ttt','rps','chess','checkers'].includes(msg.game)) return;
   if (!['invite','accept','move','choice','reset'].includes(msg.action)) return;
   const payload = { type: 'game', game: msg.game, action: msg.action };
   if (msg.action === 'move') {
     const cell = Number(msg.cell);
     if (!Number.isInteger(cell) || cell < 0 || cell > 8) return;
     payload.cell = cell;
+  }
+  if ((msg.game === 'chess' || msg.game === 'checkers') && msg.action === 'move') {
+    const from = Number(msg.from), to = Number(msg.to);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from > 63 || to < 0 || to > 63) return;
+    payload.from = from; payload.to = to;
   }
   if (msg.action === 'choice') {
     if (!['rock','paper','scissors'].includes(msg.choice)) return;
@@ -1106,7 +1111,7 @@ seoEnrich('/safety/',[
 // 7 -> /video-chat/ ; 8 -> /text-chat-with-strangers/ ;
 // 9 -> /omegle-alternative/ ; 12 -> /group-chat/ ; 14 -> /india-chat/ ;
 // 15 -> /talk-to-strangers/ . Homepage only supports with anchors.
-const SEO_LANG_ALT = [['en','https://talk-to-someone.onrender.com/'],['hi','https://talk-to-someone.onrender.com/hi/'],['es','https://talk-to-someone.onrender.com/es/'],['pt','https://talk-to-someone.onrender.com/pt/'],['id','https://talk-to-someone.onrender.com/id/'],['ms-MY','https://talk-to-someone.onrender.com/ms/'],['x-default','https://talk-to-someone.onrender.com/']];
+const SEO_LANG_ALT = [['en','https://talk-to-someone.onrender.com/'],['hi','https://talk-to-someone.onrender.com/hi/'],['es','https://talk-to-someone.onrender.com/es/'],['pt','https://talk-to-someone.onrender.com/pt/'],['id','https://talk-to-someone.onrender.com/id/'],['ms-MY','https://talk-to-someone.onrender.com/ms/'],['fil','https://talk-to-someone.onrender.com/fil/'],['bn','https://talk-to-someone.onrender.com/bn/'],['ur','https://talk-to-someone.onrender.com/ur/'],['x-default','https://talk-to-someone.onrender.com/']];
 function seoSet(path, obj){ if(SEO_PAGES[path]) Object.assign(SEO_PAGES[path], obj); }
 function seoAdd(path, obj, label){ SEO_PAGES[path] = obj; if(label) SEO_LABELS[path.replace(/^\//,'').replace(/\/$/,'')] = label; }
 
@@ -1597,7 +1602,7 @@ const WORLD_COUNTRIES=[["Afghanistan", "🇦🇫", "Asia", "Kabul", "Pashto, Dar
 function worldCards(){
  return WORLD_COUNTRIES.map(c=>{
   const chat=c[7]?'/?start=1&country='+encodeURIComponent(c[7]):'/?start=1';
-  const hub=c[6]?'<p><a href="'+c[6]+'">Explore '+seoEsc(c[0])+' hub →</a></p>':'';
+  const hub='<p><a href="/world/'+(c[6]?c[6].replace('/world/','').replace(/\//g,''):worldSlug(c[0]))+'/">Explore '+seoEsc(c[0])+' hub →</a></p>';
   return '<article class="tile" data-continent="'+seoEsc(c[2])+'" data-search="'+seoEsc((c[0]+' '+c[2]+' '+c[3]+' '+c[4]).toLowerCase())+'"><h3>'+c[1]+' '+seoEsc(c[0])+'</h3><p>'+seoEsc(c[2])+' · Capital: '+seoEsc(c[3])+'<br>Languages: '+seoEsc(c[4])+'<br>Time: '+seoEsc(c[5])+'</p>'+hub+'<p><a href="'+chat+'">Chat with a '+seoEsc(c[0])+' preference →</a></p></article>';
  }).join('');
 }
@@ -1809,10 +1814,252 @@ document.getElementById("phLang").onchange=ph;ph();
 })();</script>`;}})();
 // Safety Guardian strengthening: scam/phishing/personal-info masking + multilingual words
 
+
+// ---- PROJECT INFINITY Wave 3 (13 Dec 2026) ----
+// Quality gate: curated hubs below are indexable (in sitemap). Every other
+// country/territory gets a discovery hub served noindex,follow (not in
+// sitemap) until it has enough unique data to pass the gate.
+const WAVE3_HUBS=[
+['italy','Italy','🇮🇹','Rome','Italian','UTC+1/+2','Italy','English','Italian conversations are expressive: food, football, art, cinema, fashion and family culture. A friendly ciao and interest in regional food open doors.','Rome, Milan, Naples, Turin, Florence, Bologna, Venice, Genoa, Palermo and Bari each have distinct food and dialect pride.','/communities/food/','Food community','Regions: Piedmont, Lombardy, Veneto, Emilia-Romagna, Tuscany, Lazio, Campania, Puglia, Sicily, Sardinia and 10 more.'],
+['netherlands','Netherlands','🇳🇱','Amsterdam','Dutch, English','UTC+1/+2','Netherlands','English','Dutch chat is direct and English-friendly: cycling, football, design, tech and canals. Straightforward questions are appreciated.','Amsterdam, Rotterdam, The Hague, Utrecht, Eindhoven, Groningen, Maastricht and Haarlem.','/communities/technology/','Technology community','Provinces: North Holland, South Holland, Utrecht, Gelderland, North Brabant, Limburg, Friesland, Groningen, Drenthe, Overijssel, Flevoland, Zeeland.'],
+['poland','Poland','🇵🇱','Warsaw','Polish','UTC+1/+2','Poland','English','Polish conversations cover history, football, gaming, food and strong family traditions. English practice is common among younger people.','Warsaw, Kraków, Łódź, Wrocław, Poznań, Gdańsk, Szczecin, Lublin and Katowice.','/communities/gaming/','Gaming community','Voivodeships include Masovian, Lesser Poland, Greater Poland, Lower Silesian, Pomeranian, Silesian, Łódź and 9 more.'],
+['turkey','Turkey','🇹🇷','Ankara','Turkish','UTC+3','Turkey','English','Turkish chat is hospitable: tea culture, football, food, history and TV dramas. A polite merhaba goes far.','Istanbul, Ankara, İzmir, Bursa, Antalya, Adana, Konya, Gaziantep and Trabzon.','/communities/food/','Food community','Regions: Marmara, Aegean, Mediterranean, Central Anatolia, Black Sea, Eastern Anatolia, Southeastern Anatolia.'],
+['egypt','Egypt','🇪🇬','Cairo','Arabic','UTC+2','Egypt','English','Egyptian conversations bring football, cinema, humour, history and food. Arabic practice with Egyptian dialect is a great topic.','Cairo, Alexandria, Giza, Port Said, Suez, Luxor, Aswan, Mansoura and Tanta.','/communities/movies/','Movies community','Governorates include Cairo, Giza, Alexandria, Dakahlia, Red Sea, Beheira, Faiyum, Gharbia, Ismailia, Menofia, Minya, Qalyubia and more.'],
+['south-africa','South Africa','🇿🇦','Pretoria','English, Zulu, Xhosa, Afrikaans and more','UTC+2','South Africa','English','South African chat is diverse and sporty: rugby, football, music, braai culture and many languages in one country.','Johannesburg, Cape Town, Durban, Pretoria, Gqeberha, Bloemfontein, East London and Polokwane.','/communities/football/','Football community','Provinces: Gauteng, KwaZulu-Natal, Western Cape, Eastern Cape, Limpopo, Mpumalanga, North West, Free State, Northern Cape.'],
+['kenya','Kenya','🇰🇪','Nairobi','English, Swahili','UTC+3','Kenya','English','Kenyan conversations cover athletics, football, tech startups, music and safari stories in English and Swahili.','Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Malindi and Kitale.','/communities/technology/','Technology community','Counties include Nairobi, Mombasa, Kisumu, Nakuru, Kiambu, Machakos, Kakamega, Bungoma and 39 more.'],
+['ghana','Ghana','🇬🇭','Accra','English','UTC+0','Ghana','English','Ghanaian chat is warm: football, Afrobeats, food, festivals and humour in English and local languages.','Accra, Kumasi, Tamale, Takoradi, Ashaiman, Sunyani, Cape Coast and Tema.','/communities/music/','Music community','Regions include Greater Accra, Ashanti, Northern, Western, Eastern, Volta, Central, Bono and more.'],
+['chile','Chile','🇨🇱','Santiago','Spanish','UTC-4/-3','Chile','Spanish','Chilean conversations span mountains to desert: football, food, wine regions, earthquakes humour and Spanish practice.','Santiago, Valparaíso, Concepción, La Serena, Antofagasta, Temuco, Rancagua and Iquique.','/communities/travel/','Travel community','Regions include Arica, Tarapacá, Antofagasta, Atacama, Coquimbo, Valparaíso, Santiago, Biobío, Araucanía, Los Lagos and Magallanes.'],
+['colombia','Colombia','🇨🇴','Bogotá','Spanish','UTC-5','Colombia','Spanish','Colombian chat is joyful: music, coffee, football, food and regional accents. Spanish practice with friendly corrections.','Bogotá, Medellín, Cali, Barranquilla, Cartagena, Bucaramanga, Pereira and Santa Marta.','/communities/music/','Music community','Departments include Antioquia, Valle del Cauca, Cundinamarca, Atlántico, Santander, Bolívar, Nariño, Tolima and more.'],
+['peru','Peru','🇵🇪','Lima','Spanish, Quechua','UTC-5','Peru','Spanish','Peruvian conversations celebrate food, history, mountains and football. Ask about ceviche and Machu Picchu stories.','Lima, Arequipa, Trujillo, Chiclayo, Piura, Cusco, Iquitos and Huancayo.','/communities/food/','Food community','Regions include Lima, Arequipa, Cusco, Piura, La Libertad, Lambayeque, Junín, Puno, Loreto and more.'],
+['new-zealand','New Zealand','🇳🇿','Wellington','English, Māori','UTC+12/+13','New Zealand','English','Kiwi chat is relaxed: rugby, nature, films, Māori culture and humour. Time zones mean chats often cross days.','Auckland, Wellington, Christchurch, Hamilton, Tauranga, Dunedin, Palmerston North and Nelson.','/communities/travel/','Travel community','Regions include Auckland, Waikato, Bay of Plenty, Wellington, Canterbury, Otago, Northland, Manawatū-Whanganui and more.'],
+['ireland','Ireland','🇮🇪','Dublin','English, Irish','UTC+0/+1','Ireland','English','Irish conversations are witty: music, pubs culture, football, literature and storytelling.','Dublin, Cork, Limerick, Galway, Waterford, Drogheda, Dundalk and Swords.','/communities/books/','Books community','Provinces: Leinster, Munster, Connacht, Ulster. Cities and counties from Dublin to Donegal.'],
+['sweden','Sweden','🇸🇪','Stockholm','Swedish, English','UTC+1/+2','Sweden','English','Swedish chat is English-friendly: design, tech, music, nature and fika coffee culture.','Stockholm, Gothenburg, Malmö, Uppsala, Västerås, Örebro, Linköping and Helsingborg.','/communities/technology/','Technology community','Counties include Stockholm, Västra Götaland, Skåne, Östergötland, Uppsala, Jönköping and more.'],
+['norway','Norway','🇳🇴','Oslo','Norwegian, English','UTC+1/+2','Norway','English','Norwegian conversations cover fjords, winter sports, oil-and-tech work, music and English practice.','Oslo, Bergen, Trondheim, Stavanger, Drammen, Kristiansand, Tromsø and Ålesund.','/communities/travel/','Travel community','Counties include Oslo, Viken, Vestland, Rogaland, Trøndelag, Innlandet, Troms and Finnmark and more.'],
+['denmark','Denmark','🇩🇰','Copenhagen','Danish, English','UTC+1/+2','Denmark','English','Danish chat brings hygge, cycling, design, football and strong English skills.','Copenhagen, Aarhus, Odense, Aalborg, Esbjerg, Randers, Kolding and Horsens.','/communities/travel/','Travel community','Regions: Capital, Zealand, Southern Denmark, Central Denmark, North Denmark.'],
+['finland','Finland','🇫🇮','Helsinki','Finnish, Swedish, English','UTC+2/+3','Finland','English','Finnish conversations value calm honesty: sauna, lakes, gaming, tech and winter light.','Helsinki, Espoo, Tampere, Vantaa, Oulu, Turku, Jyväskylä and Lahti.','/communities/gaming/','Gaming community','Regions include Uusimaa, Pirkanmaa, Southwest Finland, North Ostrobothnia, Central Finland, Lapland and more.'],
+['switzerland','Switzerland','🇨🇭','Bern','German, French, Italian','UTC+1/+2','Switzerland','English','Swiss chat crosses four language cultures: mountains, trains, chocolate, banking tech and multilingual life.','Zurich, Geneva, Basel, Lausanne, Bern, Winterthur, Lucerne and St. Gallen.','/communities/travel/','Travel community','Cantons include Zurich, Bern, Lucerne, Geneva, Vaud, Aargau, St. Gallen, Ticino, Valais and more.'],
+['austria','Austria','🇦🇹','Vienna','German','UTC+1/+2','Austria','English','Austrian conversations bring classical music, coffee houses, Alps, football and German practice.','Vienna, Graz, Linz, Salzburg, Innsbruck, Klagenfurt, Villach and Wels.','/communities/music/','Music community','States: Vienna, Lower Austria, Upper Austria, Styria, Tyrol, Carinthia, Salzburg, Vorarlberg, Burgenland.'],
+['belgium','Belgium','🇧🇪','Brussels','Dutch, French, German','UTC+1/+2','Belgium','English','Belgian chat mixes Dutch and French cultures: chocolate, beer traditions, football, comics and EU life.','Brussels, Antwerp, Ghent, Charleroi, Liège, Bruges, Namur and Leuven.','/communities/food/','Food community','Regions: Flanders, Wallonia, Brussels-Capital.'],
+['portugal','Portugal','🇵🇹','Lisbon','Portuguese','UTC+0/+1','Portugal','Portuguese','Portuguese conversations are warm: football, fado music, seafood, surf and Brazilian-vs-European Portuguese differences.','Lisbon, Porto, Vila Nova de Gaia, Amadora, Braga, Coimbra, Funchal and Setúbal.','/communities/football/','Football community','Districts include Lisbon, Porto, Braga, Coimbra, Aveiro, Faro, Setúbal, Leiria and more, plus Madeira and Azores.'],
+['greece','Greece','🇬🇷','Athens','Greek','UTC+2/+3','Greece','English','Greek chat celebrates food, islands, history, football and family gatherings. A friendly yassou starts well.','Athens, Thessaloniki, Patras, Heraklion, Larissa, Volos, Ioannina and Chania.','/communities/travel/','Travel community','Regions include Attica, Central Macedonia, Crete, Thessaly, Peloponnese, Epirus, South Aegean and more.'],
+['czechia','Czechia','🇨🇿','Prague','Czech','UTC+1/+2','Czechia','English','Czech conversations cover beer culture, castles, ice hockey, gaming and Prague life.','Prague, Brno, Ostrava, Plzeň, Liberec, Olomouc, České Budějovice and Hradec Králové.','/communities/gaming/','Gaming community','Regions include Prague, Central Bohemian, South Moravian, Moravian-Silesian, Ústí, Plzeň and more.'],
+['romania','Romania','🇷🇴','Bucharest','Romanian','UTC+2/+3','Romania','English','Romanian chat brings Dracula jokes aside: food, mountains, IT work, music and Latin-language pride.','Bucharest, Cluj-Napoca, Timișoara, Iași, Constanța, Craiova, Brașov and Galați.','/communities/technology/','Technology community','Counties include Bucharest, Cluj, Timiș, Iași, Constanța, Dolj, Brașov, Prahova and more.'],
+['ukraine','Ukraine','🇺🇦','Kyiv','Ukrainian','UTC+2/+3','Ukraine','English','Ukrainian conversations show resilience: language, music, IT, food and hope. Be sensitive about the war and follow their lead.','Kyiv, Kharkiv, Odesa, Dnipro, Donetsk, Zaporizhzhia, Lviv, Kryvyi Rih and Mykolaiv.','/communities/technology/','Technology community','Oblasts include Kyiv, Kharkiv, Odesa, Dnipropetrovsk, Lviv, Zaporizhzhia, Vinnytsia, Poltava and more.'],
+['iraq','Iraq','🇮🇶','Baghdad','Arabic, Kurdish','UTC+3','Iraq','English','Iraqi chat covers history, poetry, football, food and Arabic or Kurdish language practice. Respectful topics work best.','Baghdad, Basra, Mosul, Erbil, Kirkuk, Najaf, Karbala and Sulaymaniyah.','/communities/books/','Books community','Governorates include Baghdad, Basra, Nineveh, Erbil, Kirkuk, Najaf, Karbala, Sulaymaniyah and more.'],
+['saudi-arabia','Saudi Arabia','🇸🇦','Riyadh','Arabic','UTC+3','Saudi Arabia','English','Saudi conversations cover football, business, desert travel, food and Arabic practice with many expatriate cultures.','Riyadh, Jeddah, Mecca, Medina, Dammam, Khobar, Taif and Tabuk.','/communities/football/','Football community','Regions: Riyadh, Makkah, Madinah, Eastern Province, Asir, Tabuk, Hail, Qassim, Jazan, Najran, Al-Baha, Al-Jawf, Northern Borders.'],
+['qatar','Qatar','🇶🇦','Doha','Arabic, English','UTC+3','Qatar','English','Qatari chat is international: World Cup memories, business, food and expatriate life in English and Arabic.','Doha, Al Rayyan, Al Wakrah, Al Khor, Lusail, Mesaieed and Dukhan.','/communities/football/','Football community','Municipalities include Doha, Al Rayyan, Al Wakrah, Al Khor, Umm Salal, Al Shamal, Al Daayen, Al Shahaniya.'],
+['kuwait','Kuwait','🇰🇼','Kuwait City','Arabic, English','UTC+3','Kuwait','English','Kuwaiti conversations bring food, football, business and Gulf culture in Arabic and English.','Kuwait City, Al Ahmadi, Hawalli, Farwaniya, Jahra and Fahaheel.','/communities/food/','Food community','Governorates: Capital, Hawalli, Farwaniya, Mubarak Al-Kabeer, Ahmadi, Jahra.'],
+['oman','Oman','🇴🇲','Muscat','Arabic','UTC+4','Oman','English','Omani chat is calm and hospitable: mountains, wadis, frankincense, football and Arabic practice.','Muscat, Salalah, Sohar, Nizwa, Sur, Ibri, Rustaq and Khasab.','/communities/travel/','Travel community','Governorates include Muscat, Dhofar, Musandam, Al Batinah North/South, Ad Dakhiliyah, Ash Sharqiyah North/South and more.'],
+['myanmar','Myanmar','🇲🇲','Naypyidaw','Burmese','UTC+6:30','Myanmar','English','Myanmar conversations cover food, festivals, football and many ethnic cultures. Be sensitive about politics and safety.','Yangon, Mandalay, Naypyidaw, Mawlamyine, Bago, Pathein, Monywa and Taunggyi.','/communities/food/','Food community','States/regions include Yangon, Mandalay, Sagaing, Bago, Ayeyarwady, Shan, Kachin, Kayin, Mon and more.'],
+['cambodia','Cambodia','🇰🇭','Phnom Penh','Khmer','UTC+7','Cambodia','English','Cambodian chat brings Angkor stories, food, football and Khmer language practice with warm hospitality.','Phnom Penh, Siem Reap, Battambang, Sihanoukville, Kampong Cham, Krong Poi Pet and Takeo.','/communities/travel/','Travel community','Provinces include Phnom Penh, Siem Reap, Battambang, Kampong Cham, Kandal, Takeo, Prey Veng and more.'],
+['laos','Laos','🇱🇦','Vientiane','Lao','UTC+7','Laos','English','Lao conversations are relaxed: Mekong life, food, temples, football and language practice.','Vientiane, Luang Prabang, Savannakhet, Pakse, Thakhek, Xam Neua and Phonsavan.','/communities/travel/','Travel community','Provinces include Vientiane, Luang Prabang, Savannakhet, Champasak, Khammouane, Xiangkhouang and more.'],
+['china','China','🇨🇳','Beijing','Mandarin and regional languages','UTC+8','China','English','Chinese conversations cover food, tech, films, language practice and huge regional diversity. Note: access from mainland China may be restricted by local rules.','Beijing, Shanghai, Guangzhou, Shenzhen, Chengdu, Chongqing, Wuhan, Xi’an, Hangzhou and Nanjing.','/communities/technology/','Technology community','Provinces/municipalities include Beijing, Shanghai, Guangdong, Sichuan, Jiangsu, Zhejiang, Shandong, Henan, Hubei, Hunan and more.'],
+['russia','Russia','🇷🇺','Moscow','Russian','UTC+2 to +12','Russia','English','Russian chat spans eleven time zones: literature, winter, space, football and language practice. Keep politics respectful and follow their lead.','Moscow, Saint Petersburg, Novosibirsk, Yekaterinburg, Kazan, Nizhny Novgorod, Chelyabinsk, Samara and Omsk.','/communities/books/','Books community','Federal districts: Central, Northwestern, Southern, North Caucasian, Volga, Ural, Siberian, Far Eastern.']
+];
+WAVE3_HUBS.forEach(function(c){COUNTRY_HUBS.push(c);seoAdd('/world/'+c[0]+'/',{title:('Chat With People in '+c[1]+' | Talk-to-someone').slice(0,60),desc:('Explore '+c[1]+' culture, languages, cities and topics, then start free anonymous chat with a '+c[1]+' preference. No login. Adults 18+.').slice(0,160),h1:'Chat with people in '+c[1]+' '+c[2],crumb:c[1],intro:[c[8],'Capital: '+c[3]+'. Main languages: '+c[4]+'. Time zone: '+c[5]+'. Prefer '+c[1]+' in free filters; matching widens after about ten seconds if nobody suitable waits, so no person from '+c[1]+' is promised online now.'],how:['Tap Start chatting.','Country and language preferences are prefilled where supported.','Invent a chat name, confirm 18+, say hello.'],fh:'Regions, cities and topics',fp:[c[9],c[12],'Safety: temporary name only, never share address, phone, passwords, OTP or money; Next, Block, Report for abuse or scams. Adults 18+.'],faq:[['Can I chat only with '+c[1]+'?','Prefer it free; matching widens if nobody suitable waits.'],['Account needed?','No login, email, phone or app.'],['Location shown?','No, country is a voluntary preference only, never precise location.']],rel:['world','international-chat','communities','safety'],ctaHref:'/?start=1&country='+encodeURIComponent(c[6])+'&language='+encodeURIComponent(c[7]),extra:'<div class="card"><h2>Continue exploring</h2><p><a href="'+c[10]+'">'+seoEsc(c[11])+'</a> · <a href="/world/">All countries</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a></p></div>'},c[1]+' hub');});
+// Named major cities per hub country (actual count exported for dashboard/health)
+const WORLD_CITIES={
+india:'Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Jaipur, Lucknow, Kochi, Indore',
+malaysia:'Kuala Lumpur, George Town, Johor Bahru, Ipoh, Kuching, Kota Kinabalu, Shah Alam, Malacca City',
+indonesia:'Jakarta, Surabaya, Bandung, Medan, Semarang, Makassar, Palembang, Tangerang',
+brazil:'São Paulo, Rio de Janeiro, Brasília, Salvador, Fortaleza, Belo Horizonte, Manaus, Curitiba',
+spain:'Madrid, Barcelona, Valencia, Seville, Zaragoza, Málaga, Murcia, Palma',
+'united-states':'New York, Los Angeles, Chicago, Houston, Phoenix, Philadelphia, San Antonio, San Diego',
+'united-kingdom':'London, Birmingham, Manchester, Glasgow, Liverpool, Leeds, Edinburgh, Cardiff',
+japan:'Tokyo, Yokohama, Osaka, Nagoya, Sapporo, Fukuoka, Kyoto, Kobe',
+'south-korea':'Seoul, Busan, Incheon, Daegu, Daejeon, Gwangju, Suwon, Ulsan',
+philippines:'Manila, Quezon City, Davao, Cebu City, Zamboanga, Taguig, Antipolo, Pasig',
+germany:'Berlin, Hamburg, Munich, Cologne, Frankfurt, Stuttgart, Düsseldorf, Leipzig',
+france:'Paris, Marseille, Lyon, Toulouse, Nice, Nantes, Montpellier, Strasbourg',
+canada:'Toronto, Montreal, Vancouver, Calgary, Edmonton, Ottawa, Winnipeg, Quebec City',
+australia:'Sydney, Melbourne, Brisbane, Perth, Adelaide, Gold Coast, Canberra, Newcastle',
+mexico:'Mexico City, Guadalajara, Monterrey, Puebla, Tijuana, León, Juárez, Zapopan',
+argentina:'Buenos Aires, Córdoba, Rosario, Mendoza, La Plata, Mar del Plata, Salta, Santa Fe',
+nigeria:'Lagos, Kano, Ibadan, Abuja, Port Harcourt, Benin City, Maiduguri, Zaria',
+pakistan:'Karachi, Lahore, Faisalabad, Rawalpindi, Gujranwala, Peshawar, Multan, Hyderabad',
+bangladesh:'Dhaka, Chattogram, Khulna, Rajshahi, Sylhet, Barishal, Rangpur, Cumilla',
+nepal:'Kathmandu, Pokhara, Lalitpur, Bharatpur, Biratnagar, Birgunj, Dharan, Butwal',
+'sri-lanka':'Colombo, Dehiwala-Mount Lavinia, Moratuwa, Sri Jayawardenepura Kotte, Negombo, Kandy, Kalmunai, Vavuniya',
+uae:'Dubai, Abu Dhabi, Sharjah, Al Ain, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain',
+singapore:'Singapore, Jurong, Woodlands, Tampines, Yishun, Hougang, Sengkang, Bedok',
+thailand:'Bangkok, Nonthaburi, Pak Kret, Hat Yai, Chiang Mai, Surat Thani, Udon Thani, Nakhon Ratchasima',
+vietnam:'Ho Chi Minh City, Hanoi, Da Nang, Hai Phong, Can Tho, Bien Hoa, Hue, Nha Trang'};
+WAVE3_HUBS.forEach(function(c){WORLD_CITIES[c[0]]=c[9].replace(/\.$/,'');});
+let WORLD_CITY_COUNT=0;
+Object.keys(WORLD_CITIES).forEach(function(k){WORLD_CITY_COUNT+=WORLD_CITIES[k].split(',').length;var p=SEO_PAGES['/world/'+k+'/'];if(p&&!p._cities){p._cities=1;p.fp=(p.fp||[]).concat(['Major cities to talk about: '+WORLD_CITIES[k]+'. City names are conversation topics only; never share your exact address or live location.']);}});
+// Discovery hubs for all remaining countries/territories (noindex gate)
+function worldSlug(name){return name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+const HUB_SLUGS=new Set(COUNTRY_HUBS.map(c=>c[0]));
+const DISCOVERY_HUBS={};
+WORLD_COUNTRIES.forEach(function(c){var slug=c[6]?c[6].replace('/world/','').replace(/\//g,''):worldSlug(c[0]);if(HUB_SLUGS.has(slug))return;if(DISCOVERY_HUBS[slug])slug=slug+'-'+worldSlug(c[2]);DISCOVERY_HUBS[slug]=c;});
+// Filipino language page (Taglish, native-quality draft)
+seoAdd('/fil/',{lang:'fil',alt:SEO_LANG_ALT,cta:'Simulan ang libreng chat',
+title:'Random chat libre, walang login | Talk-to-someone',
+desc:'Mag-random chat nang libre at anonymous sa mga stranger. Walang login, email o phone number. Isang click, usap agad. Adults 18+.',
+h1:'Random chat sa mga stranger',crumb:'Random chat sa Filipino',
+intro:['Madaling makipag-usap sa mga bagong tao dito: ipa-pair ka ng Talk-to-someone one-to-one sa taong online ngayon, libre at anonymous, walang account na kailangan. Puwedeng Tagalog, English o Taglish ang usapan.','Hindi kami humihingi ng email, phone number o password, at walang app na ida-download: sa browser lang ng phone o computer. Ang messages ay nire-relay nang live at hindi sine-save sa server.'],
+how:['Pindutin ang Start Random Chat sa homepage.','Gumawa ng chat name at piliin ang Philippines at Filipino o English.','Makipag-usap one-to-one sa text; video lang kung pareho kayong pumayag.'],
+fh:'Paano gumagana ang anonymous chat',
+fp:['Libre ang filters: gender, country, language at interests. Preference lang ang filter, hindi pader: kung walang match sa loob ng mga sampung segundo, ikokonekta ka sa sinumang naghihintay para hindi ka ma-stuck.','Honest note: English pa ang buttons ng app, pero puwedeng buong Tagalog o Taglish ang conversation, at may translate button sa ilalim ng messages.','Safety: chat name lang ang gamitin, huwag ibahagi ang totoong pangalan, address, phone, password o pera, at gamitin ang Block o Report sa bastos. Adults 18+ lang.'],
+faq:[['Libre ba talaga ang random chat?','Oo. Libre ang matching, filters, group rooms at video, walang sign-up.'],['Kailangan ba ng email o phone?','Hindi. Temporary chat name lang; walang email, phone o app download.'],['Puwede bang Filipino lang ang kausap?','Piliin ang Philippines at Filipino para unahin sila; kung walang online, lalawak ang matching sa buong mundo.'],['Kailangan bang buksan ang camera?','Hindi. Text muna palagi; video lang kung pareho kayong pumayag.']],
+rel:['international-chat','anonymous-chat','chat-without-login','safety'],
+ctx:[['Makipag-usap sa ibang bansa sa ','/international-chat/','international chat',' (English).'],['Basahin ang ','/community-guidelines/','community guidelines','.']]},'Random chat sa Filipino');
+// Bengali language page
+seoAdd('/bn/',{lang:'bn',alt:SEO_LANG_ALT,cta:'ফ্রি চ্যাট শুরু করুন',
+title:'ফ্রি র‍্যান্ডম চ্যাট, লগইন ছাড়া | Talk-to-someone',
+desc:'অপরিচিতদের সঙ্গে ফ্রি ও অ্যানোনিমাস র‍্যান্ডম চ্যাট করুন। লগইন, ইমেল বা ফোন নম্বর লাগবে না। এক ক্লিকেই কথা। ১৮+।',
+h1:'অপরিচিতদের সঙ্গে র‍্যান্ডম চ্যাট',crumb:'বাংলা র‍্যান্ডম চ্যাট',
+intro:['এখানে নতুন মানুষের সঙ্গে কথা বলা সহজ: Talk-to-someone আপনাকে এখন অনলাইনে থাকা একজনের সঙ্গে ওয়ান-টু-ওয়ান জুড়ে দেয়, সম্পূর্ণ ফ্রি ও অ্যানোনিমাস, কোনো অ্যাকাউন্ট ছাড়াই। বাংলায় কথা বলতে পারেন।','আমরা ইমেল, ফোন নম্বর বা পাসওয়ার্ড চাই না, কোনো অ্যাপ ডাউনলোডও লাগে না: ফোন বা কম্পিউটারের ব্রাউজারেই চলে। মেসেজ লাইভ পাঠানো হয়, সার্ভারে সংরক্ষণ করা হয় না।'],
+how:['হোমপেজে Start Random Chat চাপুন।','একটি চ্যাট নাম বানান, Bangladesh ও Bengali বেছে নিন।','টেক্সটে ওয়ান-টু-ওয়ান কথা বলুন; ভিডিও শুধু দুজন রাজি হলে।'],
+fh:'অ্যানোনিমাস চ্যাট কীভাবে কাজ করে',
+fp:['সব ফিল্টার ফ্রি: লিঙ্গ, দেশ, ভাষা ও আগ্রহ। ফিল্টার পছন্দ মাত্র, দেয়াল নয়: প্রায় দশ সেকেন্ডে মিল না পেলে অপেক্ষমাণ যেকোনো মানুষের সঙ্গে জুড়ে দেওয়া হয়।','সৎ কথা: অ্যাপের বোতাম এখনো ইংরেজিতে, কিন্তু কথোপকথন পুরোপুরি বাংলায় হতে পারে, আর মেসেজের নিচে অনুবাদ বোতাম আছে।','নিরাপত্তা: শুধু চ্যাট নাম ব্যবহার করুন, আসল নাম, ঠিকানা, ফোন, পাসওয়ার্ড বা টাকা কখনো দেবেন না, অভদ্র হলে Block বা Report করুন। শুধু ১৮+ প্রাপ্তবয়স্কদের জন্য।'],
+faq:[['র‍্যান্ডম চ্যাট কি সত্যিই ফ্রি?','হ্যাঁ। ম্যাচিং, ফিল্টার, গ্রুপ রুম ও ভিডিও সব ফ্রি, সাইন-আপ ছাড়া।'],['ইমেল বা ফোন লাগবে কি?','না। অস্থায়ী চ্যাট নামই যথেষ্ট; ইমেল, ফোন বা অ্যাপ লাগে না।'],['শুধু বাংলাভাষীর সঙ্গে কথা বলা যাবে কি?','Bangladesh ও Bengali বেছে নিলে তাদের অগ্রাধিকার দেওয়া হয়; কেউ না থাকলে বিশ্বজুড়ে ম্যাচিং বাড়ে।'],['ক্যামেরা চালু করতে হবে কি?','না। সবসময় টেক্সট দিয়ে শুরু; ভিডিও শুধু দুজন রাজি হলে।']],
+rel:['international-chat','anonymous-chat','chat-without-login','safety'],
+ctx:[['অন্য দেশের মানুষের সঙ্গে ','/international-chat/','international chat',' (ইংরেজি)।'],['পড়ুন ','/community-guidelines/','community guidelines','।']]},'বাংলা র‍্যান্ডম চ্যাট');
+// Urdu language page (RTL)
+seoAdd('/ur/',{lang:'ur',alt:SEO_LANG_ALT,cta:'مفت چیٹ شروع کریں',
+title:'مفت رینڈم چیٹ، لاگ ان کے بغیر | Talk-to-someone',
+desc:'اجنبیوں سے مفت اور گمنام رینڈم چیٹ کریں۔ لاگ ان، ای میل یا فون نمبر کی ضرورت نہیں۔ ایک کلک میں بات۔ 18+۔',
+h1:'اجنبیوں سے رینڈم چیٹ',crumb:'اردو رینڈم چیٹ',
+intro:['یہاں نئے لوگوں سے بات کرنا آسان ہے: Talk-to-someone آپ کو اس وقت آن لائن کسی شخص سے ون ٹو ون جوڑتا ہے، بالکل مفت اور گمنام، بغیر کسی اکاؤنٹ کے۔ اردو میں بات کر سکتے ہیں۔','ہم ای میل، فون نمبر یا پاس ورڈ نہیں مانگتے، اور کوئی ایپ ڈاؤن لوڈ نہیں کرنی: فون یا کمپیوٹر کے براؤزر میں چلتا ہے۔ پیغامات لائیو بھیجے جاتے ہیں، سرور پر محفوظ نہیں ہوتے۔'],
+how:['ہوم پیج پر Start Random Chat دبائیں۔','چیٹ نام بنائیں، Pakistan اور Urdu منتخب کریں۔','ٹیکسٹ میں ون ٹو ون بات کریں؛ ویڈیو صرف دونوں کی رضامندی سے۔'],
+fh:'گمنام چیٹ کیسے کام کرتی ہے',
+fp:['تمام فلٹر مفت ہیں: جنس، ملک، زبان اور دلچسپیاں۔ فلٹر صرف ترجیح ہے، دیوار نہیں: تقریباً دس سیکنڈ میں میل نہ ملے تو انتظار کرنے والے کسی بھی شخص سے جوڑ دیا جاتا ہے۔','ایماندارانہ بات: ایپ کے بٹن ابھی انگریزی میں ہیں، لیکن گفتگو مکمل اردو میں ہو سکتی ہے، اور پیغامات کے نیچے ترجمہ بٹن موجود ہے۔','حفاظت: صرف چیٹ نام استعمال کریں، اصل نام، پتہ، فون، پاس ورڈ یا پیسے کبھی نہ دیں، بدتمیزی پر Block یا Report کریں۔ صرف 18+ بالغوں کے لیے۔'],
+faq:[['کیا رینڈم چیٹ واقعی مفت ہے؟','جی ہاں۔ میچنگ، فلٹر، گروپ روم اور ویڈیو سب مفت، سائن اپ کے بغیر۔'],['ای میل یا فون چاہیے؟','نہیں۔ عارضی چیٹ نام کافی ہے؛ ای میل، فون یا ایپ نہیں چاہیے۔'],['صرف اردو بولنے والوں سے بات ہو سکتی ہے؟','Pakistan اور Urdu منتخب کریں تو انہیں ترجیح ملتی ہے؛ کوئی نہ ہو تو میچنگ دنیا بھر میں بڑھ جاتی ہے۔'],['کیمرہ آن کرنا ہوگا؟','نہیں۔ ہمیشہ ٹیکسٹ سے آغاز؛ ویڈیو صرف دونوں کی رضامندی سے۔']],
+rel:['international-chat','anonymous-chat','chat-without-login','safety'],
+ctx:[['دوسرے ملکوں کے لوگوں سے ','/international-chat/','international chat',' (انگریزی)۔'],['پڑھیں ','/community-guidelines/','community guidelines','۔']]},'اردو رینڈم چیٹ');
+// Interactive globe on /world/ (lightweight canvas, drag to rotate, search sync)
+(function(){var p=SEO_PAGES['/world/'];if(!p)return;p.extra='<div class="card"><h2>🌐 Interactive globe</h2><p>Drag to spin. Dots are hub countries; search a country below and the globe highlights it. Lightweight canvas, no heavy map library, no fake activity.</p><canvas id="globe" width="340" height="340" style="max-width:100%;touch-action:none;cursor:grab" aria-label="Rotating globe with country dots"></canvas><p id="globeLabel" aria-live="polite"></p></div>'+(p.extra||'')+`<script>(function(){
+var pts=[["India",21,78],["Malaysia",4,102],["Indonesia",-3,120],["Brazil",-10,-52],["Spain",40,-4],["United States",39,-98],["United Kingdom",54,-2],["Japan",37,138],["South Korea",37,128],["Philippines",13,122],["Germany",51,10],["France",47,2],["Canada",57,-102],["Australia",-25,134],["Mexico",23,-102],["Argentina",-35,-65],["Nigeria",9,8],["Pakistan",30,70],["Bangladesh",24,90],["Nepal",28,84],["Sri Lanka",8,81],["UAE",24,54],["Singapore",1,104],["Thailand",16,101],["Vietnam",16,108],["Italy",43,12],["Netherlands",52,5],["Poland",52,19],["Turkey",39,35],["Egypt",27,30],["South Africa",-29,25],["Kenya",1,38],["Ghana",8,-1],["Chile",-33,-71],["Colombia",4,-74],["Peru",-9,-75],["New Zealand",-42,173],["Ireland",53,-8],["Sweden",62,15],["Norway",65,13],["Denmark",56,10],["Finland",64,26],["Switzerland",47,8],["Austria",48,14],["Belgium",51,4],["Portugal",40,-8],["Greece",39,22],["Czechia",50,15],["Romania",46,25],["Ukraine",49,32],["Iraq",33,44],["Saudi Arabia",24,45],["Qatar",25,51],["Kuwait",29,47],["Oman",21,57],["Myanmar",22,96],["Cambodia",13,105],["Laos",18,104],["China",35,105],["Russia",60,90]];
+var cv=document.getElementById("globe");if(!cv)return;var ctx=cv.getContext("2d"),rot=0,drag=false,lx=0,hi="";
+function draw(){var W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=Math.min(W,H)/2-8;ctx.clearRect(0,0,W,H);
+var g=ctx.createRadialGradient(cx-R/3,cy-R/3,R/5,cx,cy,R);g.addColorStop(0,"#4CE0B3");g.addColorStop(.6,"#3D4BFF");g.addColorStop(1,"#2E258E");ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+ctx.strokeStyle="rgba(255,255,255,.35)";for(var i=-2;i<=2;i++){ctx.beginPath();ctx.ellipse(cx,cy,R*Math.abs(Math.cos(i*.5)),R,0,0,7);ctx.stroke();ctx.beginPath();ctx.ellipse(cx,cy,R,R*Math.abs(Math.cos(i*.5)),0,0,7);ctx.stroke()}
+pts.forEach(function(p){var la=p[1]*Math.PI/180,lo=(p[2]+rot)*Math.PI/180,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);if(z<0)return;var px=cx+x*R,py=cy-y*R,on=hi&&p[0].toLowerCase().indexOf(hi)>=0;ctx.fillStyle=on?"#F0C419":"#fff";ctx.beginPath();ctx.arc(px,py,on?6:3,0,7);ctx.fill();if(on){ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.fillText(p[0],px+8,py)}})}
+function tick(){if(!drag)rot+=0.15;draw();requestAnimationFrame(tick)}tick();
+cv.addEventListener("pointerdown",function(e){drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",function(e){if(drag){rot+=(e.clientX-lx)*0.4;lx=e.clientX}});
+cv.addEventListener("pointerup",function(){drag=false});
+var s=document.getElementById("worldSearch");if(s)s.addEventListener("input",function(){hi=s.value.trim().toLowerCase();var m=pts.filter(function(p){return hi&&p[0].toLowerCase().indexOf(hi)>=0})[0];document.getElementById("globeLabel").textContent=m?("🌍 "+m[0]+" highlighted on the globe"):"";if(m)rot=-m[2]});
+})();<\/script>`;})();
+// Games Wave3: chess, checkers, trivia, drawing
+(function(){var p=SEO_PAGES['/games/'];if(!p)return;p.extra=(p.extra||'')+`
+<div class="card"><h2>♟️ Chess vs AI (basic rules)</h2><p>You are White. Tap a piece, then a highlighted square. Basic legal moves; no castling/en-passant/check rules yet. Also playable with a stranger inside chat via Games button.</p><div id="chess" style="display:grid;grid-template-columns:repeat(8,40px);gap:2px"></div><p id="chessS" aria-live="polite"></p><button type="button" class="chip" id="chessR">Restart chess</button></div>
+<div class="card"><h2>🔴 Checkers vs AI</h2><p>You are 🔴 (bottom). Tap piece then diagonal square; captures jump. Kings on last row.</p><div id="chk" style="display:grid;grid-template-columns:repeat(8,40px);gap:2px"></div><p id="chkS" aria-live="polite"></p><button type="button" class="chip" id="chkR">Restart checkers</button></div>
+<div class="card"><h2>🧠 World trivia</h2><p id="tq"></p><div id="to"></div><p id="ts" aria-live="polite"></p></div>
+<div class="card"><h2>🎨 Drawing canvas</h2><p id="drawPrompt"></p><canvas id="draw" width="340" height="240" style="background:#fff;border-radius:12px;max-width:100%;touch-action:none"></canvas><div><button type="button" class="chip" id="drawNew">New prompt</button><button type="button" class="chip" id="drawClear">Clear</button><a class="chip" id="drawDl" download="talk-to-someone-drawing.png">Download drawing</a></div><p>Solo drawing here; share the downloaded image in chat if you like. Never share personal photos.</p></div>
+<script>(function(){
+// --- Chess (basic) ---
+var GL={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+var cb,csel,cturn;
+function cReset(){cb="rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR".split("");csel=-1;cturn="w";cDraw("Your move (White)")}
+function cMoves(b,i){var pc=b[i];if(pc==="." )return[];var w=pc===pc.toUpperCase(),r=Math.floor(i/8),c=i%8,out=[],t=pc.toUpperCase();
+function add(rr,cc){if(rr<0||rr>7||cc<0||cc>7)return false;var j=rr*8+cc;if(b[j]==="."){out.push(j);return true}if((b[j]===b[j].toUpperCase())!==w)out.push(j);return false}
+if(t==="P"){var d=w?-1:1,start=w?6:1;if(b[(r+d)*8+c]==="."){out.push((r+d)*8+c);if(r===start&&b[(r+2*d)*8+c]===".")out.push((r+2*d)*8+c)}[-1,1].forEach(function(dc){var rr=r+d,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8){var j=rr*8+cc;if(b[j]!=="."&&(b[j]===b[j].toUpperCase())!==w)out.push(j)}})}
+else if(t==="N"){[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(function(m){add(r+m[0],c+m[1])})}
+else if(t==="K"){for(var dr=-1;dr<2;dr++)for(var dc=-1;dc<2;dc++)if(dr||dc)add(r+dr,c+dc)}
+else{var dirs=t==="B"?[[1,1],[1,-1],[-1,1],[-1,-1]]:t==="R"?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+dirs.forEach(function(d){var rr=r+d[0],cc=c+d[1];while(add(rr,cc)){rr+=d[0];cc+=d[1]}})}
+return out}
+function cDraw(msg){var el=document.getElementById("chess");el.innerHTML="";var legal=csel>=0?cMoves(cb,csel):[];
+cb.forEach(function(pc,i){var b=document.createElement("button");b.type="button";var r=Math.floor(i/8),c=i%8;
+b.style.cssText="height:40px;font-size:26px;border:none;border-radius:6px;background:"+((r+c)%2?"#7D88FF":"#EEF1FF")+(legal.indexOf(i)>=0?";outline:3px solid #F0C419":"")+(i===csel?";outline:3px solid #D9342E":"");
+b.textContent=pc==="."?"":GL[pc];b.setAttribute("aria-label","square "+i+" "+pc);
+b.onclick=function(){cClick(i)};el.appendChild(b)});if(msg)document.getElementById("chessS").textContent=msg}
+function cApply(b,from,to){b[to]=b[from];b[from]=".";if(b[to]==="P"&&to<8)b[to]="Q";if(b[to]==="p"&&to>55)b[to]="q"}
+function cClick(i){if(cturn!=="w")return;
+if(csel>=0&&cMoves(cb,csel).indexOf(i)>=0){var cap=cb[i];cApply(cb,csel,i);csel=-1;
+if(cap==="k"){cDraw("🏆 You captured the king — you win!");cturn="x";return}
+cturn="b";cDraw("AI thinking…");setTimeout(cAi,350);return}
+csel=(cb[i]!=="."&&cb[i]===cb[i].toUpperCase())?i:-1;cDraw(csel>=0?"Piece selected — tap a highlighted square":"Your move (White)")}
+function cAi(){var moves=[];cb.forEach(function(pc,i){if(pc!=="."&&pc===pc.toLowerCase())cMoves(cb,i).forEach(function(to){moves.push([i,to])})});
+if(!moves.length){cDraw("AI has no moves — draw!");cturn="x";return}
+var val={p:1,n:3,b:3,r:5,q:9,k:100};moves.sort(function(a,b2){return (val[cb[b2[1]].toLowerCase()]||0)-(val[cb[a[1]].toLowerCase()]||0)});
+var top=moves.filter(function(m){return (val[cb[m[1]].toLowerCase()]||0)===(val[cb[moves[0][1]].toLowerCase()]||0)});
+var m=top[Math.floor(Math.random()*top.length)],cap=cb[m[1]];cApply(cb,m[0],m[1]);
+if(cap==="K"){cDraw("AI captured your king — AI wins. Rematch?");cturn="x";return}
+cturn="w";cDraw("Your move (White)")}
+document.getElementById("chessR").onclick=cReset;cReset();
+// --- Checkers ---
+var kb,ksel,kturn;
+function kReset(){kb=Array(64).fill(0);for(var r=0;r<3;r++)for(var c=0;c<8;c++)if((r+c)%2)kb[r*8+c]=2;for(var r2=5;r2<8;r2++)for(var c2=0;c2<8;c2++)if((r2+c2)%2)kb[r2*8+c2]=1;ksel=-1;kturn=1;kDraw("Your move 🔴")}
+function kMoves(b,i){var v=b[i];if(!v)return[];var king=v>2,side=v%2===1?1:2,r=Math.floor(i/8),c=i%8,out=[];
+var dirs=king?[[-1,-1],[-1,1],[1,-1],[1,1]]:(side===1?[[-1,-1],[-1,1]]:[[1,-1],[1,1]]);
+dirs.forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr<0||rr>7||cc<0||cc>7)return;var j=rr*8+cc;
+if(!b[j])out.push(j);else if((b[j]%2===1?1:2)!==side){var r2=r+2*d[0],c2=c+2*d[1];if(r2>=0&&r2<8&&c2>=0&&c2<8&&!b[r2*8+c2])out.push(r2*8+c2)}});return out}
+function kApply(b,from,to){b[to]=b[from];b[from]=0;if(Math.abs(to-from)>9)b[(from+to)/2]=0;var r=Math.floor(to/8);if(b[to]===1&&r===0)b[to]=3;if(b[to]===2&&r===7)b[to]=4}
+function kDraw(msg){var el=document.getElementById("chk");el.innerHTML="";var legal=ksel>=0?kMoves(kb,ksel):[];
+kb.forEach(function(v,i){var b=document.createElement("button");b.type="button";var r=Math.floor(i/8),c=i%8;
+b.style.cssText="height:40px;font-size:22px;border:none;border-radius:6px;background:"+((r+c)%2?"#2E258E":"#EEF1FF")+(legal.indexOf(i)>=0?";outline:3px solid #F0C419":"");
+b.textContent=v===1?"🔴":v===2?"⚫":v===3?"👑":v===4?"♛":"";b.onclick=function(){kClick(i)};el.appendChild(b)});
+if(msg)document.getElementById("chkS").textContent=msg}
+function kEnd(){var red=kb.filter(function(v){return v%2===1}).length,blk=kb.filter(function(v){return v&&v%2===0}).length;
+if(!blk){kDraw("🏆 You win checkers!");kturn=0;return true}if(!red){kDraw("AI wins checkers. Rematch?");kturn=0;return true}return false}
+function kClick(i){if(kturn!==1)return;
+if(ksel>=0&&kMoves(kb,ksel).indexOf(i)>=0){kApply(kb,ksel,i);ksel=-1;if(kEnd())return;kturn=2;kDraw("AI thinking…");setTimeout(kAi,350);return}
+ksel=kb[i]%2===1?i:-1;kDraw(ksel>=0?"Piece selected":"Your move 🔴")}
+function kAi(){var moves=[];kb.forEach(function(v,i){if(v&&v%2===0)kMoves(kb,i).forEach(function(to){moves.push([i,to])})});
+if(!moves.length){kDraw("🏆 AI cannot move — you win!");kturn=0;return}
+var caps=moves.filter(function(m){return Math.abs(m[1]-m[0])>9});var pool=caps.length?caps:moves;
+var m=pool[Math.floor(Math.random()*pool.length)];kApply(kb,m[0],m[1]);if(kEnd())return;kturn=1;kDraw("Your move 🔴")}
+document.getElementById("chkR").onclick=kReset;kReset();
+// --- Trivia ---
+var trivia=[["Which is the largest ocean?",["Atlantic","Pacific","Indian"],1],["Capital of Canada?",["Toronto","Ottawa","Vancouver"],1],["Which language is spoken in Brazil?",["Spanish","Portuguese","French"],1],["Mount Everest lies on the border of Nepal and…?",["India","China","Bhutan"],1],["Which country invented chess origins (chaturanga)?",["China","Persia","India"],2],["Currency of Japan?",["Won","Yuan","Yen"],2],["Largest desert in the world (hot)?",["Sahara","Gobi","Kalahari"],0],["Which continent is Egypt in?",["Asia","Africa","Europe"],1],["How many players in a football team on field?",["9","10","11"],2],["Water chemical symbol?",["CO2","H2O","O2"],1]];
+var ti=0,tscore=0;
+function tShow(){var q=document.getElementById("tq"),o=document.getElementById("to"),s=document.getElementById("ts");
+if(ti>=trivia.length){q.textContent="🏁 Trivia complete";o.innerHTML="";s.textContent="Score: "+tscore+" / "+trivia.length;return}
+q.textContent=(ti+1)+". "+trivia[ti][0];o.innerHTML="";
+trivia[ti][1].forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=opt;
+b.onclick=function(){if(idx===trivia[ti][2]){tscore++;s.textContent="✅ Correct! Score "+tscore}else s.textContent="❌ Answer: "+trivia[ti][1][trivia[ti][2]];ti++;setTimeout(tShow,700)};o.appendChild(b)})}
+tShow();
+// --- Drawing ---
+var prompts=["Draw a house","Draw a cat","Draw the sun and a tree","Draw a car","Draw a fish","Draw your favourite food","Draw a rocket","Draw a flower"];
+var dc=document.getElementById("draw"),dctx=dc.getContext("2d"),drawing=false;
+dctx.lineWidth=4;dctx.lineCap="round";dctx.strokeStyle="#14121D";
+function dPrompt(){document.getElementById("drawPrompt").textContent="✏️ "+prompts[Math.floor(Math.random()*prompts.length)]}
+function dPos(e){var r=dc.getBoundingClientRect();return[(e.clientX-r.left)*dc.width/r.width,(e.clientY-r.top)*dc.height/r.height]}
+dc.addEventListener("pointerdown",function(e){drawing=true;var p=dPos(e);dctx.beginPath();dctx.moveTo(p[0],p[1]);dc.setPointerCapture(e.pointerId)});
+dc.addEventListener("pointermove",function(e){if(!drawing)return;var p=dPos(e);dctx.lineTo(p[0],p[1]);dctx.stroke()});
+dc.addEventListener("pointerup",function(){drawing=false;document.getElementById("drawDl").href=dc.toDataURL("image/png")});
+document.getElementById("drawClear").onclick=function(){dctx.clearRect(0,0,dc.width,dc.height)};
+document.getElementById("drawNew").onclick=dPrompt;dPrompt();
+})();<\/script>`;})();
+// AI Wave3: quiz generator, recommender, assistant, tutor expansion
+(function(){var p=SEO_PAGES['/ai/'];if(!p)return;p.extra=(p.extra||'')+`
+<div class="card"><h2>🧠 Quiz generator (rule-based)</h2><label>Topic <select id="qzTopic"><option value="world">World</option><option value="india">India</option><option value="sports">Sports</option><option value="science">Science</option></select></label> <button type="button" class="chip" id="qzBtn">Generate quiz</button><div id="qzOut"></div></div>
+<div class="card"><h2>🧭 Community recommender</h2><p>Pick what you enjoy; we suggest a community. Rule-based, no profiling stored.</p><label>Mood <select id="rcMood"><option value="fun">Fun</option><option value="learn">Learn</option><option value="relax">Relax</option><option value="compete">Compete</option></select></label> <label>Interest <select id="rcInt"><option value="sports">Sports</option><option value="screen">Movies/anime</option><option value="tech">Tech</option><option value="culture">Culture/food</option></select></label> <button type="button" class="chip" id="rcBtn">Recommend</button><p id="rcOut" aria-live="polite"></p></div>
+<div class="card"><h2>🤖 Website assistant (labelled bot)</h2><p>Ask about login, safety, video, games, languages or countries. Simple keyword bot, not a human.</p><input class="search" id="asIn" placeholder="e.g. is video free?"><button type="button" class="chip" id="asBtn">Ask</button><p id="asOut" aria-live="polite"></p></div>
+<div class="card"><h2>🗣️ More tutor phrases</h2><p>Filipino: Kumusta — Hello · Salamat — Thank you · Paalam — Goodbye<br>Bengali: নমস্কার — Hello · ধন্যবাদ — Thank you<br><span dir="rtl" lang="ur">اردو: السلام علیکم — Hello · شکریہ — Thank you</span><br>Japanese: こんにちは — Hello · ありがとう — Thank you<br>Korean: 안녕하세요 — Hello · 감사합니다 — Thank you<br>German: Hallo — Hello · Danke — Thank you<br>French: Bonjour — Hello · Merci — Thank you</p></div>
+<script>(function(){
+var bank={world:[["Capital of Australia?",["Sydney","Canberra","Perth"],1],["Longest river commonly cited?",["Amazon","Nile","Yangtze"],1],["Which country has most time zones (incl territories)?",["Russia","USA","France"],2]],
+india:[["Capital of Rajasthan?",["Jaipur","Jodhpur","Udaipur"],0],["Which river flows through Varanasi?",["Yamuna","Ganga","Godavari"],1],["National sport debate aside, IPL is which sport?",["Football","Cricket","Hockey"],1]],
+sports:[["Olympics held every how many years?",["2","4","5"],1],["FIFA World Cup sport?",["Cricket","Football","Tennis"],1],["How many rings in Olympic symbol?",["5","6","7"],0]],
+science:[["Planet closest to Sun?",["Venus","Mercury","Mars"],1],["H2O is?",["Salt","Water","Oxygen"],1],["Force pulling objects to Earth?",["Magnetism","Gravity","Friction"],1]]};
+document.getElementById("qzBtn").onclick=function(){var t=document.getElementById("qzTopic").value,out=document.getElementById("qzOut");out.innerHTML="";
+bank[t].forEach(function(q,qi){var d=document.createElement("div");d.innerHTML="<p><strong>"+(qi+1)+". "+q[0]+"</strong></p>";
+q[1].forEach(function(opt,idx){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=opt;
+b.onclick=function(){b.textContent=opt+(idx===q[2]?" ✅":" ❌")};d.appendChild(b)});out.appendChild(d)})};
+var rec={fun:{sports:["Cricket","/communities/cricket/"],screen:["Movies","/communities/movies/"],tech:["Gaming","/communities/gaming/"],culture:["Food","/communities/food/"]},
+learn:{sports:["Fitness","/communities/fitness/"],screen:["Books","/communities/books/"],tech:["Technology","/communities/technology/"],culture:["Language Exchange","/communities/language-exchange/"]},
+relax:{sports:["Travel","/communities/travel/"],screen:["Anime","/communities/anime/"],tech:["Music","/communities/music/"],culture:["Travel","/communities/travel/"]},
+compete:{sports:["Football","/communities/football/"],screen:["Gaming","/communities/gaming/"],tech:["Gaming","/communities/gaming/"],culture:["Cricket","/communities/cricket/"]}};
+document.getElementById("rcBtn").onclick=function(){var r=rec[document.getElementById("rcMood").value][document.getElementById("rcInt").value];
+document.getElementById("rcOut").innerHTML='Try <a href="'+r[1]+'">'+r[0]+' community →</a>'};
+document.getElementById("asBtn").onclick=function(){var q=document.getElementById("asIn").value.toLowerCase(),o=document.getElementById("asOut");
+o.textContent=/login|sign|account|email|phone/.test(q)?"No login, email or phone needed. Invent a chat name and start.":
+ /video|camera/.test(q)?"Video is optional and free; both people must agree and allow camera.":
+ /safe|block|report|scam/.test(q)?"Use Block/Report, never share OTP, passwords, address or money. See /safety/.":
+ /game|chess|play/.test(q)?"Play chess, checkers, quizzes and drawing on /games/, plus tic-tac-toe, RPS, chess and checkers invites inside chat.":
+ /language|hindi|spanish|filipino|bengali|urdu/.test(q)?"Use the 🌐 language switcher: English, Hindi, Spanish, Portuguese, Indonesian, Malay, Filipino, Bengali, Urdu.":
+ /country|world|india|malaysia/.test(q)?"Open /world/ to explore 218 countries and pick a country preference.":
+ /ai|milo|bot/.test(q)?"AI Friend characters are clearly labelled bots, never fake humans. Open AI Friend from homepage.":
+ "Try asking about login, safety, video, games, languages, countries or AI."};
+})();<\/script>`;})();
+
 function seoPage(path,p){
   const url='https://talk-to-someone.onrender.com'+path;
   const lang=p.lang||'en';
-  const locale={en:'en_IN',hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY'}[lang]||'en_IN';
+  const locale={en:'en_IN',hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY',fil:'fil_PH',bn:'bn_BD',ur:'ur_PK'}[lang]||'en_IN';
   const altLinks=p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):'';
   const ctx=(p.ctx||[]).map(c=>'<p>'+seoEsc(c[0])+'<a href="'+c[1]+'">'+seoEsc(c[2])+'</a>'+seoEsc(c[3])+'</p>').join('');
   const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
@@ -1828,11 +2075,11 @@ function seoPage(path,p){
   if(path.startsWith('/blog/')&&path!=='/blog/')crumbs.push({"@type":"ListItem","position":2,"name":"Blog","item":"https://talk-to-someone.onrender.com/blog/"});
   crumbs.push({"@type":"ListItem","position":crumbs.length+1,"name":p.crumb,"item":url});
   const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":lang,"dateModified":"2026-12-13","image":"https://talk-to-someone.onrender.com/og-image.png","author":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"publisher":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph});
-  const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS']];
+  const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS'],['fil','/fil/','Filipino','FIL'],['bn','/bn/','বাংলা','বাংলা'],['ur','/ur/','اردو','اردو']];
   const curLang=LANGS.find(l=>l[0]===lang)||LANGS[0];
   const langSwitch='<details class="lang-switch"><summary aria-label="Choose language"><span aria-hidden="true">\u{1F310}</span><span>'+curLang[3]+'</span><span aria-hidden="true">\u25be</span></summary><nav class="lang-menu" aria-label="Language">'+LANGS.map(l=>'<a href="'+l[1]+'" hreflang="'+(l[0]==='ms'?'ms-MY':l[0])+'" lang="'+(l[0]==='ms'?'ms-MY':l[0])+'" onclick="try{localStorage.setItem(\'tts-lang\',\''+l[0]+'\')}catch(_){}"'+(l[0]===lang?' aria-current="true"':'')+'><span>'+l[2]+'</span>'+(l[0]===lang?'<span aria-hidden="true">\u2713</span>':'')+'</a>').join('')+'</nav></details>';
-  const ogAlt=p.alt?['en_IN','hi_IN','es_ES','pt_BR','id_ID','ms_MY'].filter(x=>x!==locale).map(x=>'<meta property="og:locale:alternate" content="'+x+'">').join(''):'';
-  return '<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+  const ogAlt=p.alt?['en_IN','hi_IN','es_ES','pt_BR','id_ID','ms_MY','fil_PH','bn_BD','ur_PK'].filter(x=>x!==locale).map(x=>'<meta property="og:locale:alternate" content="'+x+'">').join(''):'';
+  return '<!doctype html><html lang="'+lang+'"'+(lang==='ur'?' dir="rtl"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
   +'<title>'+seoEsc(p.title)+'</title><meta name="description" content="'+seoEsc(p.desc)+'">'
   +'<meta name="robots" content="index, follow"><link rel="canonical" href="'+url+'">'+altLinks+'<meta name="theme-color" content="#3D4BFF">'+gtmHead
   +'<meta property="og:type" content="'+(p.blog?'article':'website')+'"><meta property="og:locale" content="'+locale+'">'+ogAlt+'<meta property="og:title" content="'+seoEsc(p.title)+'"><meta property="og:description" content="'+seoEsc(p.desc)+'"><meta property="og:url" content="'+url+'"><meta property="og:site_name" content="Talk-to-someone"><meta property="og:image" content="https://talk-to-someone.onrender.com/og-image.png"><meta property="og:image:alt" content="Talk-to-someone free anonymous chat"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -1844,7 +2091,7 @@ function seoPage(path,p){
   +'<h2>'+seoEsc(p.fh)+'</h2>'+fp+table+blogList+(p.extra||'')+ctx+faq
   +'<div class="card"><h2>Related pages</h2><ul>'+rel+'</ul></div>'
   +'<p>Adults 18+ only. Never share personal information with strangers.</p></main>'
-  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to random people online</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/community-guidelines/">Community guidelines</a> · <a href="/bored-chat/">Bored chat</a> · <a href="/international-chat/">International chat</a> · <a href="/meet-new-people-online/">Meet new people</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a> · <a href="/ai/">AI</a> · <a href="/ai-friend/">AI Friend</a> · <a href="/blog/">Blog</a> · <a href="/" hreflang="en">English</a> · <a href="/hi/" hreflang="hi">\u0939\u093f\u0928\u094d\u0926\u0940</a> · <a href="/es/" hreflang="es">Espa\u00f1ol</a> · <a href="/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/pt/" hreflang="pt">Portugu\u00eas</a> · <a href="/ms/" hreflang="ms-MY">Bahasa Melayu</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
+  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to random people online</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/community-guidelines/">Community guidelines</a> · <a href="/bored-chat/">Bored chat</a> · <a href="/international-chat/">International chat</a> · <a href="/meet-new-people-online/">Meet new people</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a> · <a href="/ai/">AI</a> · <a href="/ai-friend/">AI Friend</a> · <a href="/blog/">Blog</a> · <a href="/" hreflang="en">English</a> · <a href="/hi/" hreflang="hi">\u0939\u093f\u0928\u094d\u0926\u0940</a> · <a href="/es/" hreflang="es">Espa\u00f1ol</a> · <a href="/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/pt/" hreflang="pt">Portugu\u00eas</a> · <a href="/ms/" hreflang="ms-MY">Bahasa Melayu</a> · <a href="/fil/" hreflang="fil">Filipino</a> · <a href="/bn/" hreflang="bn">বাংলা</a> · <a href="/ur/" hreflang="ur">اردو</a></nav><p>Talk-to-someone · Free anonymous chat · Adults 18+</p></footer></body></html>';
 }
 
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
@@ -1909,7 +2156,7 @@ const server = http.createServer((req, res) => {
     const given=String(req.headers['x-admin-token']||'');
     let ok=false; try{ok=tok.length>=16&&given.length===tok.length&&crypto.timingSafeEqual(Buffer.from(given),Buffer.from(tok));}catch{}
     if(!ok){res.writeHead(404,{'Content-Type':'text/plain','Cache-Control':'no-store','X-Robots-Tag':'noindex'});res.end('Not found');return;}
-    const body=JSON.stringify({ok:true,online:clients.size,waiting:queue.length,rooms:Object.fromEntries(ROOMS.map(r=>[r,[...clients].filter(c=>c.room===r).length])),publicRooms:publicRoomsList().length,metrics:metricsSnapshot(),counts:{countries:WORLD_COUNTRIES.length,countryHubs:COUNTRY_HUBS.length,communities:COMMUNITIES.length,sitemapPages:1+Object.keys(SEO_PAGES).length},flags:{telegramConfigured:Boolean(process.env.TELEGRAM_BOT_TOKEN),disableVideo:process.env.DISABLE_VIDEO==='1'},privacy:'aggregate only; no IDs/IP/usernames/messages'});
+    const body=JSON.stringify({ok:true,online:clients.size,waiting:queue.length,rooms:Object.fromEntries(ROOMS.map(r=>[r,[...clients].filter(c=>c.room===r).length])),publicRooms:publicRoomsList().length,metrics:metricsSnapshot(),counts:{countries:WORLD_COUNTRIES.length,countryHubs:COUNTRY_HUBS.length,discoveryHubs:Object.keys(DISCOVERY_HUBS).length,citiesNamed:WORLD_CITY_COUNT,communities:COMMUNITIES.length,sitemapPages:1+Object.keys(SEO_PAGES).length},flags:{telegramConfigured:Boolean(process.env.TELEGRAM_BOT_TOKEN),disableVideo:process.env.DISABLE_VIDEO==='1'},privacy:'aggregate only; no IDs/IP/usernames/messages'});
     res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store','X-Robots-Tag':'noindex'});res.end(body);return;
   }
   if (isRead && urlPath === '/api/metrics') {
@@ -1978,6 +2225,19 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
     res.end(req.method === 'HEAD' ? undefined : '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#3D4BFF"/><circle cx="1010" cy="90" r="190" fill="#F0C419"/><circle cx="130" cy="560" r="170" fill="#D9342E"/><text x="80" y="245" font-family="Arial,sans-serif" font-size="82" font-weight="800" fill="#fff">Talk to Someone</text><text x="84" y="335" font-family="Arial,sans-serif" font-size="44" fill="#E0E4FF">Free anonymous chat with strangers</text><text x="84" y="410" font-family="Arial,sans-serif" font-size="34" fill="#F0C419">No login · One click · Adults 18+</text></svg>');
     return;
+  }
+  if (isRead && urlPath === '/admin/ui') {
+    // Shell only: no data without ADMIN_TOKEN sent as header by the owner.
+    const ui='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin — Talk-to-someone</title><style>body{font-family:system-ui;background:#14121D;color:#fff;padding:24px;max-width:760px;margin:auto}input{padding:12px;border-radius:10px;width:100%;box-sizing:border-box}button{padding:12px 20px;border-radius:999px;background:#F0C419;border:0;font-weight:700;margin-top:10px}pre{background:#2E258E;padding:16px;border-radius:12px;overflow:auto}</style></head><body><h1>🔐 Admin Command Center</h1><p>Owner only. Paste the ADMIN_TOKEN you set privately in Render. It is sent as a header, never in the URL, and not stored.</p><input id="t" type="password" autocomplete="off" placeholder="ADMIN_TOKEN"><button id="b">Load dashboard</button><pre id="o">Locked.</pre><script>document.getElementById("b").onclick=function(){var o=document.getElementById("o");o.textContent="Loading…";fetch("/admin",{headers:{"x-admin-token":document.getElementById("t").value}}).then(function(r){if(!r.ok)throw new Error("locked");return r.json()}).then(function(d){o.textContent=JSON.stringify(d,null,2)}).catch(function(){o.textContent="Locked: wrong token or ADMIN_TOKEN not set in Render."})};<\/script></body></html>';
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'});res.end(req.method==='HEAD'?undefined:ui);return;
+  }
+  if (isRead && urlPath.startsWith('/world/') && urlPath.endsWith('/') && !SEO_PAGES[urlPath]) {
+    const slug=urlPath.slice(7,-1); const c=DISCOVERY_HUBS[slug];
+    if (c) {
+      const chat='/?start=1'+(c[7]?'&country='+encodeURIComponent(c[7]):'');
+      const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://talk-to-someone.onrender.com/world/"><title>Chat with people in '+seoEsc(c[0])+' | Talk-to-someone</title><style>body{margin:0;font-family:system-ui;background:#3D4BFF;color:#fff;line-height:1.65}main{max-width:820px;margin:auto;padding:28px 20px}a{color:#F0C419}.cta{display:inline-block;background:#F0C419;color:#14121D;font-weight:800;padding:14px 26px;border-radius:999px;text-decoration:none}.card{background:rgba(255,255,255,.12);border-radius:20px;padding:20px;margin:18px 0}</style></head><body><main><nav><a href="/">Home</a> &rsaquo; <a href="/world/">World Explorer</a> &rsaquo; '+seoEsc(c[0])+'</nav><h1>Chat with people in '+seoEsc(c[0])+' '+c[1]+'</h1><p>'+seoEsc(c[0])+' is in '+seoEsc(c[2])+'. Capital: '+seoEsc(c[3])+'. Main languages: '+seoEsc(c[4])+'. Time zone: '+seoEsc(c[5])+'.</p><p>Prefer '+seoEsc(c[0])+' in the free country filter and start anonymous one-to-one chat. Matching widens after about ten seconds if nobody suitable waits, so nobody from '+seoEsc(c[0])+' is promised online now. No fake users, no fake online counts, no precise location.</p><a class="cta" href="'+chat+'">Start chatting free</a><div class="card"><h2>Conversation ideas</h2><p>Ask about food in '+seoEsc(c[3])+', local music, football, festivals, weather, or teach each other one word in '+seoEsc(c[4].split(',')[0])+'.</p></div><div class="card"><h2>Safety</h2><p>Adults 18+. Temporary chat name only. Never share address, phone, passwords, OTP or money. Use Next, Block or Report for abuse or scams. <a href="/safety/">Safety Center</a></p></div><p><a href="/world/">All 218 countries</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a> · <a href="/ai/">AI hub</a></p></main></body></html>';
+      res.writeHead(200,Object.assign({},SEC_HEADERS,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=3600','X-Robots-Tag':'noindex'}));res.end(req.method==='HEAD'?undefined:html);return;
+    }
   }
   if (isRead && SEO_PAGES[urlPath]) {
     sendCached(req, res, () => seoPage(urlPath, SEO_PAGES[urlPath]), Object.assign({}, SEC_HEADERS, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }), 'seo:' + urlPath);
