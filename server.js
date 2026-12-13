@@ -1903,6 +1903,15 @@ const server = http.createServer((req, res) => {
     req.on('end',()=>{ let data={}; try{data=JSON.parse(body||'{}')}catch{} currentPoll(); const token=typeof data.token==='string'?data.token.slice(0,80):''; const option=Number(data.option); if(token&&Number.isInteger(option)&&option>=0&&option<=2&&!pollVoters.has(token)){pollVoters.add(token);pollVotes[option]+=1;} reply(token&&pollVoters.has(token)); });
     return;
   }
+  if (isRead && urlPath === '/admin') {
+    // Secure admin: disabled unless ADMIN_TOKEN env set in Render; token only via header, never in URL/chat. Aggregate only.
+    const tok=process.env.ADMIN_TOKEN||'';
+    const given=String(req.headers['x-admin-token']||'');
+    let ok=false; try{ok=tok.length>=16&&given.length===tok.length&&crypto.timingSafeEqual(Buffer.from(given),Buffer.from(tok));}catch{}
+    if(!ok){res.writeHead(404,{'Content-Type':'text/plain','Cache-Control':'no-store','X-Robots-Tag':'noindex'});res.end('Not found');return;}
+    const body=JSON.stringify({ok:true,online:clients.size,waiting:queue.length,rooms:Object.fromEntries(ROOMS.map(r=>[r,[...clients].filter(c=>c.room===r).length])),publicRooms:publicRoomsList().length,metrics:metricsSnapshot(),counts:{countries:WORLD_COUNTRIES.length,countryHubs:COUNTRY_HUBS.length,communities:COMMUNITIES.length,sitemapPages:1+Object.keys(SEO_PAGES).length},flags:{telegramConfigured:Boolean(process.env.TELEGRAM_BOT_TOKEN),disableVideo:process.env.DISABLE_VIDEO==='1'},privacy:'aggregate only; no IDs/IP/usernames/messages'});
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store','X-Robots-Tag':'noindex'});res.end(body);return;
+  }
   if (isRead && urlPath === '/api/metrics') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
     res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ ok: true, online: clients.size, waiting: queue.length, metrics: metricsSnapshot() }));
