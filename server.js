@@ -129,11 +129,12 @@ const metrics = {
   queueJoins: 0, queueExitsWithoutMatch: 0, matches: 0, matchedClients: 0,
   waitSamples: 0, waitTotalMs: 0,
   waitBuckets: { under5s: 0, '5to15s': 0, '15to30s': 0, '30to60s': 0, '60to120s': 0, over120s: 0 },
+  pageViews: { home: 0, world: 0, games: 0, ai: 0, communities: 0, languages: 0, other: 0 }, safetyReports: 0,
 };
 function metricsSnapshot() {
   return {
     ...metrics,
-    waitBuckets: { ...metrics.waitBuckets },
+    waitBuckets: { ...metrics.waitBuckets }, pageViews: { ...metrics.pageViews },
     avgWaitSeconds: metrics.waitSamples ? Math.round((metrics.waitTotalMs / metrics.waitSamples / 1000) * 10) / 10 : null,
     uptimeSeconds: Math.round(process.uptime()),
     resetsOnRestart: true,
@@ -385,22 +386,27 @@ function handleMessage(client, msg) {
 
 // Safety filter: mask abusive words, phone numbers, emails and links
 // so strangers cannot share personal details or abuse others.
-const BAD_WORDS = ['sendotp','send otp','share otp','bank account details','upi pin','gift card code','gift card worth','send gift card','crypto investment','double money','free money','lottery winner','verify your account','password share','merda','puta','mierda','joder','babi','anjing','sialan','fuck','shit','bitch','bastard','asshole','dick','pussy','porn','sexchat','nude','nudes','madarchod','bhenchod','chutiya','gandu','randi','lund','chut','send money','wire transfer','crypto giveaway','guaranteed profit','processing fee','kyc update','account blocked','verify now','claim your prize','free iphone','keep this secret',"don't tell your parents",'dont tell your parents','meet me alone','send your photo','send pic','whatsapp me','telegram me','invest now','work from home fee','prize winner','share your password','send me money','pay me now','cazzo','stronzo','merda secca','блять','сука','хуй','傻逼','操你','他妈的','lanja','modda','pichi'];
+const BAD_WORDS = ['sendotp','send otp','share otp','bank account details','upi pin','gift card code','gift card worth','send gift card','crypto investment','double money','free money','lottery winner','verify your account','password share','merda','puta','mierda','joder','babi','anjing','sialan','fuck','shit','bitch','bastard','asshole','dick','pussy','porn','sexchat','nude','nudes','madarchod','bhenchod','chutiya','gandu','randi','lund','chut','send money','wire transfer','crypto giveaway','guaranteed profit','processing fee','kyc update','account blocked','verify now','claim your prize','free iphone','keep this secret',"don't tell your parents",'dont tell your parents','meet me alone','send your photo','send pic','whatsapp me','telegram me','invest now','work from home fee','prize winner','share your password','send me money','pay me now','cazzo','stronzo','merda secca','блять','сука','хуй','傻逼','操你','他妈的','lanja','modda','pichi','sendotpnow','shareotp','otpbhejo','paise bhejo','paisa bhejo','money send karo','giftcard','crypto doubler','investment guaranteed','account verify karo','bank details bhejo','photo bhejo','akela milo','secret rakho','kurwa','chuj','spierdalaj','kut','hoer','klootzak','ไอ้สัตว์','เหี้ย','ควาย','ગાંડુ','ભેંચોદ','ਕੁੱਤਾ','ਹਰਾਮੀ','झवाड्या','भाड्या','ಸೂಳೆ','ಹೆಂಗಸು','പൂറി','തായോളി'];
 function safetyFilter(text) {
-  let out = text;
+  let out = text.replace(/money plant/gi, 'moneyplant').replace(/alone time/gi, 'alonetime').replace(/send me moneyplant/gi, 'sendmeplant');
+  // De-obfuscation: collapse dotted/spaced/dashed spellings of high-risk words (o.t.p, s e n d money, g i f t card)
+  out = out.replace(/\b(?:o[\s._-]*t[\s._-]*p|p[\s._-]*i[\s._-]*n|c[\s._-]*v[\s._-]*v)\b/gi, '***');
+  out = out.replace(/\bs[\s._-]*e[\s._-]*n[\s._-]*d[\s._-]+m[\s._-]*o[\s._-]*n[\s._-]*e[\s._-]*y\b/gi, '***');
+  out = out.replace(/\bg(?:[\s._-]+i[\s._-]*f[\s._-]*t|i[\s._-]+f[\s._-]*t|i[\s._-]*f[\s._-]+t)[\s._-]+c[\s._-]*a[\s._-]*r[\s._-]*d\b/gi, '***');
   out = out.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[hidden]');
   out = out.replace(/(https?:\/\/|www\.)\S+/gi, '[link hidden]');
   out = out.replace(/(\+?\d[\d\s-]{7,}\d)/g, '[number hidden]');
   out = out.replace(/\b(?:otp|pin|cvv|password)\s*(?:is|:)?\s*\d{3,8}\b/gi, '[secret hidden]');
   out = out.replace(/\b(?:bit\.ly|tinyurl|t\.me\/|wa\.me\/|telegram\.me\/)\S*/gi, '[link hidden]');
   for (const w of BAD_WORDS) {
-    out = out.replace(new RegExp('\\b' + w + '\\w*', 'gi'), '***');
+    if (/[^\x00-\x7F]/.test(w)) out = out.split(w).join('***');
+    else out = out.replace(new RegExp('\\b' + w + '\\w*', 'gi'), '***');
   }
-  return out;
+  return out.replace(/moneyplant/gi, 'money plant').replace(/alonetime/gi, 'alone time').replace(/sendmeplant/gi, 'send me money plant');
 }
 
 function containsBadWord(text) {
-  return BAD_WORDS.some((w) => new RegExp('\\b' + w + '\\w*', 'i').test(text));
+  return BAD_WORDS.some((w) => /[^\x00-\x7F]/.test(w) ? text.includes(w) : new RegExp('\\b' + w + '\\w*', 'i').test(text));
 }
 function rateLimited(client) {
   const now = Date.now();
@@ -1111,7 +1117,7 @@ seoEnrich('/safety/',[
 // 7 -> /video-chat/ ; 8 -> /text-chat-with-strangers/ ;
 // 9 -> /omegle-alternative/ ; 12 -> /group-chat/ ; 14 -> /india-chat/ ;
 // 15 -> /talk-to-strangers/ . Homepage only supports with anchors.
-const SEO_LANG_ALT = [['en','https://talk-to-someone.onrender.com/'],['hi','https://talk-to-someone.onrender.com/hi/'],['es','https://talk-to-someone.onrender.com/es/'],['pt','https://talk-to-someone.onrender.com/pt/'],['id','https://talk-to-someone.onrender.com/id/'],['ms-MY','https://talk-to-someone.onrender.com/ms/'],['fil','https://talk-to-someone.onrender.com/fil/'],['bn','https://talk-to-someone.onrender.com/bn/'],['ur','https://talk-to-someone.onrender.com/ur/'],['ar','https://talk-to-someone.onrender.com/ar/'],['fr','https://talk-to-someone.onrender.com/fr/'],['de','https://talk-to-someone.onrender.com/de/'],['ja','https://talk-to-someone.onrender.com/ja/'],['ko','https://talk-to-someone.onrender.com/ko/'],['ta','https://talk-to-someone.onrender.com/ta/'],['tr','https://talk-to-someone.onrender.com/tr/'],['vi','https://talk-to-someone.onrender.com/vi/'],['zh','https://talk-to-someone.onrender.com/zh/'],['ru','https://talk-to-someone.onrender.com/ru/'],['it','https://talk-to-someone.onrender.com/it/'],['te','https://talk-to-someone.onrender.com/te/'],['x-default','https://talk-to-someone.onrender.com/']];
+const SEO_LANG_ALT = [['en','https://talk-to-someone.onrender.com/'],['hi','https://talk-to-someone.onrender.com/hi/'],['es','https://talk-to-someone.onrender.com/es/'],['pt','https://talk-to-someone.onrender.com/pt/'],['id','https://talk-to-someone.onrender.com/id/'],['ms-MY','https://talk-to-someone.onrender.com/ms/'],['fil','https://talk-to-someone.onrender.com/fil/'],['bn','https://talk-to-someone.onrender.com/bn/'],['ur','https://talk-to-someone.onrender.com/ur/'],['ar','https://talk-to-someone.onrender.com/ar/'],['fr','https://talk-to-someone.onrender.com/fr/'],['de','https://talk-to-someone.onrender.com/de/'],['ja','https://talk-to-someone.onrender.com/ja/'],['ko','https://talk-to-someone.onrender.com/ko/'],['ta','https://talk-to-someone.onrender.com/ta/'],['tr','https://talk-to-someone.onrender.com/tr/'],['vi','https://talk-to-someone.onrender.com/vi/'],['zh','https://talk-to-someone.onrender.com/zh/'],['ru','https://talk-to-someone.onrender.com/ru/'],['it','https://talk-to-someone.onrender.com/it/'],['te','https://talk-to-someone.onrender.com/te/'],['gu','https://talk-to-someone.onrender.com/gu/'],['pa','https://talk-to-someone.onrender.com/pa/'],['mr','https://talk-to-someone.onrender.com/mr/'],['kn','https://talk-to-someone.onrender.com/kn/'],['ml','https://talk-to-someone.onrender.com/ml/'],['th','https://talk-to-someone.onrender.com/th/'],['nl','https://talk-to-someone.onrender.com/nl/'],['pl','https://talk-to-someone.onrender.com/pl/'],['x-default','https://talk-to-someone.onrender.com/']];
 function seoSet(path, obj){ if(SEO_PAGES[path]) Object.assign(SEO_PAGES[path], obj); }
 function seoAdd(path, obj, label){ SEO_PAGES[path] = obj; if(label) SEO_LABELS[path.replace(/^\//,'').replace(/\/$/,'')] = label; }
 
@@ -2467,10 +2473,150 @@ WAVE6B_HUBS.forEach(function(c){if(SEO_PAGES['/world/'+c[0]+'/'])return;COUNTRY_
 WORLD_CITY_COUNT=0;Object.keys(WORLD_CITIES).forEach(function(k){WORLD_CITY_COUNT+=WORLD_CITIES[k].split(',').length;});
 (function(){var p=SEO_PAGES['/world/'];if(p&&p.extra)p.extra=p.extra.replace(/\d+ indexable hubs, \d+ discovery hubs, \d+ named cities/g,COUNTRY_HUBS.length+' indexable hubs, '+(218-COUNTRY_HUBS.length)+' discovery hubs, '+WORLD_CITY_COUNT+' named cities');})();
 
+// ===== PROJECT INFINITY Wave 7 =====
+// Languages 21 -> 29 (quality native copy, honest app-language note)
+wave4Lang('/gu/','gu','મફત ચેટ શરૂ કરો','રેન્ડમ ચેટ મફત, લોગિન વગર | Talk-to-someone','અજાણ્યા લોકો સાથે મફત અનામી રેન્ડમ ચેટ. લોગિન, ઈમેઈલ કે ફોન નંબર નહીં. એક ક્લિકમાં વાત શરૂ. 18+ માટે.','અજાણ્યા લોકો સાથે રેન્ડમ ચેટ','ગુજરાતી ચેટ',
+['અહીં નવા લોકો સાથે વાત કરવી સરળ છે: Talk-to-someone તમને અત્યારે ઓનલાઈન વ્યક્તિ સાથે એક-એક મફત અનામી ચેટમાં જોડે છે, એકાઉન્ટ વગર. ગુજરાતી, હિન્દી કે અંગ્રેજીમાં વાત કરી શકો છો.','ઈમેઈલ, ફોન નંબર કે પાસવર્ડ માંગવામાં આવતો નથી અને એપ ડાઉનલોડ કરવાની નથી. સંદેશા લાઈવ મોકલાય છે અને સર્વર પર સંગ્રહાતા નથી.'],
+['હોમપેજ પર Start Random Chat દબાવો.','કામચલાઉ ચેટ નામ પસંદ કરો અને India તથા Gujarati પસંદ કરો.','એક-એક ટેક્સ્ટ ચેટ કરો; વિડિયો ફક્ત બંનેની સંમતિથી.'],'અનામી ચેટ કેવી રીતે કામ કરે છે',
+['બધા ફિલ્ટર મફત છે: દેશ, ભાષા અને રસ. ફિલ્ટર પસંદગી છે, દીવાલ નથી: લગભગ દસ સેકન્ડમાં મેચ ન મળે તો રાહ જોનાર કોઈપણ સાથે જોડાણ થાય છે.','સાચી નોંધ: એપના બટન હજી અંગ્રેજીમાં છે, પણ વાતચીત આખી ગુજરાતીમાં કરી શકાય છે અને સંદેશા નીચે translate બટન છે.','સલામતી: ફક્ત ચેટ નામ વાપરો, સાચું નામ, સરનામું, ફોન, પાસવર્ડ કે પૈસા ક્યારેય ન આપો. Block અને Report વાપરો. ફક્ત 18+.'],
+[['રેન્ડમ ચેટ ખરેખર મફત છે?','હા, લોગિન કે ચુકવણી વગર.'],['ઈમેઈલ કે ફોન જોઈએ?','ના, કામચલાઉ ચેટ નામ પૂરતું છે.'],['સંદેશા સંગ્રહાય છે?','ના, લાઈવ મોકલાય છે અને સંગ્રહાતા નથી.']],'ગુજરાતી ચેટ');
+wave4Lang('/pa/','pa','ਮੁਫ਼ਤ ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ','ਰੈਂਡਮ ਚੈਟ ਮੁਫ਼ਤ, ਲੌਗਿਨ ਬਿਨਾਂ | Talk-to-someone','ਅਜਨਬੀਆਂ ਨਾਲ ਮੁਫ਼ਤ ਗੁਮਨਾਮ ਰੈਂਡਮ ਚੈਟ। ਲੌਗਿਨ, ਈਮੇਲ ਜਾਂ ਫ਼ੋਨ ਨੰਬਰ ਨਹੀਂ। ਇੱਕ ਕਲਿੱਕ ਵਿੱਚ ਗੱਲ ਸ਼ੁਰੂ। 18+ ਲਈ।','ਅਜਨਬੀਆਂ ਨਾਲ ਰੈਂਡਮ ਚੈਟ','ਪੰਜਾਬੀ ਚੈਟ',
+['ਇੱਥੇ ਨਵੇਂ ਲੋਕਾਂ ਨਾਲ ਗੱਲ ਕਰਨਾ ਆਸਾਨ ਹੈ: Talk-to-someone ਤੁਹਾਨੂੰ ਹੁਣੇ ਔਨਲਾਈਨ ਵਿਅਕਤੀ ਨਾਲ ਇੱਕ-ਇੱਕ ਮੁਫ਼ਤ ਗੁਮਨਾਮ ਚੈਟ ਵਿੱਚ ਜੋੜਦਾ ਹੈ, ਖਾਤੇ ਬਿਨਾਂ। ਪੰਜਾਬੀ, ਹਿੰਦੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਗੱਲ ਕਰ ਸਕਦੇ ਹੋ।','ਈਮੇਲ, ਫ਼ੋਨ ਨੰਬਰ ਜਾਂ ਪਾਸਵਰਡ ਨਹੀਂ ਮੰਗਿਆ ਜਾਂਦਾ ਅਤੇ ਐਪ ਡਾਊਨਲੋਡ ਨਹੀਂ ਕਰਨੀ। ਸੁਨੇਹੇ ਲਾਈਵ ਭੇਜੇ ਜਾਂਦੇ ਹਨ ਅਤੇ ਸਰਵਰ ਉੱਤੇ ਸਟੋਰ ਨਹੀਂ ਹੁੰਦੇ।'],
+['ਹੋਮਪੇਜ ਉੱਤੇ Start Random Chat ਦਬਾਓ।','ਆਰਜ਼ੀ ਚੈਟ ਨਾਮ ਚੁਣੋ ਅਤੇ India ਤੇ Punjabi ਚੁਣੋ।','ਇੱਕ-ਇੱਕ ਟੈਕਸਟ ਚੈਟ ਕਰੋ; ਵੀਡੀਓ ਸਿਰਫ਼ ਦੋਵਾਂ ਦੀ ਸਹਿਮਤੀ ਨਾਲ।'],'ਗੁਮਨਾਮ ਚੈਟ ਕਿਵੇਂ ਕੰਮ ਕਰਦੀ ਹੈ',
+['ਸਾਰੇ ਫਿਲਟਰ ਮੁਫ਼ਤ ਹਨ: ਦੇਸ਼, ਭਾਸ਼ਾ ਅਤੇ ਦਿਲਚਸਪੀ। ਫਿਲਟਰ ਪਸੰਦ ਹੈ, ਕੰਧ ਨਹੀਂ: ਲਗਭਗ ਦਸ ਸਕਿੰਟ ਵਿੱਚ ਮੈਚ ਨਾ ਮਿਲੇ ਤਾਂ ਉਡੀਕ ਕਰਨ ਵਾਲੇ ਕਿਸੇ ਨਾਲ ਵੀ ਜੁੜ ਜਾਂਦੇ ਹੋ।','ਸੱਚੀ ਨੋਟ: ਐਪ ਦੇ ਬਟਨ ਅਜੇ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਹਨ, ਪਰ ਗੱਲਬਾਤ ਪੂਰੀ ਪੰਜਾਬੀ ਵਿੱਚ ਹੋ ਸਕਦੀ ਹੈ ਅਤੇ translate ਬਟਨ ਹੈ।','ਸੁਰੱਖਿਆ: ਸਿਰਫ਼ ਚੈਟ ਨਾਮ ਵਰਤੋ, ਅਸਲੀ ਨਾਮ, ਪਤਾ, ਫ਼ੋਨ, ਪਾਸਵਰਡ ਜਾਂ ਪੈਸੇ ਕਦੇ ਨਾ ਦਿਓ। Block ਅਤੇ Report ਵਰਤੋ। ਸਿਰਫ਼ 18+।'],
+[['ਰੈਂਡਮ ਚੈਟ ਸੱਚਮੁੱਚ ਮੁਫ਼ਤ ਹੈ?','ਹਾਂ, ਲੌਗਿਨ ਜਾਂ ਭੁਗਤਾਨ ਬਿਨਾਂ।'],['ਈਮੇਲ ਜਾਂ ਫ਼ੋਨ ਚਾਹੀਦਾ?','ਨਹੀਂ, ਆਰਜ਼ੀ ਚੈਟ ਨਾਮ ਕਾਫ਼ੀ ਹੈ।'],['ਸੁਨੇਹੇ ਸਟੋਰ ਹੁੰਦੇ ਹਨ?','ਨਹੀਂ, ਲਾਈਵ ਭੇਜੇ ਜਾਂਦੇ ਹਨ।']],'ਪੰਜਾਬੀ ਚੈਟ');
+wave4Lang('/mr/','mr','मोफत चॅट सुरू करा','रँडम चॅट मोफत, लॉगिनशिवाय | Talk-to-someone','अनोळखी लोकांशी मोफत अनामिक रँडम चॅट. लॉगिन, ईमेल किंवा फोन नंबर नाही. एका क्लिकमध्ये गप्पा सुरू. 18+ साठी.','अनोळखी लोकांशी रँडम चॅट','मराठी चॅट',
+['इथे नवीन लोकांशी बोलणे सोपे आहे: Talk-to-someone तुम्हाला आत्ता ऑनलाइन असलेल्या व्यक्तीशी एक-एक मोफत अनामिक चॅटमध्ये जोडते, खात्याशिवाय. मराठी, हिंदी किंवा इंग्रजीत बोलू शकता.','ईमेल, फोन नंबर किंवा पासवर्ड मागितला जात नाही आणि अॅप डाउनलोड करायचे नाही. संदेश लाइव्ह पाठवले जातात आणि सर्व्हरवर साठवले जात नाहीत.'],
+['होमपेजवर Start Random Chat दाबा.','तात्पुरते चॅट नाव निवडा आणि India व Marathi निवडा.','एक-एक टेक्स्ट चॅट करा; व्हिडिओ फक्त दोघांच्या संमतीने.'],'अनामिक चॅट कसे काम करते',
+['सर्व फिल्टर मोफत आहेत: देश, भाषा आणि आवडी. फिल्टर पसंती आहे, भिंत नाही: सुमारे दहा सेकंदांत मॅच न मिळाल्यास प्रतीक्षा करणाऱ्या कोणाशीही जोडले जाता.','प्रामाणिक नोंद: अॅपची बटणे अजून इंग्रजीत आहेत, पण संभाषण पूर्ण मराठीत होऊ शकते आणि translate बटण आहे.','सुरक्षितता: फक्त चॅट नाव वापरा, खरे नाव, पत्ता, फोन, पासवर्ड किंवा पैसे कधीही देऊ नका. Block व Report वापरा. फक्त 18+.'],
+[['रँडम चॅट खरेच मोफत आहे का?','हो, लॉगिन किंवा पेमेंटशिवाय.'],['ईमेल किंवा फोन हवा का?','नाही, तात्पुरते चॅट नाव पुरेसे आहे.'],['संदेश साठवले जातात का?','नाही, लाइव्ह पाठवले जातात.']],'मराठी चॅट');
+wave4Lang('/kn/','kn','ಉಚಿತ ಚಾಟ್ ಪ್ರಾರಂಭಿಸಿ','ರ್ಯಾಂಡಮ್ ಚಾಟ್ ಉಚಿತ, ಲಾಗಿನ್ ಇಲ್ಲದೆ | Talk-to-someone','ಅಪರಿಚಿತರೊಂದಿಗೆ ಉಚಿತ ಅನಾಮಧೇಯ ರ್ಯಾಂಡಮ್ ಚಾಟ್. ಲಾಗಿನ್, ಇಮೇಲ್ ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ ಇಲ್ಲ. ಒಂದು ಕ್ಲಿಕ್‌ನಲ್ಲಿ ಮಾತು ಆರಂಭ. 18+ ಗೆ.','ಅಪರಿಚಿತರೊಂದಿಗೆ ರ್ಯಾಂಡಮ್ ಚಾಟ್','ಕನ್ನಡ ಚಾಟ್',
+['ಇಲ್ಲಿ ಹೊಸ ಜನರೊಂದಿಗೆ ಮಾತನಾಡುವುದು ಸುಲಭ: Talk-to-someone ನಿಮ್ಮನ್ನು ಈಗ ಆನ್‌ಲೈನ್ ಇರುವ ವ್ಯಕ್ತಿಯೊಂದಿಗೆ ಒಬ್ಬರಿಗೊಬ್ಬರು ಉಚಿತ ಅನಾಮಧೇಯ ಚಾಟ್‌ನಲ್ಲಿ ಜೋಡಿಸುತ್ತದೆ, ಖಾತೆಯಿಲ್ಲದೆ. ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಮಾತನಾಡಬಹುದು.','ಇಮೇಲ್, ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಕೇಳುವುದಿಲ್ಲ ಮತ್ತು ಆ್ಯಪ್ ಡೌನ್‌ಲೋಡ್ ಬೇಡ. ಸಂದೇಶಗಳು ಲೈವ್ ಕಳುಹಿಸಲಾಗುತ್ತವೆ ಮತ್ತು ಸರ್ವರ್‌ನಲ್ಲಿ ಸಂಗ್ರಹವಾಗುವುದಿಲ್ಲ.'],
+['ಹೋಮ್‌ಪೇಜ್‌ನಲ್ಲಿ Start Random Chat ಒತ್ತಿ.','ತಾತ್ಕಾಲಿಕ ಚಾಟ್ ಹೆಸರು ಆರಿಸಿ, India ಮತ್ತು Kannada ಆರಿಸಿ.','ಒಬ್ಬರಿಗೊಬ್ಬರು ಟೆಕ್ಸ್ಟ್ ಚಾಟ್ ಮಾಡಿ; ವೀಡಿಯೊ ಇಬ್ಬರ ಒಪ್ಪಿಗೆಯಿಂದ ಮಾತ್ರ.'],'ಅನಾಮಧೇಯ ಚಾಟ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ',
+['ಎಲ್ಲಾ ಫಿಲ್ಟರ್‌ಗಳು ಉಚಿತ: ದೇಶ, ಭಾಷೆ ಮತ್ತು ಆಸಕ್ತಿ. ಫಿಲ್ಟರ್ ಆದ್ಯತೆ ಮಾತ್ರ, ಗೋಡೆಯಲ್ಲ: ಸುಮಾರು ಹತ್ತು ಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ ಹೊಂದಾಣಿಕೆ ಸಿಗದಿದ್ದರೆ ಕಾಯುತ್ತಿರುವ ಯಾರೊಂದಿಗಾದರೂ ಜೋಡಿಯಾಗುತ್ತೀರಿ.','ಪ್ರಾಮಾಣಿಕ ಸೂಚನೆ: ಆ್ಯಪ್ ಬಟನ್‌ಗಳು ಇನ್ನೂ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿವೆ, ಆದರೆ ಸಂಭಾಷಣೆ ಪೂರ್ಣ ಕನ್ನಡದಲ್ಲಿ ಆಗಬಹುದು ಮತ್ತು translate ಬಟನ್ ಇದೆ.','ಸುರಕ್ಷತೆ: ಚಾಟ್ ಹೆಸರು ಮಾತ್ರ ಬಳಸಿ, ನಿಜವಾದ ಹೆಸರು, ವಿಳಾಸ, ಫೋನ್, ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಹಣ ಎಂದಿಗೂ ನೀಡಬೇಡಿ. Block ಮತ್ತು Report ಬಳಸಿ. 18+ ಮಾತ್ರ.'],
+[['ರ್ಯಾಂಡಮ್ ಚಾಟ್ ನಿಜವಾಗಿಯೂ ಉಚಿತವೇ?','ಹೌದು, ಲಾಗಿನ್ ಅಥವಾ ಪಾವತಿ ಇಲ್ಲದೆ.'],['ಇಮೇಲ್ ಅಥವಾ ಫೋನ್ ಬೇಕೇ?','ಇಲ್ಲ, ತಾತ್ಕಾಲಿಕ ಚಾಟ್ ಹೆಸರು ಸಾಕು.'],['ಸಂದೇಶಗಳು ಸಂಗ್ರಹವಾಗುತ್ತವೆಯೇ?','ಇಲ್ಲ, ಲೈವ್ ಕಳುಹಿಸಲಾಗುತ್ತವೆ.']],'ಕನ್ನಡ ಚಾಟ್');
+wave4Lang('/ml/','ml','സൗജന്യ ചാറ്റ് തുടങ്ങൂ','റാൻഡം ചാറ്റ് സൗജന്യം, ലോഗിൻ ഇല്ലാതെ | Talk-to-someone','അപരിചിതരുമായി സൗജന്യ അജ്ഞാത റാൻഡം ചാറ്റ്. ലോഗിൻ, ഇമെയിൽ അല്ലെങ്കിൽ ഫോൺ നമ്പർ ഇല്ല. ഒരു ക്ലിക്കിൽ സംസാരം തുടങ്ങൂ. 18+ ന്.','അപരിചിതരുമായി റാൻഡം ചാറ്റ്','മലയാളം ചാറ്റ്',
+['ഇവിടെ പുതിയ ആളുകളുമായി സംസാരിക്കാൻ എളുപ്പമാണ്: Talk-to-someone നിങ്ങളെ ഇപ്പോൾ ഓൺലൈനിലുള്ള ഒരാളുമായി ഒരാൾക്കൊരാൾ സൗജന്യ അജ്ഞാത ചാറ്റിൽ ചേർക്കുന്നു, അക്കൗണ്ട് ഇല്ലാതെ. മലയാളം, ഹിന്ദി അല്ലെങ്കിൽ ഇംഗ്ലീഷിൽ സംസാരിക്കാം.','ഇമെയിൽ, ഫോൺ നമ്പർ അല്ലെങ്കിൽ പാസ്‌വേഡ് ചോദിക്കില്ല, ആപ്പ് ഡൗൺലോഡ് വേണ്ട. സന്ദേശങ്ങൾ ലൈവ് അയയ്ക്കുന്നു, സെർവറിൽ സൂക്ഷിക്കില്ല.'],
+['ഹോംപേജിൽ Start Random Chat അമർത്തൂ.','താൽക്കാലിക ചാറ്റ് പേര് തിരഞ്ഞെടുത്ത് India യും Malayalam ഉം തിരഞ്ഞെടുക്കൂ.','ഒരാൾക്കൊരാൾ ടെക്സ്റ്റ് ചാറ്റ് ചെയ്യൂ; വീഡിയോ രണ്ടുപേരുടെയും സമ്മതത്തോടെ മാത്രം.'],'അജ്ഞാത ചാറ്റ് എങ്ങനെ പ്രവർത്തിക്കുന്നു',
+['എല്ലാ ഫിൽട്ടറുകളും സൗജന്യം: രാജ്യം, ഭാഷ, താൽപ്പര്യം. ഫിൽട്ടർ ഇഷ്ടം മാത്രമാണ്, മതിലല്ല: ഏകദേശം പത്ത് സെക്കൻഡിൽ മാച്ച് കിട്ടിയില്ലെങ്കിൽ കാത്തിരിക്കുന്ന ആരുമായും ചേരും.','സത്യസന്ധമായ കുറിപ്പ്: ആപ്പ് ബട്ടണുകൾ ഇപ്പോഴും ഇംഗ്ലീഷിലാണ്, പക്ഷേ സംഭാഷണം മുഴുവൻ മലയാളത്തിൽ ആകാം, translate ബട്ടണും ഉണ്ട്.','സുരക്ഷ: ചാറ്റ് പേര് മാത്രം ഉപയോഗിക്കൂ, യഥാർത്ഥ പേര്, വിലാസം, ഫോൺ, പാസ്‌വേഡ് അല്ലെങ്കിൽ പണം ഒരിക്കലും നൽകരുത്. Block ഉം Report ഉം ഉപയോഗിക്കൂ. 18+ മാത്രം.'],
+[['റാൻഡം ചാറ്റ് ശരിക്കും സൗജന്യമാണോ?','അതെ, ലോഗിൻ അല്ലെങ്കിൽ പേയ്മെന്റ് ഇല്ലാതെ.'],['ഇമെയിൽ അല്ലെങ്കിൽ ഫോൺ വേണോ?','വേണ്ട, താൽക്കാലിക ചാറ്റ് പേര് മതി.'],['സന്ദേശങ്ങൾ സൂക്ഷിക്കുമോ?','ഇല്ല, ലൈവ് അയയ്ക്കുന്നു.']],'മലയാളം ചാറ്റ്');
+wave4Lang('/th/','th','เริ่มแชทฟรี','แชทสุ่มฟรี ไม่ต้องเข้าสู่ระบบ | Talk-to-someone','แชทสุ่มแบบไม่ระบุตัวตนกับคนแปลกหน้าฟรี ไม่ต้องเข้าสู่ระบบ อีเมล หรือเบอร์โทร คลิกเดียวเริ่มคุยได้ สำหรับ 18+','แชทสุ่มกับคนแปลกหน้า','แชทภาษาไทย',
+['คุยกับคนใหม่ที่นี่ง่ายมาก: Talk-to-someone จับคู่คุณแบบตัวต่อตัวกับคนที่ออนไลน์อยู่ตอนนี้ ฟรีและไม่ระบุตัวตน โดยไม่ต้องมีบัญชี คุยภาษาไทย อังกฤษ หรือภาษาที่ตกลงกันได้','เราไม่ขอีเมล เบอร์โทร หรือรหัสผ่าน และไม่ต้องดาวน์โหลดแอป ข้อความถูกส่งแบบสดและไม่ถูกเก็บไว้บนเซิร์ฟเวอร์'],
+['กด Start Random Chat ที่หน้าแรก','ตั้งชื่อแชทชั่วคราว เลือก Thailand และ Thai','แชทข้อความตัวต่อตัว วิดีโอเฉพาะเมื่อทั้งสองฝ่ายยินยอม'],'แชทไม่ระบุตัวตนทำงานอย่างไร',
+['ตัวกรองทั้งหมดฟรี: ประเทศ ภาษา และความสนใจ ตัวกรองเป็นเพียงความชอบ ไม่ใช่กำแพง: หากไม่เจอคู่ในราวสิบวินาที ระบบจะจับคู่กับใครก็ตามที่รออยู่','หมายเหตุตรงไปตรงมา: ปุ่มในแอปยังเป็นภาษาอังกฤษ แต่บทสนทนาเป็นภาษาไทยทั้งหมดได้ และมีปุ่มแปลใต้ข้อความ','ความปลอดภัย: ใช้เฉพาะชื่อแชท อย่าให้ชื่อจริง ที่อยู่ เบอร์โทร รหัสผ่าน หรือเงิน ใช้ Block และ Report สำหรับ 18+ เท่านั้น'],
+[['แชทสุ่มฟรีจริงไหม?','จริง ไม่ต้องเข้าสู่ระบบหรือจ่ายเงิน'],['ต้องใช้อีเมลหรือเบอร์โทรไหม?','ไม่ต้อง ชื่อแชทชั่วคราวก็พอ'],['ข้อความถูกเก็บไว้ไหม?','ไม่ ถูกส่งแบบสดเท่านั้น']],'แชทภาษาไทย');
+wave4Lang('/nl/','nl','Start gratis chat','Willekeurige chat gratis, zonder login | Talk-to-someone','Gratis anonieme willekeurige chat met vreemden. Geen login, e-mail of telefoonnummer. Eén klik en je praat. Voor 18+.','Willekeurige chat met vreemden','Nederlandse chat',
+['Nieuwe mensen spreken is hier eenvoudig: Talk-to-someone verbindt je één-op-één met iemand die nu online is, gratis en anoniem, zonder account. Praat Nederlands, Engels of een taal die jullie allebei kennen.','We vragen geen e-mail, telefoonnummer of wachtwoord en je hoeft geen app te downloaden. Berichten worden live doorgestuurd en niet op de server bewaard.'],
+['Tik op Start Random Chat op de homepage.','Kies een tijdelijke chatnaam en selecteer Netherlands en Dutch.','Chat één-op-één via tekst; video alleen als jullie allebei instemmen.'],'Hoe anonieme chat werkt',
+['Alle filters zijn gratis: land, taal en interesses. Een filter is een voorkeur, geen muur: als er binnen ongeveer tien seconden geen match is, verbind je met iemand anders die wacht.','Eerlijke noot: de appknoppen zijn nog in het Engels, maar het gesprek kan volledig in het Nederlands, met een vertaalknop onder berichten.','Veiligheid: gebruik alleen een chatnaam, deel nooit je echte naam, adres, telefoon, wachtwoord of geld, en gebruik Block en Report. Alleen 18+.'],
+[['Is willekeurige chat echt gratis?','Ja, zonder login of betaling.'],['E-mail of telefoon nodig?','Nee, een tijdelijke chatnaam is genoeg.'],['Worden berichten bewaard?','Nee, ze worden live doorgestuurd.']],'Nederlandse chat');
+wave4Lang('/pl/','pl','Zacznij darmowy czat','Losowy czat za darmo, bez logowania | Talk-to-someone','Darmowy anonimowy losowy czat z nieznajomymi. Bez logowania, e-maila i numeru telefonu. Jedno kliknięcie i rozmawiasz. Dla 18+.','Losowy czat z nieznajomymi','Polski czat',
+['Rozmowa z nowymi ludźmi jest tu prosta: Talk-to-someone łączy Cię jeden na jeden z osobą online w tej chwili, za darmo i anonimowo, bez konta. Rozmawiaj po polsku, angielsku lub w języku, który oboje znacie.','Nie prosimy o e-mail, numer telefonu ani hasło i nie musisz pobierać aplikacji. Wiadomości są przekazywane na żywo i nie są przechowywane na serwerze.'],
+['Naciśnij Start Random Chat na stronie głównej.','Wybierz tymczasową nazwę czatu oraz Poland i Polish.','Rozmawiaj jeden na jeden tekstem; wideo tylko za zgodą obu stron.'],'Jak działa anonimowy czat',
+['Wszystkie filtry są darmowe: kraj, język i zainteresowania. Filtr to preferencja, nie mur: jeśli w około dziesięć sekund nie ma dopasowania, połączysz się z kimś innym, kto czeka.','Szczera uwaga: przyciski aplikacji są jeszcze po angielsku, ale rozmowa może być w całości po polsku, z przyciskiem tłumaczenia pod wiadomościami.','Bezpieczeństwo: używaj tylko nazwy czatu, nigdy nie podawaj prawdziwego nazwiska, adresu, telefonu, hasła ani pieniędzy, używaj Block i Report. Tylko 18+.'],
+[['Czy losowy czat jest naprawdę darmowy?','Tak, bez logowania i płatności.'],['Czy potrzebny jest e-mail lub telefon?','Nie, wystarczy tymczasowa nazwa czatu.'],['Czy wiadomości są przechowywane?','Nie, są przekazywane na żywo.']],'Polski czat');
+// Wave 7 hubs promotion
+const WAVE7_HUBS=[
+['congo-democratic-republic','DR Congo','🇨🇩','Kinshasa','French, Lingala, Swahili','UTC+1 to +2','Congo','French','Congolese conversations bring rumba music, river cities, football, food and French-Lingala mix.','Kinshasa, Lubumbashi, Mbuji-Mayi, Kananga, Kisangani, Bukavu, Tshikapa, Kolwezi'],
+['ivory-coast','Ivory Coast','🇨🇮','Yamoussoukro','French','UTC+0','Ivory Coast','French','Ivorian chat covers Abidjan energy, cocoa, football, music and French practice.','Abidjan, Bouake, Daloa, Yamoussoukro, San Pedro, Korhogo, Man, Divo'],
+['burkina-faso','Burkina Faso','🇧🇫','Ouagadougou','French, Moore, Dioula','UTC+0','Burkina Faso','French','Burkinabe conversations bring film festivals, markets, music, football and Sahel culture.','Ouagadougou, Bobo-Dioulasso, Koudougou, Ouahigouya, Banfora, Dedougou, Kaya, Tenkodogo'],
+['mali','Mali','🇲🇱','Bamako','French, Bambara','UTC+0','Mali','French','Malian chat covers Niger river life, music, history of Timbuktu, food and French-Bambara mix.','Bamako, Sikasso, Segou, Mopti, Koutiala, Kayes, Gao, Kati'],
+['niger','Niger','🇳🇪','Niamey','French, Hausa, Zarma','UTC+1','Niger','French','Nigerien conversations bring Sahara edge towns, markets, music, wrestling and Hausa culture.','Niamey, Zinder, Maradi, Agadez, Tahoua, Dosso, Diffa, Tillaberi'],
+['chad','Chad','🇹🇩','N Djamena','French, Arabic','UTC+1','Chad','French','Chadian chat covers Lake Chad, desert, markets, music and French-Arabic mix.','N Djamena, Moundou, Sarh, Abeche, Kelo, Koumra, Pala, Am Timan'],
+['guinea','Guinea','🇬🇳','Conakry','French, Fulani, Malinke','UTC+0','Guinea','French','Guinean conversations bring Atlantic coast, highlands, music, football and French practice.','Conakry, Nzerekore, Kankan, Kindia, Labe, Gueckedou, Boke, Mamou'],
+['togo','Togo','🇹🇬','Lome','French, Ewe, Kabiye','UTC+0','Togo','French','Togolese chat covers Lome coast, markets, voodoo heritage, food and French-Ewe mix.','Lome, Sokode, Kara, Kpalime, Atakpame, Bassar, Tsevie, Aneho'],
+['sierra-leone','Sierra Leone','🇸🇱','Freetown','English, Krio','UTC+0','Sierra Leone','English','Sierra Leonean conversations bring beaches, diamonds debate, music, football and Krio warmth.','Freetown, Bo, Kenema, Makeni, Koidu, Lunsar, Port Loko, Kabala'],
+['liberia','Liberia','🇱🇷','Monrovia','English','UTC+0','Liberia','English','Liberian chat covers Atlantic coast, rainforest, football, music and English practice.','Monrovia, Gbarnga, Kakata, Bensonville, Harper, Voinjama, Buchanan, Zwedru'],
+['mauritania','Mauritania','🇲🇷','Nouakchott','Arabic, French','UTC+0','Mauritania','Arabic','Mauritanian conversations bring Sahara, tea culture, fishing coast, poetry and Arabic-French mix.','Nouakchott, Nouadhibou, Kiffa, Kaedi, Rosso, Zouerat, Atar, Selibaby'],
+['eritrea','Eritrea','🇪🇷','Asmara','Tigrinya, Arabic, English','UTC+3','Eritrea','English','Eritrean chat covers Asmara architecture, Red Sea coast, coffee ceremony and highland culture.','Asmara, Keren, Massawa, Assab, Mendefera, Barentu, Adi Keyh, Akordat'],
+['djibouti','Djibouti','🇩🇯','Djibouti City','French, Arabic, Somali, Afar','UTC+3','Djibouti','French','Djiboutian conversations bring Red Sea ports, salt lakes, markets and French-Arabic mix.','Djibouti City, Ali Sabieh, Tadjoura, Obock, Dikhil, Arta, Dorale, Balbala'],
+['gambia','Gambia','🇬🇲','Banjul','English, Mandinka, Wolof','UTC+0','Gambia','English','Gambian chat covers river life, beaches, music, markets and English practice.','Banjul, Serekunda, Brikama, Bakau, Farafenni, Lamin, Sukuta, Gunjur'],
+['lesotho','Lesotho','🇱🇸','Maseru','Sesotho, English','UTC+2','Lesotho','English','Lesotho conversations are mountain kingdom life: blankets, ponies, snow, music and Sesotho.','Maseru, Teyateyaneng, Mafeteng, Hlotse, Mohales Hoek, Maputsoe, Quthing, Qachas Nek'],
+['eswatini','Eswatini','🇸🇿','Mbabane','Swazi, English','UTC+2','Eswatini','English','Eswatini chat brings reed dance, hills, wildlife, music and siSwati-English mix.','Manzini, Mbabane, Big Bend, Malkerns, Nhlangano, Siteki, Piggs Peak, Mankayane'],
+['malawi','Malawi','🇲🇼','Lilongwe','English, Chichewa','UTC+2','Malawi','English','Malawian conversations cover lake life, tea estates, music, football and warm hospitality.','Lilongwe, Blantyre, Mzuzu, Zomba, Kasungu, Mangochi, Karonga, Salima'],
+['burundi','Burundi','🇧🇮','Gitega','Kirundi, French, English','UTC+2','Burundi','French','Burundian chat brings drumming, hills, Lake Tanganyika, coffee and Kirundi-French mix.','Bujumbura, Gitega, Ngozi, Rumonge, Kayanza, Muyinga, Bururi, Rutana'],
+['south-sudan','South Sudan','🇸🇸','Juba','English, Arabic, Dinka, Nuer','UTC+2','South Sudan','English','South Sudanese conversations cover Nile life, cattle culture, music, markets and many languages.','Juba, Wau, Malakal, Yei, Aweil, Bentiu, Torit, Rumbek'],
+['central-african-republic','Central African Republic','🇨🇫','Bangui','French, Sango','UTC+1','Central African Republic','French','Central African chat brings rainforest, rivers, music, markets and French-Sango mix.','Bangui, Bimbo, Berberati, Carnot, Bambari, Bouar, Bossangoa, Bria'],
+['congo-republic','Republic of the Congo','🇨🇬','Brazzaville','French, Lingala','UTC+1','Congo','French','Congolese conversations cover Congo river, sapeur fashion, rumba, forests and French-Lingala mix.','Brazzaville, Pointe-Noire, Dolisie, Nkayi, Kindamba, Ouesso, Impfondo, Oyo'],
+['equatorial-guinea','Equatorial Guinea','🇬🇶','Malabo','Spanish, French, Portuguese','UTC+1','Equatorial Guinea','Spanish','Equatoguinean chat brings island and mainland life, Spanish practice, forests and coast.','Malabo, Bata, Ebebiyin, Aconibe, Anisoc, Luba, Evinayong, Mongomo'],
+['guinea-bissau','Guinea-Bissau','🇬🇼','Bissau','Portuguese, Crioulo','UTC+0','Guinea-Bissau','Portuguese','Guinea-Bissau conversations cover Bijagos islands, cashews, music and Portuguese-Crioulo mix.','Bissau, Bafata, Gabu, Bissor, Bolama, Cacheu, Catia, Mansoa'],
+['cabo-verde','Cabo Verde','🇨🇻','Praia','Portuguese, Cape Verdean Creole','UTC-1','Cabo Verde','Portuguese','Cabo Verde chat brings island music, morna, beaches, volcanoes and Portuguese-Creole mix.','Praia, Mindelo, Santa Maria, Assomada, Porto Novo, Sao Filipe, Tarrafal, Espargos'],
+['timor-leste','Timor-Leste','🇹🇱','Dili','Tetum, Portuguese, Indonesian','UTC+9','Timor-Leste','English','Timorese conversations cover mountains, coffee, coast, football and Tetum-Portuguese mix.','Dili, Baucau, Maliana, Same, Suai, Liquica, Viqueque, Lospalos'],
+['guyana','Guyana','🇬🇾','Georgetown','English','UTC-4','Guyana','English','Guyanese chat brings rainforest, waterfalls, cricket, food and Caribbean-South American mix.','Georgetown, Linden, New Amsterdam, Anna Regina, Bartica, Skeldon, Rose Hall, Corriverton'],
+['suriname','Suriname','🇸🇷','Paramaribo','Dutch, Sranan Tongo','UTC-3','Suriname','English','Surinamese conversations cover rainforest rivers, diverse cultures, food and Dutch practice.','Paramaribo, Lelydorp, Nieuw Nickerie, Moengo, Nieuw Amsterdam, Marienburg, Wageningen, Albina'],
+['barbados','Barbados','🇧🇧','Bridgetown','English','UTC-4','Barbados','English','Barbadian chat brings cricket, beaches, calypso, rum culture and island life.','Bridgetown, Speightstown, Oistins, Bathsheba, Holetown, Saint Lawrence, Warrens, Six Mens'],
+['samoa','Samoa','🇼🇸','Apia','Samoan, English','UTC+13','Samoa','English','Samoan conversations cover faa Samoa, rugby, beaches, church life and island food.','Apia, Vaitele, Faleula, Siumu, Malie, Faleasiu, Safotu, Leulumoega'],
+['tonga','Tonga','🇹🇴','Nuku alofa','Tongan, English','UTC+13','Tonga','English','Tongan chat brings rugby, whales, island feasts, church singing and Pacific culture.','Nuku alofa, Neiafu, Pangai, Ohonua, Mu a, Vaini, Haveluloto, Tofoa'],
+['vanuatu','Vanuatu','🇻🇺','Port Vila','Bislama, English, French','UTC+11','Vanuatu','English','Ni-Vanuatu conversations cover volcanoes, islands, kava, custom culture and Bislama.','Port Vila, Luganville, Norsup, Isangel, Sola, Lakatoro, Saratamata, Craig Cove'],
+['solomon-islands','Solomon Islands','🇸🇧','Honiara','English, Pijin','UTC+11','Solomon Islands','English','Solomon Islander chat brings lagoons, WWII history, music, fishing and Pijin warmth.','Honiara, Gizo, Auki, Kirakira, Munda, Tulagi, Buala, Lata']];
+WAVE7_HUBS.forEach(function(c){if(SEO_PAGES['/world/'+c[0]+'/'])return;COUNTRY_HUBS.push(c);WORLD_CITIES[c[0]]=c[9];
+ seoAdd('/world/'+c[0]+'/',{title:('Chat With People in '+c[1]+' | Talk-to-someone').slice(0,60),
+ desc:('Explore '+c[1]+' culture, languages, cities and topics, then start free anonymous chat with a '+c[1]+' preference. No login. 18+.').slice(0,160),
+ h1:'Chat with people in '+c[1]+' '+c[2],crumb:c[1],
+ intro:[c[8],'Capital: '+c[3]+'. Main languages: '+c[4]+'. Time zone: '+c[5]+'. You can prefer '+c[1]+' in free filters; matching widens after about ten seconds if nobody suitable is waiting, so this page never promises a person from '+c[1]+' is online now. No fake users, no precise location, no stored messages.'],
+ how:['Tap the chat button on this page.','Your country preference is prefilled where supported.','Invent a chat name, confirm 18+, and say hello.'],
+ fh:'Cities and conversation topics',fp:['Major cities to talk about: '+c[9]+'. Choose a city or region as a topic, never share your exact address.','Safety in every country: temporary chat name only, never share address, phone, passwords, OTP or money, and use Next, Block or Report for abuse or scams. Adults 18+ only.'],
+ faq:[['Can I chat only with people in '+c[1]+'?','You can prefer '+c[1]+', but matching widens if nobody suitable waits.'],['Do I need an account?','No login, email, phone number or app is needed.'],['Are messages stored?','No, messages are relayed live and not stored.']],
+ rel:['world','international-chat','communities','safety'],
+ ctaHref:'/?start=1&country='+encodeURIComponent(c[6])},c[1]+' hub');});
+WORLD_CITY_COUNT=0;Object.keys(WORLD_CITIES).forEach(function(k){WORLD_CITY_COUNT+=WORLD_CITIES[k].split(',').length;});
+(function(){var p=SEO_PAGES['/world/'];if(p&&p.extra)p.extra=p.extra.replace(/\d+ indexable hubs, \d+ discovery hubs, \d+ named cities/g,COUNTRY_HUBS.length+' indexable hubs, '+(218-COUNTRY_HUBS.length)+' discovery hubs, '+WORLD_CITY_COUNT+' named cities');})();
+// Wave 7: WebLLM conversational AI + unified assistant routing in AI Lab
+(function(){var p=SEO_PAGES['/ai/lab/'];if(!p)return;
+p.desc='Try genuine browser AI: chat with a small local language model (WebLLM) plus sentiment, toxicity, QA and embeddings. Opt-in download, private. 18+.';
+p.extra=(p.extra||'')+`
+<div class="card"><h2>🧭 Unified AI assistant — pick a tool</h2><p>One place, honest labels. <strong>Local AI (real model, your device):</strong> WebLLM chat below, sentiment, toxicity, question answering, summarization, semantic embeddings. <strong>External service:</strong> translator on the <a href="/ai/">AI hub</a> (MyMemory). <strong>Rule-based/dataset:</strong> AI Friend characters, starter generator, phrase tutor, country guide, quiz generator, scam detector.</p><p><label>What do you want to do? <select id="labRoute"><option value="chat">Chat with local AI</option><option value="qa">Answer from my passage</option><option value="sum">Summarize text</option><option value="sent">Check tone / sentiment</option><option value="tox">Check harmful language</option><option value="sem">Find topic by meaning</option></select></label> <button type="button" id="labRouteBtn">Go to tool ↓</button></p></div>
+<div class="card" id="labChatCard"><h2>💬 Conversational AI (WebLLM, on-device)</h2>
+<p>Model: <strong>Qwen2.5-0.5B-Instruct</strong> (quantized q4f16, Apache-2.0) running with WebLLM + WebGPU in your browser. <strong>Download warning: roughly 350–500 MB</strong> the first time, then cached by your browser. Needs a WebGPU-capable browser (recent Chrome/Edge on desktop is best) and several GB of free memory. Nothing downloads until you press the consent button. Your messages stay on your device and are not sent to our server. A 0.5B model is small: it can chat and help with simple writing/language practice, but it makes mistakes and knows little recent fact. It is an AI, never a real person.</p>
+<p id="labChatHw">Checking WebGPU…</p>
+<button type="button" id="labChatLoad">I understand the size — download &amp; load local AI</button>
+<p id="labChatStatus" role="status"></p>
+<div id="labChatLog" aria-live="polite" style="max-height:320px;overflow:auto"></div>
+<p><input id="labChatInput" type="text" placeholder="Say hello to the local AI…" style="width:75%" disabled> <button type="button" id="labChatSend" disabled>Send</button></p>
+<p><button type="button" id="labChatFallback">No WebGPU? Use rule-based AI Friend instead</button></p></div>
+<script>
+(function(){
+var hw=document.getElementById('labChatHw');
+var hasGpu=!!navigator.gpu;
+hw.textContent=hasGpu?'✅ WebGPU detected. Desktop + Wi-Fi recommended for the first download.':'⚠️ WebGPU not detected in this browser. The local chat model will likely fail; use the rule-based AI Friend fallback or try recent Chrome/Edge on desktop.';
+document.getElementById('labRouteBtn').onclick=function(){var v=document.getElementById('labRoute').value;var map={chat:'labChatCard',qa:'labQaCtx',sum:'labSumText',sent:'labText',tox:'labText',sem:'labSemText'};var el=document.getElementById(map[v])||document.getElementById('labChatCard');el.scrollIntoView({behavior:'smooth',block:'center'});if(el.focus)el.focus();};
+document.getElementById('labChatFallback').onclick=function(){location.href='/?start=1#ai';};
+var engine=null,history=[{role:'system',content:'You are a friendly assistant inside Talk-to-someone AI Lab. You are an AI, never claim to be human. Keep replies short and helpful. Refuse romantic, sexual, scam or personal-data requests.'}];
+var status=document.getElementById('labChatStatus'),log=document.getElementById('labChatLog'),input=document.getElementById('labChatInput'),sendBtn=document.getElementById('labChatSend');
+function add(who,text){var d=document.createElement('p');d.innerHTML='<strong></strong> ';d.querySelector('strong').textContent=who+':';d.appendChild(document.createTextNode(text));log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+document.getElementById('labChatLoad').onclick=async function(){
+ if(!hasGpu){status.textContent='WebGPU is required for WebLLM here. Please use the fallback or a WebGPU browser.';return;}
+ this.disabled=true;status.textContent='Downloading WebLLM library…';
+ try{
+  var webllm=await import('https://esm.run/@mlc-ai/web-llm');
+  status.textContent='Downloading model Qwen2.5-0.5B-Instruct-q4f16_1-MLC (large, please wait on Wi-Fi)…';
+  engine=await webllm.CreateMLCEngine('Qwen2.5-0.5B-Instruct-q4f16_1-MLC',{initProgressCallback:function(r){status.textContent='Loading local AI: '+Math.round((r.progress||0)*100)+'% — '+(r.text||'');}});
+  status.textContent='✅ Local AI ready. It runs on your device.';
+  input.disabled=false;sendBtn.disabled=false;input.focus();
+  add('AI','Hello! I am a small local AI model running in your browser. Ask me something simple.');
+ }catch(e){status.textContent='Could not load WebLLM: '+(e&&e.message?e.message:e)+'. Your device/browser may lack WebGPU memory. Use the rule-based AI Friend fallback.';this.disabled=false;}
+};
+async function send(){
+ var text=input.value.trim();if(!text||!engine)return;input.value='';add('You',text);history.push({role:'user',content:text});
+ sendBtn.disabled=true;var bubble=add('AI','…');
+ try{
+  var reply=await engine.chat.completions.create({messages:history,temperature:0.7,max_tokens:220});
+  var out=(reply.choices&&reply.choices[0]&&reply.choices[0].message&&reply.choices[0].message.content)||'(no reply)';
+  bubble.textContent='';var st=document.createElement('strong');st.textContent='AI:';bubble.appendChild(st);bubble.appendChild(document.createTextNode(' '+out));
+  history.push({role:'assistant',content:out});
+ }catch(e){bubble.textContent='AI error: '+(e&&e.message?e.message:e);}
+ sendBtn.disabled=false;input.focus();
+}
+sendBtn.onclick=send;input.addEventListener('keydown',function(e){if(e.key==='Enter')send();});
+})();
+<\/script>`;
+})();
+
+
 function seoPage(path,p){
   const url='https://talk-to-someone.onrender.com'+path;
   const lang=p.lang||'en';
-  const locale={en:'en_IN',hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY',fil:'fil_PH',bn:'bn_BD',ur:'ur_PK',ar:'ar_EG',fr:'fr_FR',de:'de_DE',ja:'ja_JP',ko:'ko_KR',ta:'ta_IN',tr:'tr_TR',vi:'vi_VN',zh:'zh_CN',ru:'ru_RU',it:'it_IT',te:'te_IN'}[lang]||'en_IN';
+  const locale={en:'en_IN',hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY',fil:'fil_PH',bn:'bn_BD',ur:'ur_PK',ar:'ar_EG',fr:'fr_FR',de:'de_DE',ja:'ja_JP',ko:'ko_KR',ta:'ta_IN',tr:'tr_TR',vi:'vi_VN',zh:'zh_CN',ru:'ru_RU',it:'it_IT',te:'te_IN',gu:'gu_IN',pa:'pa_IN',mr:'mr_IN',kn:'kn_IN',ml:'ml_IN',th:'th_TH',nl:'nl_NL',pl:'pl_PL'}[lang]||'en_IN';
   const altLinks=p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):'';
   const ctx=(p.ctx||[]).map(c=>'<p>'+seoEsc(c[0])+'<a href="'+c[1]+'">'+seoEsc(c[2])+'</a>'+seoEsc(c[3])+'</p>').join('');
   const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
@@ -2486,7 +2632,7 @@ function seoPage(path,p){
   if(path.startsWith('/blog/')&&path!=='/blog/')crumbs.push({"@type":"ListItem","position":2,"name":"Blog","item":"https://talk-to-someone.onrender.com/blog/"});
   crumbs.push({"@type":"ListItem","position":crumbs.length+1,"name":p.crumb,"item":url});
   const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":lang,"dateModified":"2026-12-13","image":"https://talk-to-someone.onrender.com/og-image.png","author":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"},"publisher":{"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph});
-  const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS'],['fil','/fil/','Filipino','FIL'],['bn','/bn/','বাংলা','বাংলা'],['ur','/ur/','اردو','اردو'],['ar','/ar/','العربية','العربية'],['fr','/fr/','Français','FR'],['de','/de/','Deutsch','DE'],['ja','/ja/','日本語','日本語'],['ko','/ko/','한국어','한국어'],['ta','/ta/','தமிழ்','தமிழ்'],['tr','/tr/','Türkçe','TR'],['vi','/vi/','Tiếng Việt','VI'],['zh','/zh/','中文','中文'],['ru','/ru/','Русский','RU'],['it','/it/','Italiano','IT'],['te','/te/','తెలుగు','తెలుగు']];
+  const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS'],['fil','/fil/','Filipino','FIL'],['bn','/bn/','বাংলা','বাংলা'],['ur','/ur/','اردو','اردو'],['ar','/ar/','العربية','العربية'],['fr','/fr/','Français','FR'],['de','/de/','Deutsch','DE'],['ja','/ja/','日本語','日本語'],['ko','/ko/','한국어','한국어'],['ta','/ta/','தமிழ்','தமிழ்'],['tr','/tr/','Türkçe','TR'],['vi','/vi/','Tiếng Việt','VI'],['zh','/zh/','中文','中文'],['ru','/ru/','Русский','RU'],['it','/it/','Italiano','IT'],['te','/te/','తెలుగు','తెలుగు'],['gu','/gu/','ગુજરાતી','ગુજરાતી'],['pa','/pa/','ਪੰਜਾਬੀ','ਪੰਜਾਬੀ'],['mr','/mr/','मराठी','मराठी'],['kn','/kn/','ಕನ್ನಡ','ಕನ್ನಡ'],['ml','/ml/','മലയാളം','മലയാളം'],['th','/th/','ไทย','ไทย'],['nl','/nl/','Nederlands','NL'],['pl','/pl/','Polski','PL']];
   const curLang=LANGS.find(l=>l[0]===lang)||LANGS[0];
   const langSwitch='<details class="lang-switch"><summary aria-label="Choose language"><span aria-hidden="true">\u{1F310}</span><span>'+curLang[3]+'</span><span aria-hidden="true">\u25be</span></summary><nav class="lang-menu" aria-label="Language">'+LANGS.map(l=>'<a href="'+l[1]+'" hreflang="'+(l[0]==='ms'?'ms-MY':l[0])+'" lang="'+(l[0]==='ms'?'ms-MY':l[0])+'" onclick="try{localStorage.setItem(\'tts-lang\',\''+l[0]+'\')}catch(_){}"'+(l[0]===lang?' aria-current="true"':'')+'><span>'+l[2]+'</span>'+(l[0]===lang?'<span aria-hidden="true">\u2713</span>':'')+'</a>').join('')+'</nav></details>';
   const ogAlt=p.alt?['en_IN','hi_IN','es_ES','pt_BR','id_ID','ms_MY','fil_PH','bn_BD','ur_PK','ar_EG','fr_FR','de_DE','ja_JP','ko_KR','ta_IN','tr_TR','vi_VN'].filter(x=>x!==locale).map(x=>'<meta property="og:locale:alternate" content="'+x+'">').join(''):'';
@@ -2541,6 +2687,7 @@ const OG_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAABLAAAAJ2CAIAAADAIuwLAAB5s0lEQVR42u3d
 const server = http.createServer((req, res) => {
   const isRead = req.method === 'GET' || req.method === 'HEAD';
   const urlPath = (req.url || '/').split('?')[0];
+  if (req.method === 'GET') { const sec = urlPath === '/' ? 'home' : urlPath.startsWith('/world/') ? 'world' : urlPath.startsWith('/games/') ? 'games' : urlPath.startsWith('/ai/') ? 'ai' : urlPath.startsWith('/communities/') ? 'communities' : /^\/(hi|es|pt|id|ms|fil|bn|ur|ar|fr|de|ja|ko|ta|tr|vi|zh|ru|it|te|gu|pa|mr|kn|ml|th|nl|pl)\/$/.test(urlPath) ? 'languages' : 'other'; metrics.pageViews[sec] += 1; }
 
   if (req.method === 'POST' && urlPath === '/telegram/webhook') {
     if (!process.env.TELEGRAM_BOT_TOKEN) { res.writeHead(503, {'Content-Type':'application/json'}); res.end('{"ok":false}'); return; }
