@@ -2,8 +2,8 @@
 // Checks sitemap URLs: 200, one H1, unique title/description, self-canonical,
 // hreflang reciprocity for language pages, internal links resolve (sampled
 // per page, same-origin), no noindex in sitemap. Exit 1 on problems.
-const base = (process.argv[2] || 'https://talk-to-someone.onrender.com').replace(/\/$/, '');
-const ORIGIN = 'https://talk-to-someone.onrender.com';
+const base = (process.argv[2] || 'https://zeprox.cyou').replace(/\/$/, '');
+const ORIGIN = 'https://zeprox.cyou';
 (async () => {
   const sm = await (await fetch(base + '/sitemap.xml')).text();
   const urls = [...sm.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);

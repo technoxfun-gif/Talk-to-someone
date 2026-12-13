@@ -1,6 +1,6 @@
 # Chat with Strangers — Free Anonymous Random Chat
 
-Live: https://talk-to-someone.onrender.com
+Live: https://zeprox.cyou
 
 One-to-one anonymous random chat. No login, no email, no phone number.
 Visitors create a quick chat name, choose Male/Female/Private, set free
