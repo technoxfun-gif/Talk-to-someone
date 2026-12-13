@@ -456,7 +456,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <li><a href="/contact/" style="color:#F0C419">Contact</a></li>
 <li><a href="/about/" style="color:#F0C419">About</a></li>
 <li><a href="/bored-chat/" style="color:#F0C419">Bored? Chat with someone</a></li>
-<li><a href="/international-chat/" style="color:#F0C419">International chat</a></li>
+<li><a href="/world/" style="color:#F0C419">World Explorer – chat by country</a></li><li><a href="/communities/" style="color:#F0C419">Communities by interest</a></li><li><a href="/games/" style="color:#F0C419">Games hub</a></li><li><a href="/ai/" style="color:#F0C419">AI hub</a></li><li><a href="/international-chat/" style="color:#F0C419">International chat</a></li>
 <li><a href="/community-guidelines/" style="color:#F0C419">Community guidelines</a></li>
 <li><a href="/hi/" hreflang="hi" style="color:#F0C419">हिन्दी चैट</a></li>
 <li><a href="/es/" hreflang="es" style="color:#F0C419">Chat aleatorio en español</a></li>
@@ -604,14 +604,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <option>Singapore</option><option>Malaysia</option><option>Indonesia</option><option>Philippines</option>
       <option>USA</option><option>UK</option><option>Canada</option><option>Australia</option>
       <option>Germany</option><option>France</option><option>Turkey</option><option>Egypt</option>
-      <option>Nigeria</option><option>South Africa</option><option>Brazil</option><option>Japan</option><option>South Korea</option>
+      <option>Nigeria</option><option>South Africa</option><option>Spain</option><option>Brazil</option><option>Japan</option><option>South Korea</option>
     </select></label>
         <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-sm text-light-on-surface-variant uppercase">5. LANGUAGE (FREE)</span><select id="language" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
       <option>Any language</option><option>English</option><option>Hindi</option><option>Urdu</option><option>Bengali</option>
       <option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Malayalam</option>
       <option>Marathi</option><option>Gujarati</option><option>Punjabi</option><option>Assamese</option><option>Odia</option>
       <option>Arabic</option><option>Spanish</option><option>French</option><option>Portuguese</option>
-      <option>Russian</option><option>Indonesian</option>
+      <option>Russian</option><option>Indonesian</option><option>Malay</option><option>Japanese</option><option>Korean</option>
     </select></label>
       </div>
       <div class="flex flex-col gap-gutter-xs">
@@ -2118,7 +2118,7 @@ var clear=document.getElementById('aiClear');
 if(clear)clear.addEventListener('click',function(){document.getElementById('aiMsgs').innerHTML='';if(typeof aiMemory!=='undefined'){aiMemory={name:'',city:'',likes:[],mood:'',topic:''};aiStarted=false}});
 })();
 </script>
-<script>try{if(new URLSearchParams(location.search).get('start')==='1'){var rb=document.getElementById('randomBtn');if(rb)rb.click();}}catch(_){}</script>
+<script>try{var qp=new URLSearchParams(location.search);function setSel(id,v){if(!v)return;var el=document.getElementById(id);if(!el)return;for(var i=0;i<el.options.length;i++){if(el.options[i].text.toLowerCase()===String(v).toLowerCase()){el.selectedIndex=i;break}}}setSel('country',qp.get('country'));setSel('language',qp.get('language'));var interest=qp.get('interest');if(interest){document.querySelectorAll('#interestChips button,#interestChips .chip').forEach(function(b){if(b.textContent.trim().toLowerCase()===interest.toLowerCase()&&b.getAttribute('aria-pressed')!=='true')b.click()})}if(qp.get('start')==='1'){var rb=document.getElementById('randomBtn');if(rb)rb.click();setSel('country',qp.get('country'));setSel('language',qp.get('language'));}}catch(_){}</script>
 <script>
 (function(){
   var KEY='tts-lang';
