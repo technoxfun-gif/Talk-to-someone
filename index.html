@@ -50,7 +50,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/","logo":"https://talk-to-someone.onrender.com/icon.svg"},
-{"@type":"WebSite","name":"Talk-to-someone","alternateName":"Chat with Strangers","url":"https://talk-to-someone.onrender.com/","description":"Free anonymous one-to-one random chat with strangers online. No login, email or phone number.","inLanguage":"en"},
+{"@type":"WebSite","name":"Talk-to-someone","alternateName":"Chat with Strangers","url":"https://talk-to-someone.onrender.com/","description":"Free anonymous one-to-one random chat with strangers online. No login, email or phone number.","inLanguage":["en","hi","es","pt","id","ms-MY"]},
 {"@type":"SoftwareApplication","name":"Talk-to-someone","url":"https://talk-to-someone.onrender.com/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"featureList":"Anonymous random chat, one-to-one stranger chat, video chat with strangers, voice messages, emoji, message translate, Male/Female filter, country filter, language filter, interest matching, group chat rooms, global chat room, confessions, inbox, friends, gifts, Next stranger, block and report"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How can I chat with strangers online for free?","acceptedAnswer":{"@type":"Answer","text":"Tap Random Chat, create a quick chat name, choose Male, Female or Private, and you are connected one-to-one with a random stranger. It is completely free."}},
@@ -231,6 +231,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .seo-wrap .kicker{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#E0E4FF}
 .seo-wrap .share-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
 .seo-wrap .nav-btn{padding:8px 20px;border-radius:999px;border:1px solid #5C68FF;color:#fff;background:#2A34B8;font-weight:700}
+.lang-switch{position:relative;flex-shrink:0}
+.lang-switch summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.65);color:#fff;font-weight:700;font-size:14px;line-height:1.4;white-space:nowrap}
+.lang-switch summary::-webkit-details-marker{display:none}
+.lang-switch summary:hover{background:rgba(255,255,255,.15)}
+.lang-switch summary:focus-visible,.lang-menu a:focus-visible{outline:3px solid #F0C419;outline-offset:2px}
+.lang-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:200px;background:#fff;color:#14121D;border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.35);text-align:left}
+.lang-menu a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;color:#14121D;text-decoration:none;font-weight:600;font-size:15px}
+.lang-menu a:hover{background:#EEF1FF}
+.lang-menu a[aria-current="true"]{background:#F0C419}
+.lang-suggest{position:relative;z-index:20;max-width:80rem;width:100%;margin:0 auto;padding:0 24px}
+.lang-suggest-inner{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#14121D;border-radius:999px;padding:8px 8px 8px 18px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.lang-suggest-inner a{color:#2A34B8;text-decoration:none}
+.lang-suggest-inner button{border:0;background:#EEF1FF;border-radius:999px;width:28px;height:28px;cursor:pointer;font-weight:800;color:#14121D}
+@media(max-width:767px){.home-header{flex-wrap:wrap}.home-header-actions{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
 </head>
@@ -245,7 +259,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <section class="relative bg-coral-hero text-on-coral-hero overflow-hidden min-h-[680px] flex flex-col justify-between">
     <img src="/assets/home-1-900.jpg" srcset="/assets/home-1-480.jpg 480w, /assets/home-1-900.jpg 900w" sizes="(max-width: 640px) 100vw, 900px" alt="3D coral red conversation lounge" width="900" height="386" class="absolute inset-0 w-full h-full object-cover object-center" decoding="async" fetchpriority="high">
     <div class="absolute inset-0 bg-ink-dark/60"></div>
-    <header class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
+    <header class="home-header relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-xl">
         <a href="#" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
           <span class="w-4 h-4 rounded-full border-2 border-on-coral-hero inline-block"></span>
@@ -259,13 +273,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button type="button" data-nav="ai" class="font-body text-body-md text-on-coral-hero hover:opacity-80">AI Friend</button>
         </nav>
       </div>
-      <div class="flex items-center gap-gutter-sm shrink-0">
+      <div class="home-header-actions flex items-center gap-gutter-sm shrink-0">
+        <details class="lang-switch" id="langSwitch"><summary aria-label="Choose language / भाषा चुनें"><span aria-hidden="true">🌐</span><span>EN</span><span aria-hidden="true">▾</span></summary><nav class="lang-menu" aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-current="true"><span>English</span><span aria-hidden="true">✓</span></a><a href="/hi/" hreflang="hi" lang="hi" data-lang="hi"><span>हिन्दी</span></a><a href="/es/" hreflang="es" lang="es" data-lang="es"><span>Español</span></a><a href="/pt/" hreflang="pt" lang="pt" data-lang="pt"><span>Português</span></a><a href="/id/" hreflang="id" lang="id" data-lang="id"><span>Bahasa Indonesia</span></a><a href="/ms/" hreflang="ms-MY" lang="ms-MY" data-lang="ms-MY"><span>Bahasa Melayu</span></a></nav></details>
         <button type="button" id="inboxBtn" class="px-gutter-md py-gutter-xs rounded-full border border-on-coral-hero/60 text-on-coral-hero font-label text-label-lg hover:bg-on-coral-hero/15 transition-colors duration-state-change">Inbox <span class="badge hidden" id="inboxBadge">0</span></button>
         <button type="button" data-nav="random" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-on-coral-hero text-ink-dark font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
           <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bolt</span><span>Start Chatting</span>
         </button>
       </div>
     </header>
+    <div class="lang-suggest" id="langSuggest" hidden></div>
     <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center">
       <div class="lg:col-start-6 lg:col-span-7 flex flex-col gap-gutter-md">
         <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-coral-hero text-balance">Talk to Anyone<br>In One Click</h1>
@@ -445,7 +461,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <li><a href="/hi/" hreflang="hi" style="color:#F0C419">हिन्दी चैट</a></li>
 <li><a href="/es/" hreflang="es" style="color:#F0C419">Chat aleatorio en español</a></li>
 <li><a href="/pt/" hreflang="pt" style="color:#F0C419">Chat aleatório em português</a></li>
-</ul><p style="margin-top:14px;font-size:14px;opacity:.9">Updated 12 December 2026</p></nav>
+<li><a href="/id/" hreflang="id" style="color:#F0C419">Chat acak Bahasa Indonesia</a></li>
+<li><a href="/ms/" hreflang="ms-MY" style="color:#F0C419">Chat rawak Bahasa Melayu</a></li>
+</ul><p style="margin-top:14px;font-size:14px;opacity:.9">Updated 13 December 2026</p></nav>
 </footer>
 </div>
 <!-- SEO / info sections below Shivam's home design -->
@@ -2101,4 +2119,27 @@ if(clear)clear.addEventListener('click',function(){document.getElementById('aiMs
 })();
 </script>
 <script>try{if(new URLSearchParams(location.search).get('start')==='1'){var rb=document.getElementById('randomBtn');if(rb)rb.click();}}catch(_){}</script>
+<script>
+(function(){
+  var KEY='tts-lang';
+  document.querySelectorAll('[data-lang]').forEach(function(a){
+    a.addEventListener('click',function(){try{localStorage.setItem(KEY,a.getAttribute('data-lang'));}catch(_){}});
+  });
+  var sw=document.getElementById('langSwitch');
+  if(sw){document.addEventListener('click',function(e){if(sw.open&&!sw.contains(e.target))sw.open=false;});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sw.open){sw.open=false;var sm=sw.querySelector('summary');if(sm)sm.focus();}});}
+  try{
+    if(localStorage.getItem(KEY))return;
+    var nav=(navigator.language||'').toLowerCase();
+    var map={hi:['/hi/','हिन्दी में चैट करें'],es:['/es/','Chatear en español'],pt:['/pt/','Conversar em português'],id:['/id/','Chat dalam Bahasa Indonesia'],ms:['/ms/','Bersembang dalam Bahasa Melayu']};
+    var code=nav.split('-')[0];
+    if(!map[code])return;
+    var box=document.getElementById('langSuggest');if(!box)return;
+    box.innerHTML='<div class="lang-suggest-inner"><span aria-hidden="true">🌐</span><a href="'+map[code][0]+'" data-lang="'+code+'">'+map[code][1]+' →</a><button type="button" aria-label="Dismiss language suggestion">×</button></div>';
+    box.hidden=false;
+    box.querySelector('a').addEventListener('click',function(){try{localStorage.setItem(KEY,code);}catch(_){}});
+    box.querySelector('button').addEventListener('click',function(){box.hidden=true;try{localStorage.setItem(KEY,'en');}catch(_){}});
+  }catch(_){}
+})();
+</script>
 </body></html>
