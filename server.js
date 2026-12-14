@@ -1070,6 +1070,8 @@ function handleRoomPoll(client, msg) {
 // Configure TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET in hosting env.
 // The bot stays inactive until a token is provided; no token is stored in code.
 const telegramClients = new Map(); // Telegram user id -> shared chat client
+const adsgramBonus = new Map(); // userId -> {day,grants,lastAt,bonus} aggregate perk, no messages
+let adsgramRewardTotal = 0;
 function telegramApi(method, payload) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || typeof fetch !== 'function') return Promise.resolve(null);
@@ -1213,7 +1215,7 @@ function telegramFind(client) {
   if (!queue.includes(client)) {
     const today = new Date().toISOString().slice(0, 10);
     if (client.telegramDailyDay !== today) { client.telegramDailyDay = today; client.telegramDailyCount = 0; }
-    const limit = Math.max(1, Number(process.env.TELEGRAM_DAILY_LIMIT) || 100);
+    const _ab = adsgramBonus.get(String(client.telegramUserId)); const limit = Math.max(1, Number(process.env.TELEGRAM_DAILY_LIMIT) || 100) + ((_ab && _ab.day === today) ? _ab.bonus : 0);
     if (client.telegramDailyCount >= limit) return telegramSend(client.telegramChatId, tgStr(client).daily, telegramMainKeyboard(client));
     client.telegramDailyCount += 1;
     client.telegramSearchesSincePromo = (client.telegramSearchesSincePromo || 0) + 1;
@@ -3795,6 +3797,25 @@ const server = http.createServer((req, res) => {
       res.end('{"ok":false,"error":"Geo search failed"}');
     });
     return;
+  }
+  if (isRead && urlPath === '/api/adsgram/reward') {
+    const u = new URL(req.url, 'http://x');
+    const secret = process.env.ADSGRAM_REWARD_SECRET || '';
+    const given = u.searchParams.get('token') || '';
+    const userid = (u.searchParams.get('userid') || u.searchParams.get('userId') || '').trim();
+    const html = /text\/html/.test(req.headers.accept || '');
+    const reply = (code, msg) => { if (html) { res.writeHead(code, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'}); res.end('<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><body style="font-family:system-ui;background:#14121D;color:#fff;text-align:center;padding:48px 20px"><h1>ZEProX</h1><p>'+msg+'</p><p><a style="color:#FFC531" href="https://t.me/ZEProXChatBot">Open @ZEProXChatBot</a></p>'); } else { res.writeHead(code, {'Content-Type':'application/json','Cache-Control':'no-store','X-Robots-Tag':'noindex'}); res.end(JSON.stringify({ok:code===200,message:msg})); } };
+    if (!secret || secret.length < 16) return reply(503, 'Reward is not configured yet.');
+    if (!timingSafeStrEqual(given, secret)) return reply(403, 'Invalid reward link.');
+    if (!/^\d{5,20}$/.test(userid)) return reply(400, 'Missing user id.');
+    const today = new Date().toISOString().slice(0,10); const now = Date.now();
+    let rec = adsgramBonus.get(userid);
+    if (!rec || rec.day !== today) { rec = {day:today, grants:0, lastAt:0, bonus:0}; adsgramBonus.set(userid, rec); }
+    if (now - rec.lastAt < 3600000) return reply(200, 'Reward already claimed. Come back later for another.');
+    if (rec.grants >= 5) return reply(200, 'Daily reward limit reached. Try again tomorrow.');
+    rec.grants += 1; rec.lastAt = now; rec.bonus += 20; adsgramRewardTotal += 1;
+    if (adsgramBonus.size > 50000) adsgramBonus.clear();
+    return reply(200, '🎁 Reward claimed: +20 extra searches today in @ZEProXChatBot!');
   }
   if (isRead && urlPath === '/api/metrics') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
