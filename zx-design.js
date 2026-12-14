@@ -76,6 +76,40 @@
       try { localStorage.setItem('tts-theme', on ? 'light' : 'dark'); } catch (e) {}
     });
   }
+
+  function initHomeLang() {
+    // Persist selector choice; brand/logo/codes are never translated.
+    document.querySelectorAll('.lang-menu a[data-lang]').forEach(function (a) {
+      a.addEventListener('click', function () {
+        try { localStorage.setItem('tts-lang', a.getAttribute('data-lang')); } catch (e) {}
+      });
+    });
+    var L = null;
+    try { L = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (!L || L === 'en' || !/^[a-z]{2,3}$/.test(L)) return;
+    if (document.documentElement.lang === L) return; // server already rendered it
+    var sc = document.createElement('script');
+    sc.src = '/zx-home-i18n.js';
+    sc.onload = function () {
+      var dict = window.ZXHOME && window.ZXHOME[L];
+      if (!dict) return;
+      var home = document.getElementById('homeView');
+      if (!home) return;
+      var walker = document.createTreeWalker(home, NodeFilter.SHOW_TEXT);
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (n) {
+        var t = n.textContent.trim();
+        if (dict[t]) { n.textContent = n.textContent.replace(t, dict[t]); return; }
+        var m = t.match(/^(\S{1,4} )(.+)$/);
+        if (m && dict[m[2]]) n.textContent = n.textContent.replace(t, m[1] + dict[m[2]]);
+      });
+      document.documentElement.lang = L;
+      document.documentElement.dir = (L === 'ur' || L === 'ar' || L === 'ps') ? 'rtl' : 'ltr';
+      try { localStorage.setItem('tts-lang', L); } catch (e) {}
+    };
+    document.head.appendChild(sc);
+  }
   function initLangSearch() {
     document.querySelectorAll('.lang-menu').forEach(function (menu) {
       if (menu.querySelector('.zx-lang-search')) return;
@@ -128,7 +162,7 @@
   document.addEventListener('input', schedule, true);
   document.addEventListener('click', schedule, true);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { initBurgers(); initTheme(); initLangSearch(); schedule(); });
-  } else { initBurgers(); initTheme(); initLangSearch(); schedule(); }
+    document.addEventListener('DOMContentLoaded', function () { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); schedule(); });
+  } else { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); schedule(); }
   window.__zxRefreshHeadings = refreshHeadings;
 })();

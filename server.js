@@ -3147,6 +3147,46 @@ function seoPage(path,p){
   +'<footer><nav aria-label="'+seoEsc(zxI18n.t(lang,'explore'))+'">'+[['/anonymous-chat/',{en:'Free anonymous chat',hi:'मुफ़्त गुमनाम चैट',ur:'مفت گمنام چیٹ'}],['/random-chat/',{en:'Random chat',hi:'रैंडम चैट',ur:'رینڈم چیٹ'}],['/chat-without-login/',{en:'Chat without login',hi:'बिना लॉगिन चैट',ur:'بغیر لاگ ان چیٹ'}],['/discover/',{en:'Discover',hi:'खोजें',ur:'دریافت'}],['/world/',{en:'World Explorer',hi:'विश्व एक्सप्लोरर',ur:'ورلڈ ایکسپلورر'}],['/communities/',{en:'Communities',hi:'समुदाय',ur:'کمیونٹیز'}],['/games/',{en:'Games',hi:'गेम्स',ur:'گیمز'}],['/tools/',{en:'Tools',hi:'टूल्स',ur:'ٹولز'}],['/learn/',{en:'Learn',hi:'सीखें',ur:'سیکھیں'}],['/ai/',{en:'AI',hi:'AI',ur:'AI'}],['/safety/',{en:'Safety',hi:'सुरक्षा',ur:'حفاظت'}],['/privacy/',{en:'Privacy',hi:'गोपनीयता',ur:'رازداری'}],['/terms/',{en:'Terms',hi:'शर्तें',ur:'شرائط'}],['/contact/',{en:'Contact',hi:'संपर्क',ur:'رابطہ'}],['/about/',{en:'About',hi:'हमारे बारे में',ur:'ہمارے بارے میں'}],['/blog/',{en:'Blog',hi:'ब्लॉग',ur:'بلاگ'}]].map(l=>'<a href="'+l[0]+'">'+seoEsc(l[1][lang]||l[1].en)+'</a>').join(' · ')+'</nav><p>ZEProX · '+seoEsc(zxI18n.t(lang,'freeAnonymousChat'))+' · <bdi>18+</bdi> · <button type="button" data-zx-consent-open style="background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0">'+seoEsc(zxI18n.t(lang,'privacyChoices'))+'</button></p></footer><script>(function(){try{if(localStorage.getItem(\'tts-theme\')===\'light\')document.body.classList.add(\'light\')}catch(e){}var b=document.getElementById(\'themeBtn\');if(b)b.onclick=function(){var on=document.body.classList.toggle(\'light\');try{localStorage.setItem(\'tts-theme\',on?\'light\':\'dark\')}catch(e){}}})();<\/script></body></html>';
 }
 
+/* Full homepage in every language (Shivam: "i need like that in all
+   language" — Google-Translate-style full page, but native dictionary).
+   /hi/ /ur/ ... render the EXACT homepage layout with every UI string
+   translated server-side from zx-home-i18n.js. Brand ZEProX, logo Z and
+   language codes are never translated. Machine-quality translations;
+   native review pending. */
+const zxHomeI18n = require('./zx-home-i18n');
+const ZX_LANG_LABEL = {hi:'हिन्दी',es:'ES',pt:'PT',id:'ID',ms:'MS',fil:'FIL',bn:'বাংলা',ur:'اردو',ar:'العربية',fr:'FR',de:'DE',ja:'日本語',ko:'한국어',ta:'தமிழ்',tr:'TR',vi:'VI',zh:'中文',ru:'RU',it:'IT',te:'తెలుగు',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',mr:'मराठी',kn:'ಕನ್ನಡ',ml:'മലയാളം',th:'ไทย',nl:'NL',pl:'PL',or:'ଓଡ଼ିଆ',as:'অসমীয়া',ne:'नेपाली',si:'සිංහල',km:'ខ្មែរ',lo:'ລາວ',my:'မြန်မာ',sw:'SW',ha:'HA',yo:'YO',am:'አማርኛ',so:'SO',ps:'پښتو',ku:'KU',az:'AZ',kk:'Қазақша',uz:'UZ',ka:'ქართული',hy:'Հայերեն',el:'Ελληνικά',cs:'CS',da:'DA',fi:'FI',hu:'HU',ro:'RO',sk:'SK',hr:'HR',sr:'Српски',bg:'BG',uk:'UK',lt:'LT'};
+function renderHomeLang(path,p){
+  const lang=p.lang, dict=zxHomeI18n[lang]||{};
+  const rtl=(lang==='ur'||lang==='ar'||lang==='ps');
+  let html=fs.readFileSync(require('path').join(__dirname,'index.html'),'utf8');
+  html=html.replace('<html lang="en">','<html lang="'+lang+'" dir="'+(rtl?'rtl':'ltr')+'">');
+  html=html.replace(/<title>[^<]*<\/title>/,'<title>'+seoEsc(p.title)+'</title>');
+  html=html.replace(/(<meta name="description" content=")[^"]*(")/,'$1'+seoEsc(p.desc)+'$2');
+  html=html.replace('<link rel="canonical" href="https://zeprox.cyou/" />',
+    '<link rel="canonical" href="https://zeprox.cyou'+path+'" />'+(p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):''));
+  // translate exact text nodes in homeView only (scripts/other views keep
+  // their own localization); longest keys first, emoji prefixes preserved
+  const start=html.indexOf('<main id="homeView">'), end=html.indexOf('<main id="setupView"');
+  let home=html.slice(start,end);
+  const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
+  for(const k of keys){
+    const v=dict[k]; if(!v||v===k) continue;
+    home=home.split('>'+k+'<').join('>'+seoEsc(v)+'<');
+    home=home.split('> '+k+'<').join('> '+seoEsc(v)+'<');
+    home=home.split('>'+k+' <').join('>'+seoEsc(v)+' <');
+    // emoji-prefixed nav labels: ">💬 Connect<"
+    home=home.replace(new RegExp('>([^<]{1,4} )'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'<','g'),
+      (m,pre)=>'>'+pre+seoEsc(v)+'<');
+  }
+  html=html.slice(0,start)+home+html.slice(end);
+  // selector shows current language label (never machine-translated code)
+  html=html.replace('<span>EN</span>','<span>'+(ZX_LANG_LABEL[lang]||lang.toUpperCase())+'</span>');
+  html=html.replace('data-lang="en" aria-current="true"','data-lang="en"');
+  html=html.replace('data-lang="'+lang+'"','data-lang="'+lang+'" aria-current="true"');
+  html=html.replace('</body>','<script>try{localStorage.setItem("tts-lang","'+lang+'")}catch(_){}</script></body>');
+  return html;
+}
+
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
 // Rendered/static bodies are cached in memory with a precomputed ETag and a
 // precompressed gzip copy, so repeat requests cost no disk read, hashing or
@@ -3475,6 +3515,10 @@ const server = http.createServer((req, res) => {
     sendCached(req, res, () => seoPage(urlPath, perfTools.fullPage(SEO_PAGES[urlPath])), Object.assign({}, SEC_HEADERS, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }), 'seo:/tools/?full=1');
     return;
   }
+  if (isRead && SEO_PAGES[urlPath] && SEO_PAGES[urlPath].lang && SEO_PAGES[urlPath].alt) {
+    sendCached(req, res, () => renderHomeLang(urlPath, SEO_PAGES[urlPath]), Object.assign({}, SEC_HEADERS, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }), 'home:' + urlPath);
+    return;
+  }
   if (isRead && SEO_PAGES[urlPath]) {
     sendCached(req, res, () => seoPage(urlPath, SEO_PAGES[urlPath]), Object.assign({}, SEC_HEADERS, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }), 'seo:' + urlPath);
     return;
@@ -3494,6 +3538,7 @@ const server = http.createServer((req, res) => {
   const staticFiles = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/ads.txt': ['ads.txt', 'text/plain; charset=utf-8'],
+    '/zx-home-i18n.js': ['zx-home-i18n.js', 'application/javascript; charset=utf-8'],
     '/zx-i18n.js': ['zx-i18n.js', 'application/javascript; charset=utf-8'],
     '/zx-consent.js': ['zx-consent.js', 'application/javascript; charset=utf-8'],
     '/zx-design.css': ['zx-design.css', 'text/css; charset=utf-8'],

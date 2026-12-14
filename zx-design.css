@@ -446,3 +446,8 @@ body.light .zx-chip{background:rgba(255,255,255,.9);color:var(--zx-ink);
   border-color:rgba(42,52,184,.35)}
 @media(max-width:640px){body.zx-seo .zx-hero{padding:22px 0 6px}
   .zx-hero-note{display:block;margin:8px 0 0}}
+
+/* Long translated labels wrap, never overlap (60-language homepage) */
+header.zx-head .zx-start,header.zx-head .zx-inbox{white-space:normal;text-align:center;line-height:1.25}
+header.zx-head .zx-nav>a,header.zx-head .zx-nav>details>summary{white-space:normal;text-align:center}
+#randomBtn,.zx-start{overflow-wrap:break-word}
