@@ -23,6 +23,7 @@
   var TOP10 = ['hi', 'ur', 'ar', 'es', 'pt', 'id', 'bn', 'fil', 'fr', 'de'];
   var STR = {
     en: {
+      startChatting: 'Start Chatting', inbox: 'Inbox',
       skip: 'Skip to content', brandHome: 'ZEProX home', primaryNav: 'Primary',
       randomChat: 'Random Chat', groupRooms: 'Group Rooms', aiFriend: 'AI Friend',
       safety: 'Safety', discover: 'Discover', worldExplorer: 'World Explorer',
@@ -68,6 +69,7 @@
       saveChoices: 'Save choices', privacyPolicy: 'Privacy policy'
     },
     hi: {
+      startChatting: 'चैट शुरू करें', inbox: 'इनबॉक्स',
       skip: 'सामग्री पर जाएँ', brandHome: 'ZEProX होम', primaryNav: 'मुख्य नेविगेशन',
       randomChat: 'रैंडम चैट', groupRooms: 'ग्रुप रूम', aiFriend: 'AI दोस्त',
       safety: 'सुरक्षा', discover: 'खोजें', worldExplorer: 'वर्ल्ड एक्सप्लोरर',
@@ -113,6 +115,7 @@
       saveChoices: 'पसंद सेव करें', privacyPolicy: 'गोपनीयता नीति'
     },
     ur: {
+      startChatting: 'چیٹ شروع کریں', inbox: 'ان باکس',
       skip: 'مواد پر جائیں', brandHome: 'ZEProX ہوم', primaryNav: 'بنیادی نیویگیشن',
       randomChat: 'رینڈم چیٹ', groupRooms: 'گروپ رومز', aiFriend: 'AI دوست',
       safety: 'حفاظت', discover: 'دریافت کریں', worldExplorer: 'ورلڈ ایکسپلورر',
@@ -158,6 +161,7 @@
       saveChoices: 'پسند محفوظ کریں', privacyPolicy: 'پرائیویسی پالیسی'
     },
     ar: {
+      startChatting: 'ابدأ الدردشة', inbox: 'البريد الوارد',
       skip: 'تخطَّ إلى المحتوى', brandHome: 'الصفحة الرئيسية ZEProX', primaryNav: 'التنقل الرئيسي',
       randomChat: 'دردشة عشوائية', groupRooms: 'غرف جماعية', aiFriend: 'صديق ذكاء اصطناعي',
       safety: 'الأمان', discover: 'اكتشف', worldExplorer: 'مستكشف العالم',
@@ -203,6 +207,7 @@
       saveChoices: 'حفظ الخيارات', privacyPolicy: 'سياسة الخصوصية'
     },
     es: {
+      startChatting: 'Empezar a chatear', inbox: 'Bandeja de entrada',
       skip: 'Saltar al contenido', brandHome: 'Inicio de ZEProX', primaryNav: 'Principal',
       randomChat: 'Chat aleatorio', groupRooms: 'Salas de grupo', aiFriend: 'Amigo IA',
       safety: 'Seguridad', discover: 'Descubrir', worldExplorer: 'Explorador mundial',
@@ -248,6 +253,7 @@
       saveChoices: 'Guardar opciones', privacyPolicy: 'Política de privacidad'
     },
     pt: {
+      startChatting: 'Começar a conversar', inbox: 'Caixa de entrada',
       skip: 'Pular para o conteúdo', brandHome: 'Início do ZEProX', primaryNav: 'Principal',
       randomChat: 'Chat aleatório', groupRooms: 'Salas de grupo', aiFriend: 'Amigo IA',
       safety: 'Segurança', discover: 'Descobrir', worldExplorer: 'Explorador mundial',
@@ -293,6 +299,7 @@
       saveChoices: 'Salvar opções', privacyPolicy: 'Política de privacidade'
     },
     id: {
+      startChatting: 'Mulai Mengobrol', inbox: 'Kotak Masuk',
       skip: 'Lewati ke konten', brandHome: 'Beranda ZEProX', primaryNav: 'Utama',
       randomChat: 'Chat Acak', groupRooms: 'Ruang Grup', aiFriend: 'Teman AI',
       safety: 'Keamanan', discover: 'Jelajahi', worldExplorer: 'Penjelajah Dunia',
@@ -338,6 +345,7 @@
       saveChoices: 'Simpan pilihan', privacyPolicy: 'Kebijakan privasi'
     },
     bn: {
+      startChatting: 'চ্যাট শুরু করুন', inbox: 'ইনবক্স',
       skip: 'কন্টেন্টে যান', brandHome: 'ZEProX হোম', primaryNav: 'প্রধান নেভিগেশন',
       randomChat: 'র‍্যান্ডম চ্যাট', groupRooms: 'গ্রুপ রুম', aiFriend: 'AI বন্ধু',
       safety: 'নিরাপত্তা', discover: 'আবিষ্কার করুন', worldExplorer: 'ওয়ার্ল্ড এক্সপ্লোরার',
@@ -383,6 +391,7 @@
       saveChoices: 'পছন্দ সেভ করুন', privacyPolicy: 'গোপনীয়তা নীতি'
     },
     fil: {
+      startChatting: 'Simulan ang Chat', inbox: 'Inbox',
       skip: 'Lumaktaw sa nilalaman', brandHome: 'Home ng ZEProX', primaryNav: 'Pangunahin',
       randomChat: 'Random Chat', groupRooms: 'Mga Group Room', aiFriend: 'AI Friend',
       safety: 'Kaligtasan', discover: 'Tuklasin', worldExplorer: 'World Explorer',
@@ -428,6 +437,7 @@
       saveChoices: 'I-save ang mga pagpipilian', privacyPolicy: 'Patakaran sa privacy'
     },
     fr: {
+      startChatting: 'Commencer à discuter', inbox: 'Boîte de réception',
       skip: 'Aller au contenu', brandHome: 'Accueil ZEProX', primaryNav: 'Principal',
       randomChat: 'Chat aléatoire', groupRooms: 'Salons de groupe', aiFriend: 'Ami IA',
       safety: 'Sécurité', discover: 'Découvrir', worldExplorer: 'Explorateur du monde',
@@ -473,6 +483,7 @@
       saveChoices: 'Enregistrer les choix', privacyPolicy: 'Politique de confidentialité'
     },
     de: {
+      startChatting: 'Chat starten', inbox: 'Posteingang',
       skip: 'Zum Inhalt springen', brandHome: 'ZEProX Startseite', primaryNav: 'Hauptnavigation',
       randomChat: 'Zufalls-Chat', groupRooms: 'Gruppenräume', aiFriend: 'KI-Freund',
       safety: 'Sicherheit', discover: 'Entdecken', worldExplorer: 'Welt-Explorer',

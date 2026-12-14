@@ -361,3 +361,88 @@ body.zx-seo #zxHubCards,body.zx-seo #zxPerfCards{display:grid;
 body.zx-seo .zx-hub{position:sticky;top:calc(var(--zx-head-h) + 8px);z-index:30;
   background:rgba(20,18,29,.92);padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.2)}
 @media(max-width:640px){body.zx-home .home-header{padding:10px 14px}}
+
+/* ---------- ONE identical header everywhere (Shivam: ALL SAME) ----------
+   .zx-head is the single header component for homepage (index.html) and
+   every seoPage template page (discover/hi/ur/tools/games/...):
+   square-Z logo | centered emoji nav | EN + theme + Inbox + yellow Start.
+   Sticky, same height/padding, same content max-width site-wide. */
+:root{--zx-max:1200px}
+header.zx-head{position:sticky!important;top:0;z-index:60;display:flex!important;
+  align-items:center;gap:14px;width:100%;max-width:none;margin:0;
+  padding:12px 22px!important;box-sizing:border-box;
+  background:rgba(20,18,29,.82)!important;backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.14);font-family:var(--zx-font)}
+header.zx-head .brand{flex:none}
+header.zx-head .zx-nav{flex:1 1 auto;justify-content:center;flex-wrap:nowrap;
+  background:none!important;border:0!important;border-radius:0!important;
+  padding:0!important;backdrop-filter:none!important}
+.zx-head-actions{display:flex;align-items:center;gap:8px;flex:none;margin-inline-start:auto}
+header.zx-head .lang-switch summary{display:inline-flex;align-items:center;gap:4px;
+  min-height:44px;padding:6px 14px;border:1px solid rgba(255,255,255,.5);
+  border-radius:var(--zx-pill);color:#fff;font-weight:700;font-size:14px;
+  white-space:nowrap;background:rgba(255,255,255,.08);cursor:pointer;list-style:none}
+header.zx-head .lang-switch summary::-webkit-details-marker{display:none}
+header.zx-head .theme-btn{display:inline-flex;align-items:center;justify-content:center;
+  min-width:44px;min-height:44px;padding:6px 12px;border-radius:var(--zx-pill);
+  border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.18);
+  color:#fff;font-weight:700;cursor:pointer}
+.zx-inbox{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 18px;border-radius:var(--zx-pill);
+  border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);
+  color:#fff!important;font-weight:700;font-size:15px;text-decoration:none;
+  cursor:pointer;white-space:nowrap;font-family:inherit}
+.zx-inbox:hover{background:rgba(255,255,255,.16)}
+header.zx-head .zx-start{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:10px 22px;border:0;border-radius:var(--zx-pill);
+  background:linear-gradient(135deg,var(--zx-gold),#FFB703)!important;
+  color:var(--zx-ink)!important;font-weight:900;font-size:15px;text-decoration:none;
+  white-space:nowrap;cursor:pointer;font-family:inherit;
+  box-shadow:0 10px 28px rgba(240,196,25,.35)}
+body.light header.zx-head{background:rgba(255,255,255,.9)!important;
+  border-bottom-color:rgba(42,52,184,.16)}
+body.light header.zx-head .lang-switch summary,body.light .zx-inbox{
+  color:var(--zx-ink)!important;border-color:rgba(42,52,184,.45);background:rgba(255,255,255,.7)}
+body.light header.zx-head .theme-btn{background:#fff;color:var(--zx-ink);
+  border-color:rgba(42,52,184,.45)}
+/* Same content width: template main == homepage containers */
+body.zx-seo main{max-width:var(--zx-max)}
+body.zx-home .max-w-7xl{max-width:var(--zx-max)!important}
+@media(max-width:1279px){
+  header.zx-head .zx-nav{justify-content:flex-start}
+  header.zx-head .zx-start{padding-inline:16px}
+  .zx-inbox{padding-inline:14px}
+}
+@media(max-width:1023px){
+  header.zx-head{flex-wrap:nowrap;padding:10px 14px!important;gap:10px}
+  header.zx-head .zx-burger{order:4;margin-inline-start:0}
+  header.zx-head.zx-burger-ready .zx-nav{display:none}
+  header.zx-head.zx-burger-ready.zx-nav-open .zx-nav{display:flex!important}
+}
+@media(max-width:640px){
+  header.zx-head{flex-wrap:wrap}
+  header.zx-head .zx-head-actions{order:3;width:100%;margin-inline-start:0;
+    justify-content:stretch}
+  header.zx-head .zx-head-actions .zx-start{flex:1 1 auto}
+  header.zx-head .zx-burger{order:2;margin-inline-start:auto}
+}
+
+/* Language pages == homepage hero (Shivam screenshots EN vs HI):
+   wide, left-aligned, NO card, same badge pills, same CTA placement.
+   Applies to all 60 language landings via .zx-hero in seoPage. */
+body.zx-seo .zx-hero{background:none;border:0;border-radius:0;box-shadow:none;
+  padding:34px 0 10px;margin:0;text-align:start}
+body.zx-seo .zx-hero h1{font-size:clamp(38px,6vw,64px);line-height:1.08;
+  margin:18px 0 14px;max-width:820px}
+body.zx-seo .zx-hero p{font-size:18px;max-width:620px;color:var(--zx-text-soft)}
+body.zx-seo .zx-hero .cta{margin:14px 0 8px}
+.zx-hero-note{display:inline-block;margin-inline-start:14px;font-size:13px;
+  font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.9;vertical-align:middle}
+body.zx-home .zx-chips{display:flex;gap:8px;flex-wrap:wrap}
+body.zx-home .zx-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;
+  border-radius:var(--zx-pill);border:1px solid rgba(255,255,255,.45);
+  background:rgba(20,18,29,.45);font-weight:800;font-size:14px;color:#fff;min-height:44px}
+body.light .zx-chip{background:rgba(255,255,255,.9);color:var(--zx-ink);
+  border-color:rgba(42,52,184,.35)}
+@media(max-width:640px){body.zx-seo .zx-hero{padding:22px 0 6px}
+  .zx-hero-note{display:block;margin:8px 0 0}}
