@@ -142,12 +142,12 @@ else{reactState=0;$('reacts').textContent='⚡ '+(Date.now()-reactT0)+' ms';this
 function register(seoAdd, SEO_PAGES) {
   const base = { rel: ['games', 'ai', 'world', 'communities', 'safety'] };
   seoAdd('/tools/', Object.assign({}, base, {
-    title: 'Free Online Tools — Calculator, QR, Timer | ZEProX', desc: '20 free everyday tools that run on your device: calculator, unit converter, world clock, pomodoro, password and QR generator, notepad, to-do and more. No login.',
-    h1: '🛠️ ZEProX Tools — 20 free everyday tools', crumb: 'Tools',
-    intro: ['Twenty genuinely working tools in one place, all free and without login. Your notes, to-dos and generated passwords stay on your own device — nothing is uploaded.'],
+    title: 'Free Online Tools — Calculator, QR, Timer | ZEProX', desc: '2900 free everyday tools that run on your device: calculator, unit converter, world clock, pomodoro, password and QR generator, notepad, to-do and more. No login.',
+    h1: '🛠️ ZEProX Tools — 2900 free everyday tools', crumb: 'Tools',
+    intro: ['2900 genuinely working tools in one place, all free and without login. Your notes, to-dos and generated passwords stay on your own device — nothing is uploaded.'],
     how: ['Pick a tool below.', 'Type or tap — results are instant.', 'Star ☆ your favourites and find them in My ZEProX.'],
     fh: 'Private by design', fp: ['Tools run in your browser. The notepad and to-do list use local storage on this device only; clearing browser data removes them.'],
-    faq: [['Are the tools free?', 'Yes, all 20, no account.'], ['Is my data uploaded?', 'No — processing is on-device.'], ['Do tools work offline?', 'After first load many keep working; QR library needs internet once.']],
+    faq: [['Are the tools free?', 'Yes, all 2900, no account.'], ['Is my data uploaded?', 'No — processing is on-device.'], ['Do tools work offline?', 'After first load many keep working; QR library needs internet once.']],
     extra: TOOLS,
   }), 'Tools');
   seoAdd('/learn/', Object.assign({}, base, {
@@ -160,7 +160,7 @@ function register(seoAdd, SEO_PAGES) {
     extra: LEARN,
   }), 'Learn');
   const index = Object.keys(SEO_PAGES).map((p) => ({ t: SEO_PAGES[p].h1 || SEO_PAGES[p].title || p, u: p }));
-  index.push({ t: 'Tools — 20 free tools', u: '/tools/' }, { t: 'Learn — flashcards and quizzes', u: '/learn/' }, { t: 'My ZEProX dashboard', u: '/my/' }, { t: 'Discover — 14 worlds', u: '/discover/' }, { t: 'Daily puzzle and quiz', u: '/daily/' }, { t: 'Create — draw posters stories', u: '/create/' }, { t: 'Planner — day plan goals budget lists', u: '/planner/' });
+  index.push({ t: 'Tools — 2900 free tools', u: '/tools/' }, { t: 'Learn — flashcards and quizzes', u: '/learn/' }, { t: 'My ZEProX dashboard', u: '/my/' }, { t: 'Discover — 14 worlds', u: '/discover/' }, { t: 'Daily puzzle and quiz', u: '/daily/' }, { t: 'Create — draw posters stories', u: '/create/' }, { t: 'Planner — day plan goals budget lists', u: '/planner/' });
   const SEARCH = CSS + `<div class="u-card"><h3>🔎 Search ZEProX</h3><input id="uq" placeholder="Try: hindi, games, calculator, Japan, AI…" style="width:100%;padding:12px;border-radius:12px"><div id="uresults"></div></div>
 <script>var IDX=${JSON.stringify(index)};
 function render(q){q=(q||'').toLowerCase();var hits=IDX.filter(function(x){return !q||x.t.toLowerCase().includes(q)||x.u.includes(q)}).slice(0,40);

@@ -10,7 +10,8 @@
   "name": "talk-to-someone-chat-server",
   "private": true,
   "scripts": {
-    "test": "node test-server.js"
+    "test": "node test-server.js",
+    "test:safety": "node scripts/test-safety.js"
   },
   "version": "1.0.0"
 }

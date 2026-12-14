@@ -9,7 +9,7 @@ function out(id){return `<p class="u-out" id="${id}" aria-live="polite"></p>`}
 function btn(fn,label){return `<button class="u-btn" onclick="${fn}">${label||'Calculate'}</button>`}
 
 /* ---- Wave 55: hub performance — filter + lazy reveal (injected on hubs) ---- */
-const PERF=CSS+`<script>/*zx-perf-w19*/(function(){try{
+const PERF=CSS+`<script>/*zx-perf-w19*/(function(){function zxPerfInit(){try{
 var cards=[].slice.call(document.querySelectorAll('.u-card'));if(cards.length<30)return;
 var main=document.querySelector('main')||document.body;
 var bar=document.createElement('div');bar.className='w19bar';
@@ -25,7 +25,7 @@ more.onclick=function(){expanded=true;apply();};
 var deb=null;input.addEventListener('input',function(){clearTimeout(deb);deb=setTimeout(apply,120);});
 function revealHash(){if(!location.hash)return;var t=document.getElementById(location.hash.slice(1));if(t&&t.classList.contains('u-card')){expanded=true;apply();t.scrollIntoView();}}
 window.addEventListener('hashchange',revealHash);apply();revealHash();
-}catch(e){}})();</script>`;
+}catch(e){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',zxPerfInit);else zxPerfInit();})();</script>`;
 
 /* ---- Wave 56: Tools +20 = 340 ---- */
 const TOOL_SPECS=[

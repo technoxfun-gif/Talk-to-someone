@@ -9,12 +9,17 @@
 const { spawn } = require('child_process');
 const assert = require('assert');
 const WebSocket = require('ws');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
 
 const PORT = 34567;
 const URL = `ws://127.0.0.1:${PORT}`;
 
 function connect(name) {
-  const ws = new WebSocket(URL);
+  const token = crypto.randomBytes(32).toString('base64url');
+  const ws = new WebSocket(URL, { headers: { Cookie: 'zeprox_sid=' + token } });
   const inbox = [];
   const waiters = [];
   ws.on('message', (data) => {
@@ -67,7 +72,10 @@ async function waitForHealth() {
 async function main() {
   const server = spawn(process.execPath, ['server.js'], {
     cwd: __dirname,
-    env: { ...process.env, PORT: String(PORT), FILTER_RELAX_MS: '600' },
+    env: { ...process.env, PORT: String(PORT), FILTER_RELAX_MS: '600',
+      SAFETY_DISABLE_VIDEO: '0', SAFETY_DISABLE_VOICE: '0', SAFETY_DISABLE_PHOTO: '0',
+      SAFETY_DISABLE_CONFESSIONS: '0', SAFETY_DISABLE_PUBLIC_ROOMS: '0',
+      SAFETY_DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'zeprox-test-safety-')) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
@@ -87,9 +95,9 @@ async function main() {
     ]);
 
     // A waits alone, then B joins and they pair (shared interest: Music).
-    a.send({ type: 'join', username: 'Alice_1', gender: 'female', wantGender: 'anyone', interests: ['Music', 'Cricket'], language: 'Hindi', country: 'India' });
+    a.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Alice_1', gender: 'female', wantGender: 'anyone', interests: ['Music', 'Cricket'], language: 'Hindi', country: 'India' });
     await a.waitFor('waiting');
-    b.send({ type: 'join', username: 'Bob_2', gender: 'male', wantGender: 'female', interests: ['Music'], language: '', country: '' });
+    b.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Bob_2', gender: 'male', wantGender: 'female', interests: ['Music'], language: '', country: '' });
     const [pairedAvatarA, pairedAvatarB] = await Promise.all([a.waitFor('paired'), b.waitFor('paired')]);
     assert.strictEqual(pairedAvatarA.peer.username, 'Bob_2');
     assert.strictEqual(pairedAvatarB.peer.username, 'Alice_1');
@@ -121,7 +129,7 @@ async function main() {
 
     const c = connect('C');
     await new Promise((r) => c.ws.on('open', r));
-    c.send({ type: 'join', username: 'Cara_3', gender: 'female', wantGender: 'anyone', interests: ['Music'], language: '', country: '' });
+    c.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Cara_3', gender: 'female', wantGender: 'anyone', interests: ['Music'], language: '', country: '' });
     const [pairedC, pairedAvatarB2] = await Promise.all([c.waitFor('paired'), b.waitFor('paired')]);
     assert.strictEqual(pairedC.peer.username, 'Bob_2');
     assert.strictEqual(pairedAvatarB2.peer.username, 'Cara_3');
@@ -161,9 +169,9 @@ async function main() {
       new Promise((r) => d.ws.on('open', r)),
       new Promise((r) => e.ws.on('open', r)),
     ]);
-    d.send({ type: 'join', username: 'Dev_1', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
+    d.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Dev_1', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
     await d.waitFor('waiting');
-    e.send({ type: 'join', username: 'Eshan_2', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
+    e.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Eshan_2', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
     await e.waitFor('waiting');
     const [pairedD, pairedE] = await Promise.all([d.waitFor('paired', 5000), e.waitFor('paired', 5000)]);
     assert.strictEqual(pairedD.peer.username, 'Eshan_2');
@@ -183,9 +191,9 @@ async function main() {
       new Promise((r) => f.ws.on('open', r)),
       new Promise((r) => g.ws.on('open', r)),
     ]);
-    f.send({ type: 'join_room', room: 'Music', username: 'Farah_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    f.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Music', username: 'Farah_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
     assert.strictEqual((await f.waitFor('room_joined')).members, 1);
-    g.send({ type: 'join_room', room: 'Music', username: 'Gopal_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    g.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Music', username: 'Gopal_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     assert.strictEqual((await g.waitFor('room_joined')).members, 2);
     await f.waitFor('room_system');
     g.send({ type: 'room_message', text: 'hello room' });
@@ -200,9 +208,9 @@ async function main() {
     // Global room + safety filter masking.
     const h = connect('H'); const i2 = connect('I');
     await Promise.all([new Promise((r) => h.ws.on('open', r)), new Promise((r) => i2.ws.on('open', r))]);
-    h.send({ type: 'join_room', room: 'Global', username: 'Hina_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    h.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Global', username: 'Hina_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
     assert.strictEqual((await h.waitFor('room_joined')).room, 'Global');
-    i2.send({ type: 'join_room', room: 'Global', username: 'Imran_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    i2.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Global', username: 'Imran_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     await i2.waitFor('room_joined'); await h.waitFor('room_system');
     i2.send({ type: 'room_message', text: 'call me 9876543210 you bitch' });
     const masked = await h.waitFor('room_message');
@@ -214,11 +222,11 @@ async function main() {
     // Image, sticker and RTC signaling relay only to partner.
     const j = connect('J'); const k = connect('K'); const outsider = connect('Out');
     await Promise.all([j, k, outsider].map((c) => new Promise((r) => c.ws.on('open', r))));
-    j.send({ type: 'join', username: 'Jaya_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    j.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Jaya_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
     await j.waitFor('waiting');
-    k.send({ type: 'join', username: 'Kiran_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    k.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Kiran_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     await Promise.all([j.waitFor('paired'), k.waitFor('paired')]);
-    outsider.send({ type: 'join', username: 'Omar_3', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
+    outsider.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Omar_3', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
     await outsider.waitFor('waiting');
     const img = 'data:image/jpeg;base64,' + Buffer.from('fakejpeg').toString('base64');
     j.send({ type: 'image', data: img });
@@ -244,17 +252,17 @@ async function main() {
     // Create private room, join by code only; public room listed.
     const m = connect('M'); const n = connect('N');
     await Promise.all([m, n].map((c) => new Promise((r) => c.ws.on('open', r))));
-    m.send({ type: 'create_room', name: 'Secret Club', private: true, username: 'Meera_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    m.send({ type: 'create_room', ageDeclaration: true, birthYear: 1990, name: 'Secret Club', private: true, username: 'Meera_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
     const created = await m.waitFor('room_created');
     assert.ok(created.code && created.private);
     await m.waitFor('room_joined');
-    n.send({ type: 'join_room', room: created.room, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    n.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: created.room, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     await n.waitFor('error'); // no code -> rejected
-    n.send({ type: 'join_room', room: '', code: 'WRONG1', username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    n.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: '', code: 'WRONG1', username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     await n.waitFor('error');
-    n.send({ type: 'join_room', room: '', code: created.code, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    n.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: '', code: created.code, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     assert.strictEqual((await n.waitFor('room_joined')).name, 'Secret Club');
-    n.send({ type: 'create_room', name: 'Cricket Fans', private: false, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    n.send({ type: 'create_room', ageDeclaration: true, birthYear: 1990, name: 'Cricket Fans', private: false, username: 'Nikhil_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     const pub = await n.waitFor('room_created');
     assert.strictEqual(pub.private, false);
     await n.waitFor('room_joined');
@@ -290,9 +298,9 @@ async function main() {
     assert.ok(sitemap.includes('<lastmod>'), 'sitemap has lastmod');
     const v = connect('V'); const w = connect('W'); const vOut = connect('VOut');
     await Promise.all([v, w, vOut].map((c) => new Promise((r) => c.ws.on('open', r))));
-    v.send({ type: 'join', username: 'Veena_1', gender: 'female', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });
+    v.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Veena_1', gender: 'female', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });
     await v.waitFor('waiting');
-    w.send({ type: 'join', username: 'Wasim_2', gender: 'male', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });
+    w.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Wasim_2', gender: 'male', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });
     await Promise.all([v.waitFor('paired'), w.waitFor('paired')]);
     const voice = 'data:audio/webm;codecs=opus;base64,' + Buffer.from('fakevoice').toString('base64');
     v.send({ type: 'voice', data: voice, duration: 5 });
@@ -308,9 +316,9 @@ async function main() {
     v.close(); w.close(); vOut.close();
     const vr1 = connect('VR1'); const vr2 = connect('VR2');
     await Promise.all([vr1, vr2].map((c) => new Promise((r) => c.ws.on('open', r))));
-    vr1.send({ type: 'join_room', room: 'Global', username: 'Vani_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    vr1.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Global', username: 'Vani_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
     await vr1.waitFor('room_joined');
-    vr2.send({ type: 'join_room', room: 'Global', username: 'Vikram_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    vr2.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Global', username: 'Vikram_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     await vr2.waitFor('room_joined'); await vr1.waitFor('room_system');
     vr2.send({ type: 'voice', data: voice, duration: 99 });
     const roomVoice = await vr1.waitFor('voice');
@@ -323,9 +331,9 @@ async function main() {
     // Avatar, friend requests, daily poll, voice-room signaling.
     const fa = connect('FA'); const fb = connect('FB');
     await Promise.all([fa, fb].map((c) => new Promise((r) => c.ws.on('open', r))));
-    fa.send({ type: 'join', username: 'Asha_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🦊', avatarColor: '#9333EA' });
+    fa.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Asha_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🦊', avatarColor: '#9333EA' });
     await fa.waitFor('waiting');
-    fb.send({ type: 'join', username: 'Bala_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🚀', avatarColor: '#3D4BFF' });
+    fb.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Bala_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🚀', avatarColor: '#3D4BFF' });
     const [avatarPairA, avatarPairB] = await Promise.all([fa.waitFor('paired'), fb.waitFor('paired')]);
     assert.strictEqual(avatarPairA.peer.avatar, '🚀');
     assert.strictEqual(avatarPairB.peer.avatar, '🦊');
@@ -337,9 +345,9 @@ async function main() {
     const pollAfter = await (await fetch(`http://127.0.0.1:${PORT}/api/poll`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ option: 1, token: 'test-token-1' }) })).json();
     assert.strictEqual(pollAfter.poll.total, pollBefore.poll.total + 1);
     assert.strictEqual(pollAfter.voted, true);
-    fa.send({ type: 'join_room', room: 'Global', username: 'Asha_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🦊' });
+    fa.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Global', username: 'Asha_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🦊' });
     const roomA = await fa.waitFor('room_joined');
-    fb.send({ type: 'join_room', room: 'Global', username: 'Bala_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🚀' });
+    fb.send({ type: 'join_room', ageDeclaration: true, birthYear: 1990, room: 'Global', username: 'Bala_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '', avatar: '🚀' });
     const roomB = await fb.waitFor('room_joined'); await fa.waitFor('room_system');
     fa.send({ type: 'voice_room', action: 'join' });
     await fa.waitFor('voice_joined');
@@ -355,9 +363,9 @@ async function main() {
     // Strike ban: 3 abusive messages = removed.
     const o = connect('O'); const q = connect('Q');
     await Promise.all([o, q].map((c) => new Promise((r) => c.ws.on('open', r))));
-    o.send({ type: 'join', username: 'Ovi_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
+    o.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Ovi_1', gender: 'female', wantGender: 'anyone', interests: [], language: '', country: '' });
     await o.waitFor('waiting');
-    q.send({ type: 'join', username: 'Quinn_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
+    q.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Quinn_2', gender: 'male', wantGender: 'anyone', interests: [], language: '', country: '' });
     await Promise.all([o.waitFor('paired'), q.waitFor('paired')]);
     o.send({ type: 'message', text: 'you bitch' });
     assert.strictEqual((await o.waitFor('warning')).strikes, 1);

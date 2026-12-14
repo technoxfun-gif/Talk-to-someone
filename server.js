@@ -24,7 +24,11 @@
  *     { type: 'error', message }
  *
  * Privacy/safety: chat content is relayed only between the two paired
- * sockets. Nothing is stored or logged — no messages, no usernames.
+ * sockets and is not stored. Safety records DO persist (see safety.js):
+ * hashed session ids with ban/block/strike/report/age-flag state in
+ * data/ (gitignored), so blocks and bans survive refresh and restart.
+ * P0 containment flags (SAFETY_DISABLE_*) default video/voice/photo/
+ * confessions/public rooms to DISABLED; set one to 0 to re-enable it.
  */
 
 const http = require('http');
@@ -33,6 +37,7 @@ const crypto = require('crypto');
 const path = require('path');
 const zlib = require('zlib');
 const { WebSocketServer, WebSocket } = require('ws');
+const safety = require('./safety');
 
 const PORT = Number(process.env.PORT) || 3000;
 const MAX_MESSAGE_LENGTH = 500;
@@ -138,7 +143,7 @@ function metricsSnapshot() {
     avgWaitSeconds: metrics.waitSamples ? Math.round((metrics.waitTotalMs / metrics.waitSamples / 1000) * 10) / 10 : null,
     uptimeSeconds: Math.round(process.uptime()),
     resetsOnRestart: true,
-    privacy: 'aggregate counters only; no IDs, IPs, usernames or messages stored',
+    privacy: 'aggregate counters only here; no IPs or messages stored (safety ban/block/report records persist hashed session ids, see safety.js)',
   };
 }
 function recordWait(client, now) {
@@ -169,6 +174,43 @@ function send(client, payload) { sendRaw(client, JSON.stringify(payload)); }
 function broadcastAll(payload) {
   const raw = JSON.stringify(payload); // stringify once, not per client
   for (const c of clients) sendRaw(c, raw);
+}
+
+/* ---- P0 safety containment helpers (see safety.js) ---- */
+function featureDisabled(client, feature, label) {
+  send(client, { type: 'error', code: 'feature_disabled', feature,
+    message: label + ' is temporarily disabled for safety review. Text chat still works.' });
+}
+/* Chat entry requires: a real session cookie (web) or telegram identity,
+ * no active ban, and a passed 18+ self-declaration (birth-year check,
+ * persisted as a flag on the hashed session). Returns true if allowed. */
+function requireChatEntry(client, msg) {
+  if (!client.sessionHash) {
+    send(client, { type: 'error', code: 'session_required',
+      message: 'Safety session missing. Please reload the page and try again.' });
+    return false;
+  }
+  if (safety.activeBan(client.sessionHash)) {
+    client.banned = true;
+    send(client, { type: 'banned', message: 'You have been removed for breaking the safety rules.' });
+    try { client.ws.close(4003, 'Banned'); } catch {}
+    return false;
+  }
+  if (safety.isAgeVerified(client.sessionHash)) return true;
+  if (client.telegramAgeConfirmed) { safety.markAgeVerified(client.sessionHash, 'telegram_declaration'); return true; }
+  if (msg && msg.ageDeclaration === true && safety.checkBirthYear(msg.birthYear)) {
+    safety.markAgeVerified(client.sessionHash, 'birth_year');
+    return true;
+  }
+  send(client, { type: 'error', code: 'age_gate',
+    message: 'ZEProX chat is for adults 18+ only. Confirm you are 18 or older and enter your birth year to continue. This is a self-declaration, not ID verification.' });
+  return false;
+}
+function sessionsBlocked(a, b) {
+  if (!a.sessionHash || !b.sessionHash) return false;
+  if (a.sessionHash === b.sessionHash) return true; // never pair a session with itself
+  return (a.blockedSessions && a.blockedSessions.has(b.sessionHash)) ||
+         (b.blockedSessions && b.blockedSessions.has(a.sessionHash));
 }
 
 function cleanText(value, maxLength) {
@@ -212,6 +254,7 @@ function genderOk(want, gender) {
 function compatible(a, b) {
   if (a === b || a.partner || b.partner) return false;
   if (a.blocked.has(b.id) || b.blocked.has(a.id)) return false;
+  if (sessionsBlocked(a, b)) return false;
   if (!genderOk(a.profile.wantGender, b.profile.gender)) return false;
   if (!genderOk(b.profile.wantGender, a.profile.gender)) return false;
   // Language/country: if both named a specific one, they must agree.
@@ -299,6 +342,7 @@ function matchRelaxed() {
     for (const waiting of queue) {
       if (waiting === client || waiting.partner) continue;
       if (client.blocked.has(waiting.id) || waiting.blocked.has(client.id)) continue;
+      if (sessionsBlocked(client, waiting)) continue;
       const score = (compatible(client, waiting) ? 100 : 0) +
         sharedInterests(client, waiting).length;
       if (score > bestScore) {
@@ -346,6 +390,7 @@ function unpair(client, reason, { requeuePartner = true } = {}) {
 }
 
 function handleJoin(client, msg) {
+  if (!requireChatEntry(client, msg)) return;
   const profile = parseProfile(msg);
   if (!profile) {
     send(client, { type: 'error', message: 'Please choose a username (2-20 letters, numbers or _).' });
@@ -442,6 +487,7 @@ function rateLimited(client) {
 function banClient(client, reason) {
   if (client.banned) return;
   client.banned = true;
+  safety.banSession(client.sessionHash, reason);
   send(client, { type: 'banned', message: reason || 'You have been removed for breaking the safety rules.' });
   removeFromQueue(client);
   leaveRoom(client);
@@ -451,7 +497,7 @@ function banClient(client, reason) {
 // Returns true if client was banned (caller must stop processing).
 function moderationStrike(client, text) {
   if (!containsBadWord(text)) return false;
-  client.strikes = (client.strikes || 0) + 1;
+  client.strikes = safety.recordStrike(client.sessionHash) || (client.strikes || 0) + 1;
   if (client.strikes >= 3) { banClient(client, 'Removed: repeated abusive language (3 strikes).'); return true; }
   send(client, { type: 'warning', strikes: client.strikes, message: `Safety warning ${client.strikes}/3: abusive words are hidden. 3 warnings = removal.` });
   return false;
@@ -467,13 +513,30 @@ function handleTyping(client, msg) {
 function handleLeave(client, action, reason) {
   removeFromQueue(client);
   leaveRoom(client);
+  let distinctReporters = 0;
   if (action === 'block' || action === 'report') {
     const partner = client.partner;
     if (partner) {
-      // Neither side is rematched with the other for this session.
+      // Neither side is rematched with the other — in this connection and,
+      // via the persisted hashed-session block list, after reconnect too.
       if (client.blocked.size < MAX_BLOCKED_IDS) client.blocked.add(partner.id);
       if (partner.blocked.size < MAX_BLOCKED_IDS) partner.blocked.add(client.id);
-      if (action === 'report') { partner.reports += 1; partner.lastReportReason = ['spam','abuse','fake','unsafe','other'].includes(reason) ? reason : 'other'; }
+      safety.recordBlock(client.sessionHash, partner.sessionHash);
+      if (client.blockedSessions && partner.sessionHash) client.blockedSessions.add(partner.sessionHash);
+      if (partner.blockedSessions && client.sessionHash) partner.blockedSessions.add(client.sessionHash);
+      if (action === 'report') {
+        metrics.safetyReports += 1;
+        partner.reports += 1;
+        partner.lastReportReason = ['spam','abuse','fake','unsafe','other'].includes(reason) ? reason : 'other';
+        distinctReporters = safety.recordReport({
+          reporterHash: client.sessionHash, reportedHash: partner.sessionHash,
+          reason: partner.lastReportReason,
+          reporterName: client.profile && client.profile.username,
+          reportedName: partner.profile && partner.profile.username,
+          context: 'paired',
+          // No excerpt: web client sends none, so no message content is kept.
+        }).distinctReporters;
+      }
     }
   }
   const previousPartnerId = client.partner ? client.partner.id : null;
@@ -484,7 +547,7 @@ function handleLeave(client, action, reason) {
   } else if (client.profile) {
     enqueue(client, { excludeId: previousPartnerId });
   }
-  if (reportedPartner && reportedPartner.reports >= 3) {
+  if (reportedPartner && distinctReporters >= safety.REPORT_BAN_THRESHOLD) {
     banClient(reportedPartner, 'Removed: reported by 3 people.');
   }
 }
@@ -505,6 +568,7 @@ function leaveVoiceRoom(client) {
   broadcastRoom(room, { type: 'voice_member_left', id: client.id, members: voiceMembers(room).map(publicVoiceMember) }, client.id);
 }
 function handleVoiceRoom(client, msg) {
+  if (msg.action !== 'leave' && safety.FLAGS.voiceDisabled) { featureDisabled(client, 'voice', 'Voice rooms'); return; }
   if (!client.room || !client.profile) return;
   if (msg.action === 'join') {
     const existing = voiceMembers(client.room).filter((c) => c.id !== client.id).map(publicVoiceMember);
@@ -528,6 +592,7 @@ function leaveRoom(client) {
   broadcastRoom(room, { type: 'room_system', room, text: `${client.profile ? client.profile.username : 'Someone'} left the room.`, members: roomMembers(room).length });
 }
 function publicRoomsList() {
+  if (safety.FLAGS.publicRoomsDisabled) return [];
   return [...dynamicRooms.values()].filter((r) => !r.private)
     .map((r) => ({ id: r.id, name: r.name, members: roomMembers(r.id).length }));
 }
@@ -537,6 +602,10 @@ function roomDisplayName(room) {
   return dyn ? dyn.name : room;
 }
 function handleCreateRoom(client, msg) {
+  if (!requireChatEntry(client, msg)) return;
+  if (safety.FLAGS.publicRoomsDisabled && msg.private !== true) {
+    featureDisabled(client, 'public_rooms', 'Public rooms'); return;
+  }
   const profile = parseProfile(msg) || client.profile;
   const name = cleanText(msg.name, 40).replace(/[<>"']/g, '');
   if (!profile || name.length < 2) {
@@ -570,6 +639,11 @@ function handleJoinRoom(client, msg) {
     room = found.id;
   }
   const dyn = dynamicRooms.get(room);
+  if (!requireChatEntry(client, msg)) return;
+  const isPrivateJoin = Boolean(dyn && dyn.private);
+  if (safety.FLAGS.publicRoomsDisabled && !isPrivateJoin) {
+    featureDisabled(client, 'public_rooms', 'Public rooms'); return;
+  }
   if (!profile || (!ROOMS.includes(room) && !dyn)) {
     send(client, { type: 'error', message: 'Please choose a username and a room.' });
     return;
@@ -613,6 +687,7 @@ function handleGift(client, msg) {
 // Image / animated sticker relay to partner or room. Nothing stored.
 function handleMedia(client, msg) {
   const isImage = msg.type === 'image';
+  if (isImage && safety.FLAGS.photoDisabled) { featureDisabled(client, 'photo', 'Photo sending'); return; }
   if (isImage) {
     if (typeof msg.data !== 'string' || msg.data.length > MAX_IMAGE_LENGTH ||
         !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(msg.data)) {
@@ -634,6 +709,7 @@ function handleMedia(client, msg) {
 
 // Voice message relay to partner or room. Nothing stored.
 function handleVoice(client, msg) {
+  if (safety.FLAGS.voiceDisabled) { featureDisabled(client, 'voice', 'Voice messages'); return; }
   if (typeof msg.data !== 'string' || msg.data.length > MAX_VOICE_LENGTH ||
       !/^data:audio\/(webm|ogg|mp4|mpeg|wav|x-m4a|aac)(;codecs=[^;,]+)?;base64,[A-Za-z0-9+/=]+$/.test(msg.data)) {
     send(client, { type: 'error', message: 'Voice message too large or not supported.' });
@@ -651,6 +727,7 @@ function handleVoice(client, msg) {
 }
 // WebRTC signaling relay: only between paired partners, size-guarded.
 function handleRtc(client, msg) {
+  if (msg.type !== 'rtc_end' && safety.FLAGS.videoDisabled) { featureDisabled(client, 'video', 'Video calling'); return; }
   if (!client.partner) return;
   if (msg.type === 'rtc_offer' || msg.type === 'rtc_answer') {
     if (!msg.sdp || typeof msg.sdp.sdp !== 'string' || msg.sdp.sdp.length > 20000) return;
@@ -665,6 +742,8 @@ function handleRtc(client, msg) {
 // Confessions + ScrollX feed: anonymous, in-memory only (max 50 each).
 function feedStore(kind) { return kind === 'confession' ? confessions : kind === 'scrollx' ? scrollxPosts : null; }
 function handleFeedPost(client, msg) {
+  if (msg.kind === 'confession' && safety.FLAGS.confessionsDisabled) { featureDisabled(client, 'confessions', 'Confessions'); return; }
+  if (!requireChatEntry(client, msg)) return;
   const store = feedStore(msg.kind);
   const text = typeof msg.text === 'string' ? msg.text.trim().slice(0, MAX_MESSAGE_LENGTH) : '';
   if (!store || !text) return;
@@ -679,6 +758,7 @@ function handleFeedPost(client, msg) {
   broadcastAll({ type: 'feed_post', post });
 }
 function handleFeedReact(client, msg) {
+  if (msg.kind === 'confession' && safety.FLAGS.confessionsDisabled) { featureDisabled(client, 'confessions', 'Confessions'); return; }
   const store = feedStore(msg.kind);
   if (!store) return;
   const post = store.find((x) => x.id === msg.id);
@@ -693,6 +773,8 @@ function handleFeedReact(client, msg) {
 }
 
 function handleFeedComment(client, msg) {
+  if (msg.kind === 'confession' && safety.FLAGS.confessionsDisabled) { featureDisabled(client, 'confessions', 'Confessions'); return; }
+  if (!requireChatEntry(client, msg)) return;
   const store = feedStore(msg.kind);
   const text = typeof msg.text === 'string' ? msg.text.trim().slice(0, 300) : '';
   if (!store || !text) return;
@@ -739,7 +821,7 @@ function handleGame(client, msg) {
 function handleReconnect(client, msg) {
   if (msg.action === 'request') {
     const target = [...clients].find((c) => c.id === client.lastPartnerId);
-    if (!target || !target.profile || target.partner || client.partner || client.blocked.has(target.id) || target.blocked.has(client.id)) {
+    if (!target || !target.profile || target.partner || client.partner || client.blocked.has(target.id) || target.blocked.has(client.id) || sessionsBlocked(client, target)) {
       send(client, { type: 'reconnect_response', accepted: false, message: 'That stranger is not available now.' });
       return;
     }
@@ -811,7 +893,11 @@ const telegramChatKeyboard = () => telegramKeyboard([
 ]);
 function telegramClientFor(userId, chatId) {
   let client = telegramClients.get(userId);
-  if (client) { client.telegramChatId = chatId; client.lastSeenAt = Date.now(); return client; }
+  if (client) {
+    client.telegramChatId = chatId; client.lastSeenAt = Date.now();
+    if (safety.activeBan(client.sessionHash)) client.banned = true;
+    return client;
+  }
   client = {
     id: nextId++, profile: null, partner: null, blocked: new Set(), reports: 0,
     strikes: 0, banned: false, feedTimes: [], messageTimes: [], lastTypingAt: 0,
@@ -819,6 +905,12 @@ function telegramClientFor(userId, chatId) {
     lastSeenAt: Date.now(), telegramAgeConfirmed: false, telegramGender: 'unspecified', telegramWantGender: 'anyone',
     ws: null,
   };
+  // Persisted safety identity for Telegram: hash of the telegram user id
+  // (raw id is not written to the safety data files).
+  client.sessionHash = safety.hashToken('telegram:' + userId);
+  client.blockedSessions = safety.blockedSessions(client.sessionHash);
+  client.strikes = safety.strikeCount(client.sessionHash);
+  if (safety.activeBan(client.sessionHash)) client.banned = true;
   client.ws = {
     readyState: WebSocket.OPEN,
     send(raw) {
@@ -1141,7 +1233,7 @@ seoEnrich('/safety/',[
 // 7 -> /video-chat/ ; 8 -> /text-chat-with-strangers/ ;
 // 9 -> /omegle-alternative/ ; 12 -> /group-chat/ ; 14 -> /india-chat/ ;
 // 15 -> /talk-to-strangers/ . Homepage only supports with anchors.
-const SEO_LANG_ALT = [['en','https://zeprox.cyou/'],['hi','https://zeprox.cyou/hi/'],['es','https://zeprox.cyou/es/'],['pt','https://zeprox.cyou/pt/'],['id','https://zeprox.cyou/id/'],['ms-MY','https://zeprox.cyou/ms/'],['fil','https://zeprox.cyou/fil/'],['bn','https://zeprox.cyou/bn/'],['ur','https://zeprox.cyou/ur/'],['ar','https://zeprox.cyou/ar/'],['fr','https://zeprox.cyou/fr/'],['de','https://zeprox.cyou/de/'],['ja','https://zeprox.cyou/ja/'],['ko','https://zeprox.cyou/ko/'],['ta','https://zeprox.cyou/ta/'],['tr','https://zeprox.cyou/tr/'],['vi','https://zeprox.cyou/vi/'],['zh','https://zeprox.cyou/zh/'],['ru','https://zeprox.cyou/ru/'],['it','https://zeprox.cyou/it/'],['te','https://zeprox.cyou/te/'],['gu','https://zeprox.cyou/gu/'],['pa','https://zeprox.cyou/pa/'],['mr','https://zeprox.cyou/mr/'],['kn','https://zeprox.cyou/kn/'],['ml','https://zeprox.cyou/ml/'],['th','https://zeprox.cyou/th/'],['nl','https://zeprox.cyou/nl/'],['pl','https://zeprox.cyou/pl/'],['x-default','https://zeprox.cyou/'],['or','https://zeprox.cyou/or/'],['as','https://zeprox.cyou/as/'],['ne','https://zeprox.cyou/ne/'],['si','https://zeprox.cyou/si/'],['km','https://zeprox.cyou/km/'],['lo','https://zeprox.cyou/lo/'],['my','https://zeprox.cyou/my/'],['sw','https://zeprox.cyou/sw/'],['ha','https://zeprox.cyou/ha/'],['yo','https://zeprox.cyou/yo/']];
+const SEO_LANG_ALT = [['en','https://zeprox.cyou/'],['hi','https://zeprox.cyou/hi/'],['es','https://zeprox.cyou/es/'],['pt','https://zeprox.cyou/pt/'],['id','https://zeprox.cyou/id/'],['ms-MY','https://zeprox.cyou/ms/'],['fil','https://zeprox.cyou/fil/'],['bn','https://zeprox.cyou/bn/'],['ur','https://zeprox.cyou/ur/'],['ar','https://zeprox.cyou/ar/'],['fr','https://zeprox.cyou/fr/'],['de','https://zeprox.cyou/de/'],['ja','https://zeprox.cyou/ja/'],['ko','https://zeprox.cyou/ko/'],['ta','https://zeprox.cyou/ta/'],['tr','https://zeprox.cyou/tr/'],['vi','https://zeprox.cyou/vi/'],['zh','https://zeprox.cyou/zh/'],['ru','https://zeprox.cyou/ru/'],['it','https://zeprox.cyou/it/'],['te','https://zeprox.cyou/te/'],['gu','https://zeprox.cyou/gu/'],['pa','https://zeprox.cyou/pa/'],['mr','https://zeprox.cyou/mr/'],['kn','https://zeprox.cyou/kn/'],['ml','https://zeprox.cyou/ml/'],['th','https://zeprox.cyou/th/'],['nl','https://zeprox.cyou/nl/'],['pl','https://zeprox.cyou/pl/'],['x-default','https://zeprox.cyou/'],['or','https://zeprox.cyou/or/'],['as','https://zeprox.cyou/as/'],['ne','https://zeprox.cyou/ne/'],['si','https://zeprox.cyou/si/'],['km','https://zeprox.cyou/km/'],['lo','https://zeprox.cyou/lo/'],['my','https://zeprox.cyou/lang/my/'],['sw','https://zeprox.cyou/sw/'],['ha','https://zeprox.cyou/ha/'],['yo','https://zeprox.cyou/yo/']];
 function seoSet(path, obj){ if(SEO_PAGES[path]) Object.assign(SEO_PAGES[path], obj); }
 function seoAdd(path, obj, label){ SEO_PAGES[path] = obj; if(label) SEO_LABELS[path.replace(/^\//,'').replace(/\/$/,'')] = label; }
 
@@ -2674,7 +2766,7 @@ wave8Lang('/lo/','lo','ເລີ່ມແຊັດຟຣີ','ແຊັດສຸ
 ['ກົດ Start Random Chat ໃນໜ້າຫຼັກ.','ເລືອກຊື່ແຊັດຊົ່ວຄາວ ແລະເລືອກ Laos ແລະ Lao.','ແຊັດຂໍ້ຄວາມໜຶ່ງຕໍ່ໜຶ່ງ; ວິດີໂອສະເພາະເມື່ອທັງສອງຍິນຍອມ.'],'ແຊັດບໍ່ເປີດເຜີຍຊື່ເຮັດວຽກແນວໃດ',
 ['ຕົວກອງທັງໝົດຟຣີ: ປະເທດ ພາສາ ແລະຄວາມສົນໃຈ. ຕົວກອງແມ່ນຄວາມມັກ ບໍ່ແມ່ນກຳແພງ: ຖ້າບໍ່ມີການຈັບຄູ່ໃນປະມານສິບວິນາທີ ທ່ານຈະເຊື່ອມກັບໃຜກໍໄດ້ທີ່ກຳລັງລໍຖ້າ.','ໝາຍເຫດແທ້: ປຸ່ມແອັບຍັງເປັນພາສາອັງກິດ ແຕ່ການສົນທະນາສາມາດເປັນພາສາລາວທັງໝົດ ແລະມີປຸ່ມ translate.','ຄວາມປອດໄພ: ໃຊ້ແຕ່ຊື່ແຊັດ ຢ່າໃຫ້ຊື່ແທ້ ທີ່ຢູ່ ໂທລະສັບ ລະຫັດຜ່ານ ຫຼືເງິນເດັດຂາດ. ໃຊ້ Block ແລະ Report. 18+ ເທົ່ານັ້ນ.'],
 [['ແຊັດສຸ່ມຟຣີແທ້ບໍ?','ແມ່ນ ບໍ່ມີການເຂົ້າສູ່ລະບົບ ຫຼືການຈ່າຍເງິນ.'],['ຕ້ອງການອີເມວ ຫຼືໂທລະສັບບໍ?','ບໍ່ ຊື່ແຊັດຊົ່ວຄາວພຽງພໍ.'],['ຂໍ້ຄວາມຖືກເກັບໄວ້ບໍ?','ບໍ່ ສົ່ງສົດ.']],'ແຊັດພາສາລາວ');
-wave8Lang('/my/','my','အခမဲ့ ချတ် စတင်ပါ','ကျပန်းချတ် အခမဲ့၊ လော့ဂ်အင် မလိုပါ | ZEProX','သူစိမ်းများနှင့် အခမဲ့ အမည်မဖော်ဘဲ ကျပန်းချတ်။ လော့ဂ်အင်၊ အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ် မလိုပါ။ တစ်ချက်နှိပ်ရုံဖြင့် စကားစပါ။ 18+ အတွက်။','သူစိမ်းများနှင့် ကျပန်းချတ်','မြန်မာ ချတ်',
+wave8Lang('/lang/my/','my','အခမဲ့ ချတ် စတင်ပါ','ကျပန်းချတ် အခမဲ့၊ လော့ဂ်အင် မလိုပါ | ZEProX','သူစိမ်းများနှင့် အခမဲ့ အမည်မဖော်ဘဲ ကျပန်းချတ်။ လော့ဂ်အင်၊ အီးမေးလ် သို့မဟုတ် ဖုန်းနံပါတ် မလိုပါ။ တစ်ချက်နှိပ်ရုံဖြင့် စကားစပါ။ 18+ အတွက်။','သူစိမ်းများနှင့် ကျပန်းချတ်','မြန်မာ ချတ်',
 ['ဒီမှာ လူသစ်များနှင့် စကားပြောရန် လွယ်ကူသည်- ZEProX သည် သင့်ကို ယခု အွန်လိုင်းရှိနေသူနှင့် တစ်ဦးချင်း အခမဲ့ အမည်မဖော်ဘဲ ချတ်တွင် ဆက်သွယ်ပေးသည်၊ အကောင့် မလိုပါ။ မြန်မာ၊ အင်္ဂလိပ် သို့မဟုတ် နှစ်ဦးသဘောတူ ဘာသာဖြင့် ပြောနိုင်သည်။','အီးမေးလ်၊ ဖုန်းနံပါတ် သို့မဟုတ် စကားဝှက် မတောင်းပါ၊ အက်ပ် ဒေါင်းလုဒ် လုပ်ရန် မလိုပါ။ မက်ဆေ့ချ်များ တိုက်ရိုက် ပို့ပြီး ဆာဗာတွင် မသိမ်းပါ။'],
 ['ပင်မစာမျက်နှာတွင် Start Random Chat ကို နှိပ်ပါ။','ယာယီ ချတ်နာမည် ရွေးပြီး Myanmar နှင့် Burmese ကို ရွေးပါ။','တစ်ဦးချင်း စာသား ချတ် လုပ်ပါ; ဗီဒီယိုသည် နှစ်ဦးစလုံး သဘောတူမှသာ။'],'အမည်မဖော် ချတ် အလုပ်လုပ်ပုံ',
 ['စစ်ထုတ်မှုအားလုံး အခမဲ့ဖြစ်သည်- နိုင်ငံ၊ ဘာသာ၊ စိတ်ဝင်စားမှု။ စစ်ထုတ်မှုသည် ရွေးချယ်မှုဖြစ်ပြီး နံရံ မဟုတ်ပါ- စက္ကန့် ဆယ်ခန့်အတွင်း မကိုက်ညီပါက စောင့်နေသူ မည်သူနှင့်မဆို ဆက်သွယ်ပေးသည်။','မှန်သော မှတ်ချက်- အက်ပ် ခလုတ်များ အင်္ဂလိပ်ဖြင့် ရှိနေသေးသော်လည်း စကားပြောဆိုမှုကို မြန်မာဖြင့် အပြည့်အဝ လုပ်နိုင်ပြီး translate ခလုတ် ရှိသည်။','လုံခြုံရေး- ချတ်နာမည်သာ သုံးပါ၊ အမည်ရင်း၊ လိပ်စာ၊ ဖုန်း၊ စကားဝှက် သို့မဟုတ် ငွေ မည်သည့်အခါမှ မပေးပါနှင့်။ Block နှင့် Report သုံးပါ။ 18+ သာ။'],
@@ -2961,44 +3053,54 @@ wave9Lang('/uk/','uk',"Почни безкоштовний чат","Випадк
 wave9Lang('/lt/','lt',"Pradėk nemokamą pokalbį","Atsitiktinis pokalbis nemokamai, be prisijungimo | ZEProX","Nemokamas anoniminis atsitiktinis pokalbis su nepažįstamaisiais. Be prisijungimo, el. pašto ar telefono. Pradėk vienu paspaudimu. 18+.","Atsitiktinis pokalbis su nepažįstamaisiais","Lietuviškas pokalbis",["Čia lengva kalbėtis su naujais žmonėmis: ZEProX sujungia tave su dabar prisijungusiu žmogumi nemokamame anoniminių pokalbių vienas prieš vieną režime, be paskyros. Gali kalbėti lietuviškai, angliškai arba kartu pasirinkta kalba.", "No email, phone number or password is asked, and no app is downloaded. Messages are live and not stored on our server. Adults 18+ only."],["Tap Start Random Chat on the home page.", "Pasirink laikiną pokalbio vardą, pasirink Lithuania ir Lithuanian.", "One-to-one text chat; video only when you both agree."],"Kaip veikia anoniminis pokalbis",["Visi filtrai nemokami: šalis, kalba ir pomėgis. Filtras yra pageidavimas, ne siena: jei maždaug per dešimt sekundžių nerandamas tinkamas žmogus, susijungi su bet kuo, kas laukia.", "Sąžininga pastaba: programėlės mygtukai dar angliški, bet pokalbis gali būti visiškai lietuviškas ir yra translate mygtukas.", "Saugumas: naudok tik laikiną vardą, niekada nesidalink adresu, telefonu, slaptažodžiu, OTP kodu ar pinigais. Piktnaudžiavimo atveju naudok Next, Block arba Report."],[["Ar atsitiktinis pokalbis tikrai nemokamas?", "Taip, be prisijungimo ir mokėjimo."], ["Ar reikia el. pašto ar telefono?", "Ne, laikino vardo pakanka."], ["Ar žinutės saugomos?", "Ne, jos keliauja gyvai."]],"Lietuviškas pokalbis");
 
 try{require('./universe').register(seoAdd,SEO_PAGES);}catch(e){console.error('universe',e.message)}
+// Infinity3 Wave1 E: accurate consent/storage copy (no 'no tracking/nothing stored' claims).
+seoSet('/my/',{fh:'No account; your choices stay on this device',fp:['ZEProX random chat stays login-free. This dashboard saves favourites, theme, language and your privacy choice in this browser\'s local storage. Analytics (Google Tag Manager) and ads (Google AdSense) load only if you accept them in Privacy choices; chat messages are relayed live and are not stored on our server.']});
+seoSet('/privacy/',{fp:['Anything you type, send as an image, say in a voice message or show on video is shared with the other person by your choice. Other people may remember or screenshot content, so avoid identifying details and sensitive information.','Preferences such as language, theme, favourites and your privacy choice are saved in this browser\'s local storage on your device. Analytics (Google Tag Manager) and advertising (Google AdSense) scripts do not load until you accept that category in the consent banner; if you accept, Google and its partners may set cookies and use them under their own policies, including for personalised ads. Rejecting or withdrawing consent in the footer Privacy choices keeps chat fully working. Aggregate, anonymous usage counts (page sections, matches) are kept in server memory to run the service; they contain no messages, usernames or IP addresses. Video calls are peer-to-peer after matching and are not recorded by ZEProX. Adults 18+ only.'],faq:[['Do I need an account or email?','No. No login, email, phone number or registration is required.'],['Are private messages stored?','Private chat messages are relayed live and are not stored on the server.'],['Is video recorded?','No. Video is peer-to-peer and is not recorded by the site.'],['What about cookies and tracking?','Analytics and ads load only after you accept them. You can reject, choose per category, or withdraw anytime via Privacy choices in the footer.']]});
+// Infinity3 Wave1 D: /tools/ hub pagination prototype (see perf.js).
+// Replaces only the /tools/ extra with first-60-cards + search/load-more;
+// ?full=1 and parse failure both keep the original page.
+const perfTools = require('./perf');
+perfTools.init(SEO_PAGES);
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
   const lang=p.lang||'en';
   const locale={en:'en_IN',hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY',fil:'fil_PH',bn:'bn_BD',ur:'ur_PK',ar:'ar_EG',fr:'fr_FR',de:'de_DE',ja:'ja_JP',ko:'ko_KR',ta:'ta_IN',tr:'tr_TR',vi:'vi_VN',zh:'zh_CN',ru:'ru_RU',it:'it_IT',te:'te_IN',gu:'gu_IN',pa:'pa_IN',mr:'mr_IN',kn:'kn_IN',ml:'ml_IN',th:'th_TH',nl:'nl_NL',pl:'pl_PL',or:'or_IN',as:'as_IN',ne:'ne_NP',si:'si_LK',km:'km_KH',lo:'lo_LA',my:'my_MM',sw:'sw_KE',ha:'ha_NG',yo:'yo_NG',da:'da_DK',fi:'fi_FI',hu:'hu_HU',ro:'ro_RO',sk:'sk_SK',hr:'hr_HR',sr:'sr_RS',bg:'bg_BG',uk:'uk_UA',lt:'lt_LT'}[lang]||'en_IN';
-  const altLinks=p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):'';
-  const ctx=(p.ctx||[]).map(c=>'<p>'+seoEsc(c[0])+'<a href="'+c[1]+'">'+seoEsc(c[2])+'</a>'+seoEsc(c[3])+'</p>').join('');
+  const rtl=(lang==='ur'||lang==='ar'||lang==='ps'||lang==='ku');
+  const bdi=t=>rtl?seoEsc(t).replace(/18\+/g,'<bdi>18+</bdi>'):seoEsc(t);
+  const bidiMeta=t=>rtl?seoEsc(t).replace(/18\+/g,'\u206618+\u2069'):seoEsc(t);
+  const ctaHref=p.ctaHref||('/?start=1'+(lang!=='en'?'&lang='+encodeURIComponent(lang):''));
+  const altLinks=p.alt?(p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join('')):'';
+  const ctx=(p.ctx||[]).map(c=>'<p>'+bdi(c[0])+'<a href="'+c[1]+'">'+bdi(c[2])+'</a>'+bdi(c[3])+'</p>').join('');
   const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
-  const gtmHead="<!-- Google Tag Manager --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-PD57N8JW');</script><!-- End Google Tag Manager -->";
-  const gtmBody='<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PD57N8JW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript><!-- End Google Tag Manager (noscript) -->';
   const rel=p.rel.map(r=>'<li><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></li>').join('');
-  const intro=p.intro.map(t=>'<p>'+seoEsc(t)+'</p>').join('');
-  const how=p.how&&p.how.length?'<h2>How it works</h2><ol>'+p.how.map(t=>'<li>'+seoEsc(t)+'</li>').join('')+'</ol>':'';
-  const fp=(p.fp||[]).map(t=>'<p>'+seoEsc(t)+'</p>').join('');
+  const intro=p.intro.map(t=>'<p>'+bdi(t)+'</p>').join('');
+  const how=p.how&&p.how.length?'<h2>How it works</h2><ol>'+p.how.map(t=>'<li>'+bdi(t)+'</li>').join('')+'</ol>':'';
+  const fp=(p.fp||[]).map(t=>'<p>'+bdi(t)+'</p>').join('');
   const table=p.table?'<div style="overflow-x:auto"><table><thead><tr>'+p.table.head.map(h=>'<th>'+seoEsc(h)+'</th>').join('')+'</tr></thead><tbody>'+p.table.rows.map(r=>'<tr>'+r.map(c=>'<td>'+seoEsc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
-  const faq=p.faq&&p.faq.length?'<h2>Frequently asked questions</h2>'+p.faq.map(q=>'<h3>'+seoEsc(q[0])+'</h3><p>'+seoEsc(q[1])+'</p>').join(''):'';
+  const faq=p.faq&&p.faq.length?'<h2>Frequently asked questions</h2>'+p.faq.map(q=>'<h3>'+bdi(q[0])+'</h3><p>'+bdi(q[1])+'</p>').join(''):'';
   const crumbs=[{"@type":"ListItem","position":1,"name":"Home","item":"https://zeprox.cyou/"}];
   if(path.startsWith('/blog/')&&path!=='/blog/')crumbs.push({"@type":"ListItem","position":2,"name":"Blog","item":"https://zeprox.cyou/blog/"});
   crumbs.push({"@type":"ListItem","position":crumbs.length+1,"name":p.crumb,"item":url});
   const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":lang,"dateModified":"2026-12-13","image":"https://zeprox.cyou/og-image.png","author":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"ZEProX","url":"https://zeprox.cyou/"},"publisher":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph});
-  const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS'],['fil','/fil/','Filipino','FIL'],['bn','/bn/','বাংলা','বাংলা'],['ur','/ur/','اردو','اردو'],['ar','/ar/','العربية','العربية'],['fr','/fr/','Français','FR'],['de','/de/','Deutsch','DE'],['ja','/ja/','日本語','日本語'],['ko','/ko/','한국어','한국어'],['ta','/ta/','தமிழ்','தமிழ்'],['tr','/tr/','Türkçe','TR'],['vi','/vi/','Tiếng Việt','VI'],['zh','/zh/','中文','中文'],['ru','/ru/','Русский','RU'],['it','/it/','Italiano','IT'],['te','/te/','తెలుగు','తెలుగు'],['gu','/gu/','ગુજરાતી','ગુજરાતી'],['pa','/pa/','ਪੰਜਾਬੀ','ਪੰਜਾਬੀ'],['mr','/mr/','मराठी','मराठी'],['kn','/kn/','ಕನ್ನಡ','ಕನ್ನಡ'],['ml','/ml/','മലയാളം','മലയാളം'],['th','/th/','ไทย','ไทย'],['nl','/nl/','Nederlands','NL'],['pl','/pl/','Polski','PL'],['or','/or/','ଓଡ଼ିଆ','ଓଡ଼ିଆ'],['as','/as/','অসমীয়া','অসমীয়া'],['ne','/ne/','नेपाली','नेपाली'],['si','/si/','සිංහල','සිංහල'],['km','/km/','ខ្មែរ','ខ្មែរ'],['lo','/lo/','ລາວ','ລາວ'],['my','/my/','မြန်မာ','မြန်မာ'],['sw','/sw/','Kiswahili','SW'],['ha','/ha/','Hausa','HA'],['yo','/yo/','Yorùbá','YO'],['am','/am/','አማርኛ','አማርኛ'],['so','/so/','Soomaali','SO'],['ps','/ps/','پښتو','پښتو'],['ku','/ku/','Kurdî','KU'],['az','/az/','Azərbaycan','AZ'],['kk','/kk/','Қазақша','Қазақша'],['uz','/uz/','O‘zbek','UZ'],['ka','/ka/','ქართული','ქართული'],['hy','/hy/','Հայերեն','Հայերեն'],['el','/el/','Ελληνικά','Ελληνικά'],['cs','/cs/','Čeština','CS'],['da','/da/','Dansk','DA'],['fi','/fi/','Suomi','FI'],['hu','/hu/','Magyar','HU'],['ro','/ro/','Română','RO'],['sk','/sk/','Slovenčina','SK'],['hr','/hr/','Hrvatski','HR'],['sr','/sr/','Српски','SR'],['bg','/bg/','Български','BG'],['uk','/uk/','Українська','UK'],['lt','/lt/','Lietuvių','LT']];
+  const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS'],['fil','/fil/','Filipino','FIL'],['bn','/bn/','বাংলা','বাংলা'],['ur','/ur/','اردو','اردو'],['ar','/ar/','العربية','العربية'],['fr','/fr/','Français','FR'],['de','/de/','Deutsch','DE'],['ja','/ja/','日本語','日本語'],['ko','/ko/','한국어','한국어'],['ta','/ta/','தமிழ்','தமிழ்'],['tr','/tr/','Türkçe','TR'],['vi','/vi/','Tiếng Việt','VI'],['zh','/zh/','中文','中文'],['ru','/ru/','Русский','RU'],['it','/it/','Italiano','IT'],['te','/te/','తెలుగు','తెలుగు'],['gu','/gu/','ગુજરાતી','ગુજરાતી'],['pa','/pa/','ਪੰਜਾਬੀ','ਪੰਜਾਬੀ'],['mr','/mr/','मराठी','मराठी'],['kn','/kn/','ಕನ್ನಡ','ಕನ್ನಡ'],['ml','/ml/','മലയാളം','മലയാളം'],['th','/th/','ไทย','ไทย'],['nl','/nl/','Nederlands','NL'],['pl','/pl/','Polski','PL'],['or','/or/','ଓଡ଼ିଆ','ଓଡ଼ିଆ'],['as','/as/','অসমীয়া','অসমীয়া'],['ne','/ne/','नेपाली','नेपाली'],['si','/si/','සිංහල','සිංහල'],['km','/km/','ខ្មែរ','ខ្មែរ'],['lo','/lo/','ລາວ','ລາວ'],['my','/lang/my/','မြန်မာ','မြန်မာ'],['sw','/sw/','Kiswahili','SW'],['ha','/ha/','Hausa','HA'],['yo','/yo/','Yorùbá','YO'],['am','/am/','አማርኛ','አማርኛ'],['so','/so/','Soomaali','SO'],['ps','/ps/','پښتو','پښتو'],['ku','/ku/','Kurdî','KU'],['az','/az/','Azərbaycan','AZ'],['kk','/kk/','Қазақша','Қазақша'],['uz','/uz/','O‘zbek','UZ'],['ka','/ka/','ქართული','ქართული'],['hy','/hy/','Հայերեն','Հայերեն'],['el','/el/','Ελληνικά','Ελληνικά'],['cs','/cs/','Čeština','CS'],['da','/da/','Dansk','DA'],['fi','/fi/','Suomi','FI'],['hu','/hu/','Magyar','HU'],['ro','/ro/','Română','RO'],['sk','/sk/','Slovenčina','SK'],['hr','/hr/','Hrvatski','HR'],['sr','/sr/','Српски','SR'],['bg','/bg/','Български','BG'],['uk','/uk/','Українська','UK'],['lt','/lt/','Lietuvių','LT']];
   const curLang=LANGS.find(l=>l[0]===lang)||LANGS[0];
   const langSwitch='<details class="lang-switch"><summary aria-label="Choose language"><span aria-hidden="true">\u{1F310}</span><span>'+curLang[3]+'</span><span aria-hidden="true">\u25be</span></summary><nav class="lang-menu" aria-label="Language">'+LANGS.map(l=>'<a href="'+l[1]+'" hreflang="'+(l[0]==='ms'?'ms-MY':l[0])+'" lang="'+(l[0]==='ms'?'ms-MY':l[0])+'" onclick="try{localStorage.setItem(\'tts-lang\',\''+l[0]+'\')}catch(_){}"'+(l[0]===lang?' aria-current="true"':'')+'><span>'+l[2]+'</span>'+(l[0]===lang?'<span aria-hidden="true">\u2713</span>':'')+'</a>').join('')+'</nav></details>';
   const NAVL={en:['Chat','Discover','Worlds','Daily','Search','My ZEProX','Safety'],hi:['चैट','खोजें','दुनिया','रोज़','खोज','मेरा ZEProX','सुरक्षा'],es:['Chat','Descubrir','Mundos','Diario','Buscar','Mi ZEProX','Seguridad'],pt:['Chat','Descobrir','Mundos','Diário','Buscar','Meu ZEProX','Segurança'],fr:['Chat','Découvrir','Mondes','Quotidien','Rechercher','Mon ZEProX','Sécurité'],de:['Chat','Entdecken','Welten','Täglich','Suche','Mein ZEProX','Sicherheit'],ar:['دردشة','اكتشف','عوالم','يومي','بحث','ZEProX الخاص بي','الأمان'],ur:['چیٹ','دریافت','دنیائیں','روزانہ','تلاش','میرا ZEProX','حفاظت'],bn:['চ্যাট','আবিষ্কার','জগৎ','প্রতিদিন','খুঁজুন','আমার ZEProX','নিরাপত্তা'],ta:['அரட்டை','கண்டறி','உலகங்கள்','தினசரி','தேடு','என் ZEProX','பாதுகாப்பு'],te:['చాట్','కనుగొను','ప్రపంచాలు','రోజువారీ','వెతుకు','నా ZEProX','భద్రత'],mr:['चॅट','शोधा','जग','रोजचे','शोध','माझे ZEProX','सुरक्षा'],id:['Chat','Jelajahi','Dunia','Harian','Cari','ZEProX Saya','Keamanan'],ms:['Chat','Terokai','Dunia','Harian','Cari','ZEProX Saya','Keselamatan'],fil:['Chat','Tuklasin','Mga Mundo','Araw-araw','Maghanap','Aking ZEProX','Kaligtasan'],ja:['チャット','発見','ワールド','毎日','検索','マイZEProX','安全'],ko:['채팅','탐색','월드','매일','검색','내 ZEProX','안전'],zh:['聊天','发现','世界','每日','搜索','我的 ZEProX','安全'],ru:['Чат','Открыть','Миры','Ежедневно','Поиск','Мой ZEProX','Безопасность'],it:['Chat','Scopri','Mondi','Quotidiano','Cerca','Il mio ZEProX','Sicurezza'],nl:['Chat','Ontdek','Werelden','Dagelijks','Zoeken','Mijn ZEProX','Veiligheid'],pl:['Czat','Odkryj','Światy','Codziennie','Szukaj','Mój ZEProX','Bezpieczeństwo'],tr:['Sohbet','Keşfet','Dünyalar','Günlük','Ara','ZEProX’im','Güvenlik'],vi:['Chat','Khám phá','Thế giới','Hằng ngày','Tìm kiếm','ZEProX của tôi','An toàn'],th:['แชท','ค้นพบ','โลก','รายวัน','ค้นหา','ZEProX ของฉัน','ความปลอดภัย'],gu:['ચેટ','શોધો','દુનિયા','રોજિંદું','શોધ','મારું ZEProX','સુરક્ષા'],pa:['ਚੈਟ','ਖੋਜੋ','ਦੁਨੀਆ','ਰੋਜ਼ਾਨਾ','ਖੋਜ','ਮੇਰਾ ZEProX','ਸੁਰੱਖਿਆ'],kn:['ಚಾಟ್','ಅನ್ವೇಷಿಸಿ','ಪ್ರಪಂಚಗಳು','ದೈನಂದಿನ','ಹುಡುಕಿ','ನನ್ನ ZEProX','ಸುರಕ್ಷತೆ'],ml:['ചാറ്റ്','കണ്ടെത്തുക','ലോകങ്ങൾ','ദിവസേന','തിരയുക','എന്റെ ZEProX','സുരക്ഷ'],am:['ቻት','አግኝ','ዓለማት','ዕለታዊ','ፈልግ','የእኔ ZEProX','ደህንነት'],as:['চেট','আৱিষ্কাৰ','বিশ্ব','দৈনিক','সন্ধান','মোৰ ZEProX','সুৰক্ষা'],az:['Söhbət','Kəşf et','Dünyalar','Gündəlik','Axtar','Mənim ZEProX','Təhlükəsizlik'],bg:['Чат','Открий','Светове','Ежедневно','Търси','Моят ZEProX','Безопасност'],cs:['Chat','Objevuj','Světy','Denně','Hledat','Můj ZEProX','Bezpečnost'],da:['Chat','Opdag','Verdener','Dagligt','Søg','Min ZEProX','Sikkerhed'],el:['Συνομιλία','Ανακάλυψε','Κόσμοι','Καθημερινά','Αναζήτηση','Το ZEProX μου','Ασφάλεια'],fi:['Chat','Löydä','Maailmat','Päivittäin','Hae','Oma ZEProX','Turvallisuus'],ha:['Hira','Bincika','Duniyoyi','Kullum','Nema','ZEProX nawa','Tsaro'],hr:['Chat','Otkrij','Svjetovi','Dnevno','Traži','Moj ZEProX','Sigurnost'],hu:['Chat','Fedezd fel','Világok','Naponta','Keresés','Az én ZEProX','Biztonság'],hy:['Զրույց','Բացահայտիր','Աշխարհներ','Ամենօրյա','Որոնել','Իմ ZEProX','Անվտանգություն'],ka:['ჩატი','აღმოაჩინე','სამყაროები','ყოველდღე','ძიება','ჩემი ZEProX','უსაფრთხოება'],kk:['Чат','Ашу','Әлемдер','Күнделікті','Іздеу','Менің ZEProX','Қауіпсіздік'],km:['ជជែក','ស្វែងរក','ពិភព','ប្រចាំថ្ងៃ','ស្វែងរក','ZEProX របស់ខ្ញុំ','សុវត្ថិភាព'],ku:['Chat','Bibîne','Cîhan','Rojane','Lêbigere','ZEProX a min','Ewlehî'],lo:['ສົນທະນາ','ຄົ້ນພົບ','ໂລກ','ປະຈຳວັນ','ຄົ້ນຫາ','ZEProX ຂອງຂ້ອຍ','ຄວາມປອດໄພ'],lt:['Pokalbiai','Atrask','Pasauliai','Kasdien','Ieškoti','Mano ZEProX','Saugumas'],my:['ချတ်','ရှာဖွေ','ကမ္ဘာများ','နေ့စဉ်','ရှာ','ကျွန်ုပ်၏ ZEProX','လုံခြုံရေး'],ne:['च्याट','पत्ता लगाउनुहोस्','संसारहरू','दैनिक','खोज्नुहोस्','मेरो ZEProX','सुरक्षा'],or:['ଚାଟ୍','ଆବିଷ୍କାର','ବିଶ୍ୱ','ଦୈନିକ','ଖୋଜନ୍ତୁ','ମୋ ZEProX','ସୁରକ୍ଷା'],ps:['چټ','ومومئ','نړۍ','ورځنی','لټون','زما ZEProX','خوندیتوب'],ro:['Chat','Descoperă','Lumi','Zilnic','Caută','ZEProX-ul meu','Siguranță'],si:['චැට්','සොයාගන්න','ලෝක','දිනපතා','සොයන්න','මගේ ZEProX','ආරක්ෂාව'],sk:['Chat','Objavuj','Svety','Denne','Hľadať','Môj ZEProX','Bezpečnosť'],so:['Sheeko','Sahmi','Adduunyo','Maalinle','Raadi','ZEProX-kayga','Amni'],sr:['Ћаскање','Откриј','Светови','Дневно','Претрага','Мој ZEProX','Безбедност'],sw:['Gumzo','Gundua','Walimwengu','Kila siku','Tafuta','ZEProX Yangu','Usalama'],uk:['Чат','Відкривай','Світи','Щодня','Шукати','Мій ZEProX','Безпека'],uz:['Chat','Kashf et','Dunyolar','Har kuni','Qidirish','Mening ZEProX','Xavfsizlik'],yo:['Ìfọ̀rọ̀wérọ̀','Ṣàwárí','Àwọn ayé','Lójoojúmọ́','Wá','ZEProX Mi','Ààbò']};
   const nv=NAVL[lang]||NAVL.en;
   const ogAlt=p.alt?['en_IN','hi_IN','es_ES','pt_BR','id_ID','ms_MY','fil_PH','bn_BD','ur_PK','ar_EG','fr_FR','de_DE','ja_JP','ko_KR','ta_IN','tr_TR','vi_VN'].filter(x=>x!==locale).map(x=>'<meta property="og:locale:alternate" content="'+x+'">').join(''):'';
-  return '<!doctype html><html lang="'+lang+'"'+((lang==='ur'||lang==='ar'||lang==='ps')?' dir="rtl"':'')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-  +'<title>'+seoEsc(p.title)+'</title><meta name="description" content="'+seoEsc(p.desc)+'">'
-  +'<meta name="robots" content="index, follow"><link rel="canonical" href="'+url+'">'+altLinks+'<meta name="theme-color" content="#3D4BFF">'+gtmHead
+  return '<!doctype html><html lang="'+lang+'"'+(rtl?' dir="rtl"':' dir="ltr"')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+  +'<title>'+bidiMeta(p.title)+'</title><meta name="description" content="'+bidiMeta(p.desc)+'">'
+  +'<meta name="robots" content="index, follow"><link rel="canonical" href="'+url+'">'+altLinks+'<meta name="theme-color" content="#3D4BFF"><script src="/zx-consent.js" defer></script>'
   +'<meta property="og:type" content="'+(p.blog?'article':'website')+'"><meta property="og:locale" content="'+locale+'">'+ogAlt+'<meta property="og:title" content="'+seoEsc(p.title)+'"><meta property="og:description" content="'+seoEsc(p.desc)+'"><meta property="og:url" content="'+url+'"><meta property="og:site_name" content="ZEProX"><meta property="og:image" content="https://zeprox.cyou/og-image.png"><meta property="og:image:alt" content="ZEProX free anonymous chat"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
   +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://zeprox.cyou/og-image.png"><meta name="twitter:title" content="'+seoEsc(p.title)+'"><meta name="twitter:description" content="'+seoEsc(p.desc)+'">'
-  +'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4955491745019521" crossorigin="anonymous"></script><link rel="icon" type="image/svg+xml" href="/icon.svg"><script type="application/ld+json">'+ld+'</script>'
-  +'<style>:root{--ink:#14121D;--blue:#3D4BFF;--deep:#2A34B8;--violet:#5C68FF;--gold:#F0C419;--mint:#4CE0B3;--paper:#EEF1FF}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Noto Sans,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(92,104,255,.55),transparent 60%),radial-gradient(700px 420px at -10% 30%,rgba(76,224,179,.22),transparent 55%),linear-gradient(160deg,#14121D 0%,#1D1B4B 45%,#2A34B8 100%);background-attachment:fixed;color:#fff;line-height:1.65;min-height:100vh}header.site-head{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;background:rgba(20,18,29,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.14)}header a{color:#fff;font-weight:700;text-decoration:none}header nav a{opacity:.92;padding:6px 10px;border-radius:999px}header nav a:hover{background:rgba(255,255,255,.14);opacity:1}.brand{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:900;letter-spacing:.4px}.brand .mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--gold),#ff6b35);color:#14121D;font-size:19px;font-weight:900;box-shadow:0 6px 18px rgba(240,196,25,.35)}.brand em{font-style:normal;background:linear-gradient(90deg,#fff,#E0E4FF);-webkit-background-clip:text;background-clip:text;color:transparent}main{max-width:880px;margin:0 auto;padding:36px 20px 56px}main>p,main>ol,main>ul{color:#E6E9FF}h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:10px 0 18px;font-weight:900;letter-spacing:-.5px}h2{margin-top:36px;font-size:clamp(22px,3.4vw,30px)}h3{margin-bottom:4px}.cta{display:inline-block;background:linear-gradient(135deg,var(--gold),#ffb703);color:#14121D;padding:15px 30px;border-radius:999px;font-weight:900;text-decoration:none;margin:20px 0;box-shadow:0 10px 28px rgba(240,196,25,.35);transition:transform .15s}.cta:hover{transform:translateY(-2px)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.tile{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}.tile a{color:var(--gold);font-weight:700}.chip{display:inline-block;margin:4px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}.chip[aria-pressed=true]{background:var(--gold);color:#14121D;font-weight:800}.search{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.95);font-size:17px;margin:12px 0}.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:24px;margin-top:28px;backdrop-filter:blur(8px)}a{color:var(--gold)}li{margin:6px 0}table{border-collapse:collapse;width:100%;margin:18px 0;background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden}th,td{border:1px solid rgba(255,255,255,.18);padding:10px;text-align:left;vertical-align:top}th{background:rgba(20,18,29,.7)}footer{padding:26px 20px 36px;text-align:center;opacity:.92;font-size:14px;border-top:1px solid rgba(255,255,255,.14);background:rgba(20,18,29,.55)}footer a{margin:0 2px}.lang-switch{position:relative}.lang-switch summary{list-style:none;cursor:pointer;display:inline-flex;gap:4px;padding:6px 14px;border:1px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;background:rgba(255,255,255,.08)}.lang-switch summary::-webkit-details-marker{display:none}.lang-switch summary:focus-visible,.lang-menu a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.lang-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:200px;max-height:60vh;overflow:auto;background:#fff;border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.35)}[dir=rtl] .lang-menu{right:auto;left:0}.lang-menu a{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;color:#14121D!important;font-weight:600;font-size:15px}.lang-menu a:hover{background:#EEF1FF}.lang-menu a[aria-current=true]{background:var(--gold)}body.light{background:radial-gradient(900px 500px at 85% -5%,rgba(92,104,255,.25),transparent 60%),linear-gradient(160deg,#F4F6FF,#EEF1FF 55%,#E0E4FF);color:#14121D}body.light main>p,body.light main>ol,body.light main>ul{color:#2B2B4A}body.light .card,body.light .tile,body.light table{background:rgba(255,255,255,.85);color:#14121D;border-color:rgba(42,52,184,.18)}body.light a{color:#2A34B8}body.light .cta{color:#14121D}body.light header.site-head{background:rgba(255,255,255,.8);border-bottom-color:rgba(42,52,184,.16)}body.light header a{color:#14121D}body.light .lang-switch summary{color:#14121D;border-color:rgba(42,52,184,.4)}body.light footer{background:rgba(255,255,255,.6);border-top-color:rgba(42,52,184,.16)}.zx-hero{background:linear-gradient(135deg,rgba(240,196,25,.16),rgba(92,104,255,.28) 55%,rgba(76,224,179,.16));border:1px solid rgba(255,255,255,.28);border-radius:28px;padding:34px 30px;margin:22px 0 8px;box-shadow:0 24px 60px rgba(0,0,0,.35)}.zx-hero h1{margin-top:6px}.zx-hero p{color:#EEF1FF;font-size:18px}.zx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.zx-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,18,29,.45);font-weight:800;font-size:14px;color:#fff}body.light .zx-hero p{color:#2B2B4A}body.light .zx-chip{background:rgba(255,255,255,.85);color:#14121D;border-color:rgba(42,52,184,.35)}@media(max-width:640px){.zx-hero{padding:26px 20px}}@media(max-width:640px){header.site-head{padding:12px 14px}header nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap!important}main{padding:26px 16px 44px}.cta{display:block;text-align:center}}</style></head><body>'+gtmBody
+  +'<link rel="icon" type="image/svg+xml" href="/icon.svg"><script type="application/ld+json">'+ld+'</script>'
+  +'<style>:root{--ink:#14121D;--blue:#3D4BFF;--deep:#2A34B8;--violet:#5C68FF;--gold:#F0C419;--mint:#4CE0B3;--paper:#EEF1FF}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(92,104,255,.55),transparent 60%),radial-gradient(700px 420px at -10% 30%,rgba(76,224,179,.22),transparent 55%),linear-gradient(160deg,#14121D 0%,#1D1B4B 45%,#2A34B8 100%);background-attachment:fixed;color:#fff;line-height:1.65;min-height:100vh}header.site-head{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;background:rgba(20,18,29,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.14)}header a{color:#fff;font-weight:700;text-decoration:none}header nav a{opacity:.92;padding:6px 10px;border-radius:999px}header nav a:hover{background:rgba(255,255,255,.14);opacity:1}.brand{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:900;letter-spacing:.4px}.brand .mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--gold),#ff6b35);color:#14121D;font-size:19px;font-weight:900;box-shadow:0 6px 18px rgba(240,196,25,.35)}.brand em{font-style:normal;background:linear-gradient(90deg,#fff,#E0E4FF);-webkit-background-clip:text;background-clip:text;color:transparent}main{max-width:880px;margin:0 auto;padding:36px 20px 56px}main>p,main>ol,main>ul{color:#E6E9FF}h1{font-size:clamp(32px,6vw,54px);line-height:1.1;margin:10px 0 18px;font-weight:900;letter-spacing:-.5px}h2{margin-top:36px;font-size:clamp(22px,3.4vw,30px)}h3{margin-bottom:4px}.cta{display:inline-block;background:linear-gradient(135deg,var(--gold),#ffb703);color:#14121D;padding:15px 30px;border-radius:999px;font-weight:900;text-decoration:none;margin:20px 0;box-shadow:0 10px 28px rgba(240,196,25,.35);transition:transform .15s}.cta:hover{transform:translateY(-2px)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.tile{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}.tile a{color:var(--gold);font-weight:700}.chip{display:inline-block;margin:4px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff;cursor:pointer}.chip[aria-pressed=true]{background:var(--gold);color:#14121D;font-weight:800}.search{width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.95);font-size:17px;margin:12px 0}.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:24px;margin-top:28px;backdrop-filter:blur(8px)}a{color:var(--gold)}li{margin:6px 0}table{border-collapse:collapse;width:100%;margin:18px 0;background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden}th,td{border:1px solid rgba(255,255,255,.18);padding:10px;text-align:left;vertical-align:top}th{background:rgba(20,18,29,.7)}footer{padding:26px 20px 36px;text-align:center;opacity:.92;font-size:14px;border-top:1px solid rgba(255,255,255,.14);background:rgba(20,18,29,.55)}footer a{margin:0 2px}.lang-switch{position:relative}.lang-switch summary{list-style:none;cursor:pointer;display:inline-flex;gap:4px;padding:6px 14px;border:1px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;background:rgba(255,255,255,.08)}.lang-switch summary::-webkit-details-marker{display:none}.lang-switch summary:focus-visible,.lang-menu a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.lang-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:200px;max-height:60vh;overflow:auto;background:#fff;border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.35)}[dir=rtl] .lang-menu{right:auto;left:0}.lang-menu a{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;color:#14121D!important;font-weight:600;font-size:15px}.lang-menu a:hover{background:#EEF1FF}.lang-menu a[aria-current=true]{background:var(--gold)}body.light{background:radial-gradient(900px 500px at 85% -5%,rgba(92,104,255,.25),transparent 60%),linear-gradient(160deg,#F4F6FF,#EEF1FF 55%,#E0E4FF);color:#14121D}body.light main>p,body.light main>ol,body.light main>ul{color:#2B2B4A}body.light .card,body.light .tile,body.light table{background:rgba(255,255,255,.85);color:#14121D;border-color:rgba(42,52,184,.18)}body.light a{color:#2A34B8}body.light .cta{color:#14121D}body.light header.site-head{background:rgba(255,255,255,.8);border-bottom-color:rgba(42,52,184,.16)}body.light header a{color:#14121D}body.light .lang-switch summary{color:#14121D;border-color:rgba(42,52,184,.4)}body.light footer{background:rgba(255,255,255,.6);border-top-color:rgba(42,52,184,.16)}.zx-hero{background:linear-gradient(135deg,rgba(240,196,25,.16),rgba(92,104,255,.28) 55%,rgba(76,224,179,.16));border:1px solid rgba(255,255,255,.28);border-radius:28px;padding:34px 30px;margin:22px 0 8px;box-shadow:0 24px 60px rgba(0,0,0,.35)}.zx-hero h1{margin-top:6px}.zx-hero p{color:#EEF1FF;font-size:18px}.zx-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.zx-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(20,18,29,.45);font-weight:800;font-size:14px;color:#fff}body.light .zx-hero p{color:#2B2B4A}body.light .zx-chip{background:rgba(255,255,255,.85);color:#14121D;border-color:rgba(42,52,184,.35)}@media(max-width:640px){.zx-hero{padding:26px 20px}}@media(max-width:640px){header.site-head{padding:12px 14px}header nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap!important}main{padding:26px 16px 44px}.cta{display:block;text-align:center}}:lang(hi),:lang(mr),:lang(ne){font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,Kokila,system-ui,sans-serif}bdi{unicode-bidi:isolate}</style></head><body>'
   +'<a href="#main" style="position:absolute;left:-9999px;top:0;background:#F0C419;color:#14121D;padding:10px 16px;z-index:99;font-weight:800" onfocus="this.style.left=\'8px\'" onblur="this.style.left=\'-9999px\'">Skip to content</a><header class="site-head"><a class="brand" href="/" aria-label="ZEProX home"><span class="mark">Z</span><em>ZEProX</em></a><nav aria-label="Universe" style="display:flex;gap:6px;flex-wrap:wrap;font-size:14px;align-items:center"><a href="/?start=1">💬 '+nv[0]+'</a><a href="/discover/">🧭 '+nv[1]+'</a><details style="position:relative"><summary style="cursor:pointer;font-weight:700;padding:6px 10px">🌌 '+nv[2]+' ▾</summary><div style="position:absolute;top:38px;left:0;z-index:60;min-width:230px;background:rgba(20,18,29,.97);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px;display:grid;gap:4px"><a href="/world/">🌍 World Explorer</a><a href="/ai/">🤖 AI</a><a href="/games/">🎮 Play · 1550 games</a><a href="/learn/">🎓 Learn</a><a href="/tools/">🛠️ Tools · 2900</a><a href="/create/">🎨 Create</a><a href="/communities/">🏘️ Communities</a><a href="/group-chat/">🚪 Rooms</a><a href="/daily/">📅 Daily</a><a href="/planner/">🗓️ Planner</a><a href="/ai/lab/">🧪 Labs</a></div></details><a href="/daily/">'+nv[3]+'</a><a href="/search/">🔎 '+nv[4]+'</a><a href="/my/">'+nv[5]+'</a><a href="/safety/">'+nv[6]+'</a></nav><span style="display:flex;gap:8px;align-items:center">'+langSwitch+'<button type="button" id="themeBtn" aria-label="Toggle light dark theme" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer">🌓</button></span></header><main id="main"><nav aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; '+seoEsc(p.crumb)+'</nav>'
-  +(p.alt?'<section class="zx-hero" aria-label="ZEProX"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 18+</span><span class="zx-chip">🛠️ 2900</span><span class="zx-chip">🎮 1550</span><span class="zx-chip">🌐 60</span></div><h1>'+seoEsc(p.h1)+'</h1>'+intro+'<a class="cta" href="'+(p.ctaHref||'/?start=1')+'" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:\'cta_click\',page:\''+path+'\'});">'+seoEsc(p.cta||'Start chatting free')+'</a></section>':'<h1>'+seoEsc(p.h1)+'</h1>'+intro+'<a class="cta" href="'+(p.ctaHref||'/?start=1')+'" onclick="window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:\'cta_click\',page:\''+path+'\'});">'+seoEsc(p.cta||'Start chatting free')+'</a>')+how
-  +'<h2>'+seoEsc(p.fh)+'</h2>'+fp+table+blogList+(p.extra||'')+ctx+faq
+  +(p.alt?'<section class="zx-hero" aria-label="ZEProX"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">🛠️ 2900</span><span class="zx-chip">🎮 1550</span><span class="zx-chip">🌐 60</span></div><h1>'+bdi(p.h1)+'</h1>'+intro+'<a class="cta" href="'+ctaHref+'" onclick="if(window.__zxConsent&&window.__zxConsent.analytics){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:\'cta_click\',page:\''+path+'\'});}">'+seoEsc(p.cta||'Start chatting free')+'</a></section>':'<h1>'+bdi(p.h1)+'</h1>'+intro+'<a class="cta" href="'+ctaHref+'" onclick="if(window.__zxConsent&&window.__zxConsent.analytics){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:\'cta_click\',page:\''+path+'\'});}">'+seoEsc(p.cta||'Start chatting free')+'</a>')+how
+  +'<h2>'+bdi(p.fh)+'</h2>'+fp+table+blogList+(p.extra||'')+ctx+faq
   +'<div class="card"><h2>Related pages</h2><ul>'+rel+'</ul></div>'
-  +'<p>Adults 18+ only. Never share personal information with strangers.</p></main>'
-  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to random people online</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/community-guidelines/">Community guidelines</a> · <a href="/bored-chat/">Bored chat</a> · <a href="/international-chat/">International chat</a> · <a href="/meet-new-people-online/">Meet new people</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a> · <a href="/ai/">AI</a> · <a href="/ai-friend/">AI Friend</a> · <a href="/blog/">Blog</a> · <a href="/" hreflang="en">English</a> · <a href="/hi/" hreflang="hi">\u0939\u093f\u0928\u094d\u0926\u0940</a> · <a href="/es/" hreflang="es">Espa\u00f1ol</a> · <a href="/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/pt/" hreflang="pt">Portugu\u00eas</a> · <a href="/ms/" hreflang="ms-MY">Bahasa Melayu</a> · <a href="/fil/" hreflang="fil">Filipino</a> · <a href="/bn/" hreflang="bn">বাংলা</a> · <a href="/ur/" hreflang="ur">اردو</a> · <a href="/ar/" hreflang="ar">العربية</a> · <a href="/fr/" hreflang="fr">Français</a> · <a href="/de/" hreflang="de">Deutsch</a> · <a href="/ja/" hreflang="ja">日本語</a> · <a href="/ko/" hreflang="ko">한국어</a></nav><p>ZEProX · Free anonymous chat · Adults 18+</p></footer><script>(function(){try{if(localStorage.getItem(\'tts-theme\')===\'light\')document.body.classList.add(\'light\')}catch(e){}var b=document.getElementById(\'themeBtn\');if(b)b.onclick=function(){var on=document.body.classList.toggle(\'light\');try{localStorage.setItem(\'tts-theme\',on?\'light\':\'dark\')}catch(e){}}})();<\/script></body></html>';
+  +'<p>Adults <bdi>18+</bdi> only. Never share personal information with strangers.</p></main>'
+  +'<footer><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/chat-with-strangers/">Chat with strangers online</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Chat without login</a> · <a href="/text-chat-with-strangers/">Text chat with strangers</a> · <a href="/talk-to-strangers/">Talk to random people online</a> · <a href="/omegle-alternative/">Omegle alternative</a> · <a href="/india-chat/">India chat</a> · <a href="/hindi-chat/">Hindi chat</a> · <a href="/group-chat/">Group chat rooms</a> · <a href="/video-chat/">Video chat</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/terms/">Terms</a> · <a href="/community-guidelines/">Community guidelines</a> · <a href="/bored-chat/">Bored chat</a> · <a href="/international-chat/">International chat</a> · <a href="/meet-new-people-online/">Meet new people</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a> · <a href="/ai/">AI</a> · <a href="/ai-friend/">AI Friend</a> · <a href="/blog/">Blog</a> · <a href="/" hreflang="en">English</a> · <a href="/hi/" hreflang="hi">\u0939\u093f\u0928\u094d\u0926\u0940</a> · <a href="/es/" hreflang="es">Espa\u00f1ol</a> · <a href="/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/pt/" hreflang="pt">Portugu\u00eas</a> · <a href="/ms/" hreflang="ms-MY">Bahasa Melayu</a> · <a href="/fil/" hreflang="fil">Filipino</a> · <a href="/bn/" hreflang="bn">বাংলা</a> · <a href="/ur/" hreflang="ur">اردو</a> · <a href="/ar/" hreflang="ar">العربية</a> · <a href="/fr/" hreflang="fr">Français</a> · <a href="/de/" hreflang="de">Deutsch</a> · <a href="/ja/" hreflang="ja">日本語</a> · <a href="/ko/" hreflang="ko">한국어</a></nav><p>ZEProX · Free anonymous chat · Adults <bdi>18+</bdi> · <button type="button" data-zx-consent-open style="background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0">Privacy choices</button></p></footer><script>(function(){try{if(localStorage.getItem(\'tts-theme\')===\'light\')document.body.classList.add(\'light\')}catch(e){}var b=document.getElementById(\'themeBtn\');if(b)b.onclick=function(){var on=document.body.classList.toggle(\'light\');try{localStorage.setItem(\'tts-theme\',on?\'light\':\'dark\')}catch(e){}}})();<\/script></body></html>';
 }
 
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
@@ -3043,9 +3145,37 @@ const server = http.createServer((req, res) => {
     res.writeHead(301, { Location: 'https://zeprox.cyou' + (req.url || '/'), 'Cache-Control': 'public, max-age=86400' });
     res.end(); return;
   }
+  if (isRead && (urlPath === '/my/' || urlPath === '/my') && new URL(req.url, 'http://x').searchParams.get('lang') === 'my') { res.writeHead(301, { Location: '/lang/my/', 'Cache-Control': 'public, max-age=86400' }); res.end(); return; }
   if (isRead && urlPath === '/c138207e35ea5d02927a652e4e53ef29.txt') { res.writeHead(200, {'Content-Type':'text/plain; charset=utf-8'}); res.end(req.method==='HEAD'?undefined:'c138207e35ea5d02927a652e4e53ef29'); return; }
-  if (req.method === 'GET') { const sec = urlPath === '/' ? 'home' : ['world','games','ai','communities','tools','learn','discover','daily','create','search','planner'].find(x=>urlPath.startsWith('/'+x+'/')) || (/^\/[a-z]{2,3}\//.test(urlPath) ? 'languages' : 'other'); metrics.pageViews[sec] += 1; }
+  if (req.method === 'GET') { const sec = urlPath === '/' ? 'home' : ['world','games','ai','communities','tools','learn','discover','daily','create','search','planner'].find(x=>urlPath.startsWith('/'+x+'/')) || ((/^\/[a-z]{2,3}\//.test(urlPath) || urlPath.startsWith('/lang/')) ? 'languages' : 'other'); metrics.pageViews[sec] += 1; }
 
+  if (urlPath === '/api/safety/session' && req.method === 'GET') {
+    const sess = safety.sessionFromCookieHeader(req.headers.cookie);
+    const secure = req.headers['x-forwarded-proto'] === 'https' || Boolean(req.socket && req.socket.encrypted);
+    const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+    if (sess.isNew) headers['Set-Cookie'] = safety.cookieHeaderValue(sess.token, secure);
+    res.writeHead(200, headers);
+    res.end(JSON.stringify({ ok: true, flags: safety.FLAGS, ageVerified: safety.isAgeVerified(sess.sessionHash),
+      banned: Boolean(safety.activeBan(sess.sessionHash)) }));
+    return;
+  }
+  if (urlPath === '/api/safety/age' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; if (body.length > 4096) req.destroy(); });
+    req.on('end', () => {
+      let data = {}; try { data = JSON.parse(body || '{}'); } catch {}
+      const sess = safety.sessionFromCookieHeader(req.headers.cookie);
+      const secure = req.headers['x-forwarded-proto'] === 'https' || Boolean(req.socket && req.socket.encrypted);
+      const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+      if (sess.isNew) headers['Set-Cookie'] = safety.cookieHeaderValue(sess.token, secure);
+      const ok = data.declaration === true && safety.checkBirthYear(data.birthYear);
+      if (ok) safety.markAgeVerified(sess.sessionHash, 'birth_year');
+      res.writeHead(ok ? 200 : 400, headers);
+      res.end(JSON.stringify({ ok, ageVerified: ok || safety.isAgeVerified(sess.sessionHash),
+        error: ok ? undefined : 'Adults 18+ only: confirm the declaration and enter a valid birth year. This is a self-declaration, not ID verification.' }));
+    });
+    return;
+  }
   if (req.method === 'POST' && urlPath === '/telegram/webhook') {
     if (!process.env.TELEGRAM_BOT_TOKEN) { res.writeHead(503, {'Content-Type':'application/json'}); res.end('{"ok":false}'); return; }
     const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
@@ -3100,7 +3230,7 @@ const server = http.createServer((req, res) => {
       online: clients.size,
       waiting: queue.length,
       rooms: (() => { const counts = Object.fromEntries(ROOMS.map((r) => [r, 0])); for (const c of clients) if (c.room in counts) counts[c.room] += 1; return counts; })(),
-      publicRooms: publicRoomsList(), telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN), metrics: metricsSnapshot(),
+      publicRooms: publicRoomsList(), safetyFlags: safety.FLAGS, telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN), metrics: metricsSnapshot(),
     });
     res.writeHead(200, {
       'Content-Type': 'application/json',
@@ -3169,6 +3299,14 @@ const server = http.createServer((req, res) => {
       res.writeHead(200,Object.assign({},SEC_HEADERS,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=3600','X-Robots-Tag':'noindex'}));res.end(req.method==='HEAD'?undefined:html);return;
     }
   }
+  if (isRead && urlPath === '/api/features/tools') {
+    perfTools.handleApi(req, res, SEC_HEADERS);
+    return;
+  }
+  if (isRead && urlPath === '/tools/' && perfTools.isFull(req.url)) {
+    sendCached(req, res, () => seoPage(urlPath, perfTools.fullPage(SEO_PAGES[urlPath])), Object.assign({}, SEC_HEADERS, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }), 'seo:/tools/?full=1');
+    return;
+  }
   if (isRead && SEO_PAGES[urlPath]) {
     sendCached(req, res, () => seoPage(urlPath, SEO_PAGES[urlPath]), Object.assign({}, SEC_HEADERS, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }), 'seo:' + urlPath);
     return;
@@ -3188,6 +3326,7 @@ const server = http.createServer((req, res) => {
   const staticFiles = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/ads.txt': ['ads.txt', 'text/plain; charset=utf-8'],
+    '/zx-consent.js': ['zx-consent.js', 'application/javascript; charset=utf-8'],
     '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
     '/icon.svg': ['icon.svg', 'image/svg+xml'],
     '/assets/hero-lounge.jpg': ['assets/hero-lounge.jpg', 'image/jpeg'],
@@ -3218,8 +3357,12 @@ const server = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ server, maxPayload: 600000 });
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
   if (clients.size >= MAX_CLIENTS) { try { ws.close(1013, 'Server busy, try again shortly'); } catch {} return; }
+  const sess = safety.sessionFromCookieHeader(req && req.headers && req.headers.cookie);
+  // No valid cookie on upgrade = no persistent session (web client fetches
+  // /api/safety/session first). Chat entry then rejects until it exists.
+  const sessionHash = sess.isNew ? null : sess.sessionHash;
   const client = {
     id: nextId++,
     ws,
@@ -3238,8 +3381,18 @@ wss.on('connection', (ws) => {
     lastFriendAt: 0,
     lastPartnerId: null,
     reconnectFrom: null,
+    sessionHash,
+    blockedSessions: safety.blockedSessions(sessionHash),
   };
+  client.strikes = safety.strikeCount(sessionHash);
   clients.add(client);
+  send(client, { type: 'safety', flags: safety.FLAGS,
+    ageVerified: safety.isAgeVerified(sessionHash), hasSession: Boolean(sessionHash) });
+  if (safety.activeBan(sessionHash)) {
+    client.banned = true;
+    send(client, { type: 'banned', message: 'You have been removed for breaking the safety rules.' });
+    try { ws.close(4003, 'Banned'); } catch {}
+  }
 
   ws.on('pong', () => { client.alive = true; });
 
@@ -3269,7 +3422,7 @@ wss.on('connection', (ws) => {
       case 'rtc_ice':
       case 'rtc_end': handleRtc(client, msg); break;
       case 'create_room': handleCreateRoom(client, msg); break;
-      case 'rooms_list': send(client, { type: 'rooms_list', rooms: publicRoomsList() }); break;
+      case 'rooms_list': send(client, { type: 'rooms_list', rooms: publicRoomsList(), publicRoomsDisabled: safety.FLAGS.publicRoomsDisabled }); break;
       case 'feed_post': handleFeedPost(client, msg); break;
       case 'feed_react': handleFeedReact(client, msg); break;
       case 'feed_comment': handleFeedComment(client, msg); break;
@@ -3277,7 +3430,7 @@ wss.on('connection', (ws) => {
       case 'game': handleGame(client, msg); break;
       case 'reconnect': handleReconnect(client, msg); break;
       case 'room_poll': handleRoomPoll(client, msg); break;
-      case 'feed_list': send(client, { type: 'feed_list', confessions, scrollx: scrollxPosts }); break;
+      case 'feed_list': send(client, { type: 'feed_list', confessions: safety.FLAGS.confessionsDisabled ? [] : confessions, confessionsDisabled: safety.FLAGS.confessionsDisabled, scrollx: scrollxPosts }); break;
       case 'friend': handleFriend(client, msg); break;
       case 'poll_get':
       case 'poll_vote': handlePoll(client, msg); break;

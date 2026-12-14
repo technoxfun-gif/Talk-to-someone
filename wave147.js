@@ -72,5 +72,13 @@ function apply(seoAdd,SEO_PAGES){
   if(d&&d.intro)d.intro=d.intro.map(function(x){return x.replace(/\d+ games/g,'1550 games').replace(/\d+ browser games/g,'1550 browser games').replace(/\d+ free tools/g,'2900 free tools')});
   const s=SEO_PAGES['/search/'];
   if(s&&!(s.extra||'').includes('zx-search-w147'))s.extra=(s.extra||'')+`<script>/*zx-search-w147*/try{IDX.push({t:'Tools — 2900 free tools',u:'/tools/'},{t:'Games — 1550 playable games',u:'/games/'},{t:'Assistants — 470 instant helpers',u:'/assistants/'},{t:'Sheep farming academy daily earning calculator',u:'/tools/#w147sfday'},{t:'Multiply by one hundred twenty four sprint game',u:'/games/#w147gtimes124'},{t:'Cash flow Polaris drill',u:'/learn/#w147lcashflowpolaris'})}catch(e){}<\/script>`;
+  /* Post-deploy stale-count cleanup (staging): exact verified counts */
+  if(t&&t.intro)t.intro=t.intro.map(function(x){return x.replace(/Twenty genuinely working tools/g,'2900 genuinely working tools').replace(/\b20 free everyday tools\b/g,'2900 free everyday tools')});
+  if(a&&a.intro)a.intro=a.intro.map(function(x){return x.replace(/Twenty instant helpers/g,'470 instant helpers').replace(/Twelve instant helpers/g,'470 instant helpers')});
+  const st=SEO_PAGES['/stories/'];
+  if(st){st.desc='Free original interactive stories where you choose the ending — 88 adventures — plus prompts, riddles and clean jokes. No login.';if(st.intro)st.intro=st.intro.map(function(x){return x.replace(/\b\d+ adventures\b/g,'88 adventures')});}
+  if(l){l.desc='Free learning hub with 759 activities: vocabulary flashcards, maths practice, typing speed, general knowledge and geography quizzes, English speaking practice. No login.';if(l.intro&&l.intro[0]&&l.intro[0].indexOf('759')<0)l.intro[0]='759 short, friendly activities for language, maths, typing and world knowledge. Learning spaces here are separate from stranger chat — just you and the exercises.';}
+  if(d&&d.extra)d.extra=d.extra.replace(/14 active communities/g,'670 interest communities');
+  if(s&&!(s.extra||'').includes('zx-search-cleanup'))s.extra=(s.extra||'')+`<script>/*zx-search-cleanup*/try{var zxKeep={'Tools — 2900 free tools':1,'Games — 1550 playable games':1,'Assistants — 470 instant helpers':1};IDX=IDX.filter(function(x){return !/^(Tools|Games|Assistants|Communities|Stories|Learn) — \d+/.test(x.t)||zxKeep[x.t]});IDX.push({t:'Communities — 670 interest communities',u:'/communities/'},{t:'Stories — 88 interactive adventures',u:'/stories/'},{t:'Learn — 759 learning activities',u:'/learn/'});if(typeof render==='function')render('');}catch(e){}<\/script>`;
 }
 module.exports={apply};
