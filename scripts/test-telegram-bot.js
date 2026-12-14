@@ -31,7 +31,7 @@ const textsTo = (uid) => sentTo(uid).map((c) => c.body.text || '').join('\n---\n
   await new Promise((r) => tg.listen(TG_PORT, r));
   const srv = spawn('node', ['server.js'], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, PORT: String(SRV_PORT), TELEGRAM_BOT_TOKEN: 'testtoken', TELEGRAM_WEBHOOK_SECRET: 'testsecret', TELEGRAM_API_BASE: `http://127.0.0.1:${TG_PORT}`, TELEGRAM_DAILY_LIMIT: '3', PUBLIC_BASE_URL: 'https://zeprox.cyou' },
+    env: { ...process.env, PORT: String(SRV_PORT), TELEGRAM_BOT_TOKEN: 'testtoken', TELEGRAM_WEBHOOK_SECRET: 'testsecret', TELEGRAM_API_BASE: `http://127.0.0.1:${TG_PORT}`, TELEGRAM_DAILY_LIMIT: '3', TELEGRAM_PROMO_INTERVAL_MS: '0', PUBLIC_BASE_URL: 'https://zeprox.cyou' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   try {
@@ -78,7 +78,12 @@ const textsTo = (uid) => sentTo(uid).map((c) => c.body.text || '').join('\n---\n
     // stop, then daily limit (limit=3 searches; user1 already searched 1)
     await hook(msg(111, '/stop'));
     assert.ok(textsTo(111).includes('चैट बंद'), 'hindi stopped msg');
+    // promo ad after chat ends: labelled, Hindi, inline URL button (tools first)
+    assert.ok(textsTo(111).includes('📣 Promo'), 'promo labelled');
+    assert.ok(textsTo(111).includes('मुफ़्त टूल्स'), 'hindi promo text');
+    assert.ok(sentTo(111).some((c) => JSON.stringify(c.body.reply_markup || {}).includes('https://zeprox.cyou/tools/')), 'promo button url');
     await hook(msg(111, '/search')); await hook(msg(111, '/stop'));
+    assert.ok(textsTo(111).includes('मुफ़्त खेल'), 'promo rotates to games');
     await hook(msg(111, '/search')); await hook(msg(111, '/stop'));
     await hook(msg(111, '/search'));
     assert.ok(textsTo(111).includes('सीमा'), 'daily limit msg');
