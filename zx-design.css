@@ -521,3 +521,27 @@ body.zx-seo .zx-hub{position:static!important;top:auto!important;z-index:auto;ba
 body.zx-home button>span:first-child{font-weight:900}
 .bg-solar-amber,.bg-mint-accent,.bg-coral-hero{color:#14121D!important}
 body.light{background:linear-gradient(160deg,#F4F6FF,#EEF1FF 55%,#E0E4FF)!important}
+
+/* ---------- Hub grid fix (Shivam tools screenshot 14 Dec) ----------
+   Root cause: #zxPerfCards/#zxHubCards was display:grid AND each
+   20-card block inside it is its own .u-grid, so blocks became outer
+   grid columns and cards squeezed to ~140px with a huge centre gap.
+   Outer wrapper is now plain block; the inner .u-grid is the only grid. */
+body.zx-seo main{max-width:1200px;margin-inline:auto}
+body.zx-seo #zxPerfCards,body.zx-seo #zxHubCards{display:block!important}
+body.zx-seo .u-grid,body.zx-seo .grid{display:grid!important;
+  grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))!important;
+  gap:20px;align-items:start;width:100%}
+body.zx-seo .u-grid>h2,body.zx-seo .u-grid>h3,body.zx-seo .grid>h2,
+body.zx-seo .grid>p{grid-column:1/-1!important}
+body.zx-seo .u-card{min-width:0;overflow:hidden;overflow-wrap:break-word;word-break:normal}
+body.zx-seo .u-card h3{overflow-wrap:break-word;word-break:normal;line-height:1.3}
+body.zx-seo .u-card input,body.zx-seo .u-card select,body.zx-seo .u-card textarea,
+body.zx-seo .u-card button{max-width:100%;box-sizing:border-box}
+body.zx-seo .u-card .u-btn{max-width:100%;white-space:normal;text-align:center}
+body.zx-seo .u-big{white-space:nowrap;font-size:clamp(24px,3vw,34px);overflow:hidden;text-overflow:ellipsis}
+body.zx-seo .u-out{overflow-wrap:break-word;word-break:normal}
+@media(max-width:640px){body.zx-seo .u-grid,body.zx-seo .grid{gap:14px}}
+body.zx-seo main,body.zx-seo section,body.zx-seo .card{width:auto;max-width:1200px}
+body.zx-seo .tile{min-width:0;overflow-wrap:break-word}
+body.zx-seo canvas{max-width:100%;height:auto}
