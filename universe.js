@@ -5,11 +5,11 @@ const CSS = `<style>
 .u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
 .u-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px}
 .u-card h3{margin:0 0 8px}.u-card input,.u-card select,.u-card textarea{width:100%;box-sizing:border-box;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:inherit}
-.u-btn{background:linear-gradient(90deg,#F0C419,#ff9d5c);color:#14121D;border:0;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
+.u-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:linear-gradient(90deg,#F0C419,#ff9d5c);color:#14121D;border:0;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}
 .u-out{font-weight:700;min-height:1.4em;word-break:break-word}.u-big{font-size:34px;font-weight:900}
 canvas.u-cv{background:rgba(0,0,0,.35);border-radius:12px;max-width:100%;touch-action:none}
 .u-cells{display:grid;gap:4px}.u-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);border-radius:8px;font-weight:800;cursor:pointer;border:0;color:inherit}
-.fav{float:right;background:none;border:0;font-size:20px;cursor:pointer;color:#F0C419}
+.fav{float:right;background:none;border:0;font-size:20px;cursor:pointer;color:#F0C419;min-width:44px;min-height:44px}
 </style>`;
 const FAV = `<script>function zxFav(el,name,href){var f=[];try{f=JSON.parse(localStorage.getItem('zx-favs')||'[]')}catch(e){}var i=f.findIndex(function(x){return x.href===href});if(i>=0){f.splice(i,1);el.textContent='☆'}else{f.push({name:name,href:href});el.textContent='★'}try{localStorage.setItem('zx-favs',JSON.stringify(f))}catch(e){}}
 document.querySelectorAll('[data-fav]').forEach(function(b){try{var f=JSON.parse(localStorage.getItem('zx-favs')||'[]');if(f.some(function(x){return x.href===b.dataset.href}))b.textContent='★'}catch(e){}b.onclick=function(){zxFav(b,b.dataset.fav,b.dataset.href)}});</script>`;

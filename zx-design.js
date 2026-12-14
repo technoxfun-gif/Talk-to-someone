@@ -1,9 +1,88 @@
-/* ZEProX design helpers — Infinity 3 Wave 2 (staging).
+/* ZEProX design helpers — Infinity 3 Wave 2/3 (staging).
    Hides section headings left empty after a search/filter hides all of
    their content (ZX3-020), and restores them when content returns.
+   Wave 3 (ZX3-029/032): injects a hamburger button into the homepage,
+   app-view and seoPage headers; below 1024px it toggles the primary nav
+   as a dropdown panel (CSS in zx-design.css). Without JS the homepage /
+   template scroll-strip nav remains as the fallback.
    Loaded with defer by the homepage and the seoPage template. */
 (function () {
   'use strict';
+  var navUid = 0;
+  function addBurger(header, nav, place) {
+    if (!header || !nav || header.querySelector('.zx-burger')) return;
+    if (!nav.id) nav.id = 'zx-primary-nav-' + (++navUid);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'zx-burger';
+    btn.setAttribute('aria-label', 'Open menu');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', nav.id);
+    btn.innerHTML = '<span aria-hidden="true">☰</span>' +
+      '<span class="zx-burger-label" aria-hidden="true">Menu</span>';
+    function setOpen(open) {
+      header.classList.toggle('zx-nav-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setOpen(!header.classList.contains('zx-nav-open'));
+    });
+    nav.addEventListener('click', function (e) {
+      // Close after choosing a destination; keep open while expanding a
+      // Connect/Explore <details> group.
+      if (e.target.closest && e.target.closest('a,button')) setOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (header.classList.contains('zx-nav-open') && !header.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && header.classList.contains('zx-nav-open')) {
+        setOpen(false); btn.focus();
+      }
+    });
+    place(btn);
+    header.classList.add('zx-burger-ready');
+  }
+  function initBurgers() {
+    var home = document.querySelector('.home-header');
+    if (home) addBurger(home, home.querySelector('.zx-nav'), function (btn) {
+      (home.firstElementChild || home).appendChild(btn);
+    });
+    var seo = document.querySelector('header.site-head');
+    if (seo) addBurger(seo, seo.querySelector('.zx-nav'), function (btn) {
+      seo.insertBefore(btn, seo.lastElementChild);
+    });
+    document.querySelectorAll('header.sticky').forEach(function (header) {
+      var nav = header.querySelector('nav');
+      if (!nav) return; // chat header: toolbar wraps, no primary nav
+      nav.classList.add('zx-app-nav');
+      addBurger(header, nav, function (btn) {
+        var inner = header.firstElementChild || header;
+        inner.insertBefore(btn, inner.children[1] || null);
+      });
+    });
+  }
+
+  function initLangSearch() {
+    document.querySelectorAll('.lang-menu').forEach(function (menu) {
+      if (menu.querySelector('.zx-lang-search')) return;
+      var input = document.createElement('input');
+      input.type = 'search'; input.className = 'zx-lang-search';
+      input.placeholder = 'Search language…';
+      input.setAttribute('aria-label', 'Search language');
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        menu.querySelectorAll('a').forEach(function (a) {
+          a.hidden = !!q && a.textContent.toLowerCase().indexOf(q) < 0 &&
+            (a.getAttribute('hreflang') || '').toLowerCase().indexOf(q) < 0;
+        });
+      });
+      input.addEventListener('click', function (e) { e.stopPropagation(); });
+      menu.insertBefore(input, menu.firstChild);
+    });
+  }
   function isVisible(el) {
     if (!el || el.hidden) return false;
     var s = window.getComputedStyle(el);
@@ -37,7 +116,8 @@
   function schedule() { clearTimeout(timer); timer = setTimeout(refreshHeadings, 60); }
   document.addEventListener('input', schedule, true);
   document.addEventListener('click', schedule, true);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
-  else schedule();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { initBurgers(); initLangSearch(); schedule(); });
+  } else { initBurgers(); initLangSearch(); schedule(); }
   window.__zxRefreshHeadings = refreshHeadings;
 })();

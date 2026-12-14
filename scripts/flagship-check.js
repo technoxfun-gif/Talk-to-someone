@@ -66,8 +66,13 @@ async function runPageJs(html) {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .filter((m) => !/ld\+json/.test(m[1]) && m[2].trim() && !m[2].trim().startsWith('{'))
     .map((m) => m[2]);
-  const js = scripts.sort((a, b) => b.length - a.length)[0] || '';
-  vm.runInContext(js, sandbox, { timeout: 2000 });
+  // Card script (longest non-depth) + Wave3 depth script (/*zx-depth*/),
+  // executed in document order so depth wrappers see the card globals.
+  const cardJs = scripts.filter((x) => !x.includes('/*zx-depth*/')).sort((a, b) => b.length - a.length)[0] || '';
+  const depthJs = scripts.filter((x) => x.includes('/*zx-depth*/'));
+  const js = cardJs;
+  vm.runInContext(cardJs, sandbox, { timeout: 2000 });
+  for (const d of depthJs) vm.runInContext(d, sandbox, { timeout: 2000 });
   for (const fn of timers.splice(0)) { try { fn(); } catch (e) { /* interval tick errors reported via handlers below if relevant */ } }
   // Invoke every onclick handler expression found in the card.
   const calls = new Set();

@@ -193,3 +193,171 @@ body.zx-seo.light .zx-chip{background:rgba(255,255,255,.9);color:var(--zx-ink);
   body.zx-seo .zx-hero{padding:26px 20px}
   body.zx-seo .card{padding:18px}
 }
+
+/* ---------- Infinity 3 Wave 3: mobile fixes (ZX3-028..033, staging) ----------
+   Hamburger panel nav on phones/tablets (button injected by zx-design.js;
+   without JS the Wave-2 scroll strip remains as fallback), 320-375px
+   header fit, 44px touch targets, consent banner clear of the sticky
+   Start CTA, sticky-header overlap, iOS input zoom. */
+html,body{overflow-x:clip}
+img,video,canvas{max-width:100%}
+.zx-burger{display:none}
+
+/* 44px touch targets (ZX3-030): buttons/summaries/chips/pills/menus.
+   Inline text links inside paragraphs are exempt by design; footer and
+   nav links get full-height targets. */
+button,summary,[role="button"]{min-height:44px;touch-action:manipulation}
+.zx-nav>a,.zx-nav>details>summary{display:inline-flex;align-items:center;min-height:44px}
+.zx-nav .zx-menu a,.zx-nav .zx-menu button{display:flex;align-items:center;min-height:44px}
+.lang-switch summary,body.zx-seo .lang-switch summary{min-height:44px}
+.lang-menu a,body.zx-seo .lang-menu a{min-height:44px}
+body.zx-seo .theme-btn{display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px}
+.chip,.pill,.moodBtn,.msg-actions button,.gift-row button,.feed-post button,
+.feed-tabs button,.seo-wrap .nav-btn,body.zx-seo .chip,body.zx-seo .zx-chip,.u-btn{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.gift-row button,#avatarChoices button,#avatarColors button{min-width:44px}
+#composer button{min-width:44px;min-height:44px}
+.lang-suggest-inner a{display:inline-flex;align-items:center;min-height:44px}
+.lang-suggest-inner button{width:44px;height:44px;flex:none}
+input[type="checkbox"],input[type="radio"]{width:24px;height:24px;flex:none}
+label:has(>input[type="checkbox"]),label:has(>input[type="radio"]){min-height:44px}
+footer a,body.zx-seo footer a{display:inline-flex;align-items:center;min-height:44px;
+  padding-inline:6px}
+body.zx-seo summary,.seo-wrap summary{display:flex;align-items:center;min-height:44px;
+  cursor:pointer}
+.msg-time{font-size:12px} /* ZX3-033 */
+
+/* Mobile sticky Start CTA: safe-area padding, above page content but
+   below the consent banner, which is offset above it (ZX3-031). */
+.zx-mobile-cta.zx-mobile-cta{z-index:40;
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+body.zx-consent-open .toast{z-index:10000;
+  bottom:calc(var(--zx-consent-h,280px) + 36px)}
+@media(max-width:1023px){
+  body.zx-consent-open .toast{bottom:calc(var(--zx-consent-h,280px) + 116px)}
+  /* iOS Safari focus zoom: form controls at 16px on phones/tablets. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,textarea{font-size:16px!important;min-height:44px}
+}
+
+@media(max-width:1023px){
+  :root{--zx-head-h:68px} /* single-row sticky header with hamburger */
+  .zx-burger{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-width:44px;min-height:44px;padding:8px 12px;border-radius:var(--zx-pill);
+    border:1px solid rgba(255,255,255,.55);background:rgba(20,18,29,.45);color:#fff;
+    font:inherit;font-weight:800;font-size:15px;cursor:pointer;flex:none;
+    backdrop-filter:blur(8px)}
+  body.zx-seo.light .zx-burger{background:#fff;color:var(--zx-ink);
+    border-color:rgba(42,52,184,.45)}
+  /* Panel nav replaces the scroll strip / hidden app nav when JS ran. */
+  header.zx-burger-ready{position:relative}
+  body.zx-seo header.site-head.zx-burger-ready{position:sticky}
+  header.sticky.zx-burger-ready{position:sticky}
+  header.zx-burger-ready .zx-nav,header.zx-burger-ready nav.zx-app-nav{display:none}
+  header.zx-burger-ready.zx-nav-open .zx-nav,
+  header.zx-burger-ready.zx-nav-open nav.zx-app-nav{
+    display:flex!important;flex-direction:column;align-items:stretch;gap:2px;
+    position:absolute;top:calc(100% + 8px);inset-inline:12px;width:auto;z-index:80;
+    max-height:calc(100dvh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:10px;border-radius:18px;background:rgba(20,18,29,.97);
+    border:1px solid rgba(255,255,255,.3);box-shadow:var(--zx-shadow)}
+  header.zx-nav-open .zx-nav>a,header.zx-nav-open .zx-nav>details>summary,
+  header.zx-nav-open nav.zx-app-nav>button{
+    display:flex;align-items:center;min-height:44px;width:100%;text-align:start;
+    padding:10px 14px;border-radius:12px;color:#fff;font-weight:700;font-size:16px}
+  header.zx-nav-open .zx-nav>details{position:static}
+  header.zx-nav-open .zx-nav .zx-menu{position:static;min-width:0;box-shadow:none;
+    border:0;background:rgba(255,255,255,.07);margin:2px 0 6px}
+  .home-header .zx-burger{margin-inline-start:2px}
+  body.zx-seo header.site-head .zx-burger{margin-inline-start:auto}
+  body.zx-seo header.site-head{flex-wrap:nowrap;padding:10px 14px;gap:10px}
+  /* No-JS fallback strip: visible thin scrollbar as scroll affordance. */
+  header:not(.zx-burger-ready) .zx-nav{scrollbar-width:thin}
+  header:not(.zx-burger-ready) .zx-nav::-webkit-scrollbar{display:block;height:4px}
+  /* App-view sticky headers: one row, actions may wrap below the logo. */
+  header.sticky>div{flex-wrap:wrap;padding-inline:14px;gap:8px}
+  header.sticky .zx-burger{margin-inline-start:auto}
+}
+
+@media(max-width:767px){
+  /* Chat header carries many toolbar buttons: unstick it on phones so it
+     cannot eat the viewport / overlap messages while chatting. */
+  #chatView header{position:static}
+  header.sticky span:has(>.onlineMirror){display:none!important}
+  .home-header{padding:12px;gap:10px}
+  .home-header>div:first-child{gap:10px;min-width:0}
+  .home-header-actions{margin-inline-start:auto;flex-wrap:wrap;gap:8px;
+    justify-content:flex-end}
+  .lang-menu,body.zx-seo .lang-menu{max-width:calc(100vw - 24px)}
+  body.zx-seo .grid{grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr))}
+  body.zx-seo table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body.zx-seo .card,body.zx-seo .tile{min-width:0;overflow-wrap:break-word}
+}
+
+@media(max-width:560px){
+  /* 320-375px: logo + hamburger on row 1; language/Inbox/Start wrap to a
+     full-width row 2 with Start flexing, so nothing overflows (ZX3-028). */
+  .home-header-actions{order:3;width:100%;justify-content:stretch}
+  .home-header-actions .zx-start{flex:1 1 auto;justify-content:center;
+    padding-inline:12px}
+  .home-header .lang-menu{left:0;right:auto}
+  .zx-logo{padding:5px 10px 5px 8px}
+  .zx-logo .zx-logo-text{font-size:20px}
+  .zx-burger-label{display:none}
+  .zx-burger{padding-inline:10px}
+  header.sticky>div{padding-inline:12px}
+  header.sticky button[data-nav="random"],header.sticky button[data-nav="inbox"],
+  #inboxBtn{padding-inline:12px}
+  #peerName,#peerStatus{overflow-wrap:anywhere}
+}
+
+/* ---------- Infinity 3 UI unification: homepage == Discover/hubs ----------
+   Shivam 14 Dec: "home or discover i need all same". Homepage now uses the
+   exact seoPage design: dark-navy gradient, flat sticky header, square-Z
+   brand, flat 7-group nav, EN/theme pills, yellow CTA, surface cards. */
+body.zx-home{margin:0;font-family:var(--zx-font);color:#fff;line-height:1.65;
+  background:radial-gradient(900px 500px at 85% -5%,rgba(92,104,255,.55),transparent 60%),
+    radial-gradient(700px 420px at -10% 30%,rgba(76,224,179,.22),transparent 55%),
+    linear-gradient(160deg,#14121D 0%,#1D1B4B 45%,#2A34B8 100%);
+  background-attachment:fixed}
+body.zx-home .bg-coral-hero,body.zx-home .bg-cobalt-stage,body.zx-home .bg-solar-amber,
+body.zx-home .bg-violet-stage,body.zx-home .seo-wrap{background:transparent!important}
+body.zx-home .arch-grid-lines{background-image:none}
+body.zx-home section{min-height:0!important}
+body.zx-home .home-header{position:sticky;top:0;z-index:50;max-width:none;width:100%;
+  padding:12px 22px;background:rgba(20,18,29,.78);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.14)}
+body.zx-home .home-header .zx-nav{background:none;border:0;border-radius:0;padding:0;backdrop-filter:none}
+body.zx-home .zx-logo{background:none;border:0;padding:0;backdrop-filter:none}
+body.zx-home #randomBtn,body.zx-home .zx-start,body.zx-home #quickLaunchForm button{
+  background:linear-gradient(135deg,var(--zx-gold),#FFB703)!important;color:var(--zx-ink)!important;
+  box-shadow:0 10px 28px rgba(240,196,25,.35);font-weight:900}
+body.zx-home #inboxBtn{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff}
+body.zx-home .bg-light-surface-container-low,body.zx-home .seo-wrap .section,
+body.zx-home .seo-wrap .cards{background:var(--zx-surface)!important;
+  border:1px solid rgba(255,255,255,.16)!important;border-radius:22px;backdrop-filter:blur(8px)}
+body.zx-home footer{background:rgba(20,18,29,.55);border-top:1px solid rgba(255,255,255,.14)}
+body.zx-home footer a{color:var(--zx-gold)!important}
+body.zx-home h1{font-size:clamp(32px,6vw,54px);line-height:1.12;font-weight:900}
+body.zx-home .msg{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+body.zx-home .msg.me{background:var(--zx-deep);border-color:var(--zx-violet)}
+body.zx-home .avatar-dot,body.zx-home .list-item .avatar{background:linear-gradient(135deg,var(--zx-gold),#FF6B35);color:var(--zx-ink)}
+/* Dropdowns: Connect was ~2x too wide; fixed sensible width, wrap labels */
+.zx-nav .zx-menu{width:260px;min-width:0;max-width:calc(100vw - 24px)}
+.zx-nav .zx-menu a,.zx-nav .zx-menu button{white-space:normal;width:100%}
+/* Language menu: searchable, rows never clipped */
+.lang-menu,body.zx-seo .lang-menu{width:280px;min-width:0;max-width:calc(100vw - 24px);
+  max-height:min(70vh,560px);overflow-y:auto}
+.lang-menu a,body.zx-seo .lang-menu a{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.zx-lang-search{position:sticky;top:0;z-index:2;width:100%;box-sizing:border-box;
+  padding:11px 14px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(20,18,29,.25);
+  font-size:16px;background:#fff;color:#14121D}
+.lang-menu a[hidden]{display:none!important}
+/* Hub cards: no dead space */
+body.zx-seo .u-card{padding:14px 16px;height:auto}
+body.zx-seo #zxHubCards,body.zx-seo #zxPerfCards{display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;align-items:start}
+body.zx-seo .zx-hub{position:sticky;top:calc(var(--zx-head-h) + 8px);z-index:30;
+  background:rgba(20,18,29,.92);padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.2)}
+@media(max-width:640px){body.zx-home .home-header{padding:10px 14px}}

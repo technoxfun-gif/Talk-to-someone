@@ -13,7 +13,9 @@
     "test": "node test-server.js",
     "test:safety": "node scripts/test-safety.js",
     "test:security": "node scripts/security-smoke.js",
-    "scan:secrets": "node scripts/secret-scan.js"
+    "scan:secrets": "node scripts/secret-scan.js",
+    "test:i18n": "node scripts/test-i18n.js",
+    "audit:i18n": "node scripts/i18n-audit.js --md"
   },
   "version": "1.0.0"
 }

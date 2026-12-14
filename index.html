@@ -7,12 +7,13 @@
 <meta name="description" content="Free anonymous chat with strangers: one click, no login, registration, email or phone number. Free gender, country, language and interest filters. 18+." />
 <link rel="canonical" href="https://zeprox.cyou/" />
 <!-- Consent gate: GTM/AdSense load only after opt-in (see /zx-consent.js) -->
+<script src="/zx-i18n.js" defer></script>
 <script src="/zx-consent.js" defer></script>
 <script>window.ttsTrack=function(e){try{if(window.__zxConsent&&window.__zxConsent.analytics){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:e});}}catch(_){}};</script>
 <meta name="google-site-verification" content="M9f0bqDjkp8okYPYZE9gB8H2bXvUvqo7A86XMx-deqA" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <meta name="author" content="ZEProX" />
-<meta name="theme-color" content="#3D4BFF" />
+<meta name="theme-color" content="#14121D" />
 <link rel="alternate" hreflang="en" href="https://zeprox.cyou/" />
 <link rel="alternate" hreflang="hi" href="https://zeprox.cyou/hi/" />
 <link rel="alternate" hreflang="es" href="https://zeprox.cyou/es/" />
@@ -63,7 +64,6 @@
 <meta name="twitter:image" content="https://zeprox.cyou/og-image.svg" />
 <meta name="twitter:image:alt" content="ZEProX free anonymous chat with strangers" />
 <link rel="preconnect" href="https://cdn.tailwindcss.com" />
-<link rel="preload" as="image" href="/assets/home-1-900.jpg" imagesrcset="/assets/home-1-480.jpg 480w, /assets/home-1-900.jpg 900w" imagesizes="(max-width: 640px) 100vw, 900px" fetchpriority="high" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -242,19 +242,15 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 <link rel="stylesheet" href="/zx-design.css?v=infinity3" />
 <script src="/zx-design.js?v=infinity3" defer></script>
 </head>
-<body class="bg-cobalt-stage text-on-cobalt-stage font-body antialiased selection:bg-solar-amber selection:text-on-solar-amber">
+<body class="zx-home bg-cobalt-stage text-on-cobalt-stage font-body antialiased selection:bg-solar-amber selection:text-on-solar-amber">
 
 <!-- ============ HOME (desktop file; mobile sticky CTA from mobile file) ============ -->
 <main id="homeView">
 <div class="min-h-screen flex flex-col">
   <section class="relative bg-coral-hero text-on-coral-hero overflow-hidden min-h-[680px] flex flex-col justify-between">
-    <img src="/assets/home-1-900.jpg" srcset="/assets/home-1-480.jpg 480w, /assets/home-1-900.jpg 900w" sizes="(max-width: 640px) 100vw, 900px" alt="3D coral red conversation lounge" width="900" height="386" class="absolute inset-0 w-full h-full object-cover object-center" decoding="async" fetchpriority="high">
-    <div class="absolute inset-0 bg-ink-dark/60"></div>
     <header class="home-header relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-xl">
-        <a href="#" data-nav="home" class="zx-logo flex items-center gap-gutter-xs shrink-0" aria-label="ZEProX home">
-          <span class="w-4 h-4 rounded-full border-2 border-on-coral-hero inline-block"></span>
-          <span class="zx-logo-text font-display text-headline-md tracking-tight">ZEProX</span>
+        <a href="#" data-nav="home" class="brand" aria-label="ZEProX home"><span class="mark">Z</span><em>ZEProX</em>
         </a>
         <nav aria-label="Primary" class="zx-nav">
           <details><summary>Connect</summary><div class="zx-menu"><button type="button" data-nav="random">💬 Random Chat</button><button type="button" data-nav="rooms">🚪 Group Rooms</button><button type="button" data-nav="confess">💭 Confessions</button><button type="button" data-nav="scrollx">📜 ScrollX</button><button type="button" data-nav="ai">🤖 AI Friend</button></div></details>
@@ -272,7 +268,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
     </header>
     <div class="lang-suggest" id="langSuggest" hidden></div>
     <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center">
-      <div class="lg:col-start-6 lg:col-span-7 flex flex-col gap-gutter-md">
+      <div class="lg:col-span-8 flex flex-col gap-gutter-md">
         <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-coral-hero text-balance">Talk to Anyone<br>In One Click</h1>
         <p class="font-body text-body-lg text-on-coral-hero max-w-md text-pretty">Free anonymous one-to-one chat. No login, no email, no phone number. Invent a quick chat name and meet a stranger worldwide.</p>
         <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
@@ -314,7 +310,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
       </div>
       <div class="relative py-gutter-xl">
         <p aria-hidden="true" class="font-display text-display-lg text-cobalt-deep select-none pointer-events-none leading-none">Zero History.<br>Pure Signal.</p>
-        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl -mt-8 sm:-mt-14">
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl mt-gutter-lg">
           <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums"><span class="onlineMirror">Live</span></span><span id="onlineStatLabel" class="font-label text-label-lg text-light-on-surface-variant">Be First Online</span></div>
           <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">0</span><span class="font-label text-label-lg text-light-on-surface-variant">Messages Stored</span></div>
           <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">100%</span><span class="font-label text-label-lg text-light-on-surface-variant">Free Filters &amp; Rooms</span></div>
@@ -329,7 +325,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
               <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
                 <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>1-on-1 Anonymous</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
                 <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Live 🌐 Translate</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
-                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>GIF Stickers &amp; Images</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>GIF Stickers (photo sharing paused)</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
                 <li class="flex items-center justify-between"><span>Safety Auto-Filter</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
               </ul>
             </div>
@@ -339,7 +335,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
             <div class="p-gutter-lg flex flex-col gap-gutter-md">
               <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-mint-accent" aria-hidden="true">graphic_eq</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Voice</h3></div>
               <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
-                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Instant Voice Notes</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Voice notes (paused for safety)</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
                 <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Country &amp; Hindi Filters</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
                 <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Karma &amp; Gifts</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
                 <li class="flex items-center justify-between"><span>One-Tap Next</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
@@ -351,8 +347,8 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
             <div class="p-gutter-lg flex flex-col gap-gutter-md">
               <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-on-cobalt-stage" aria-hidden="true">videocam</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Video</h3></div>
               <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
-                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Peer-to-Peer Video</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
-                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Consent-First Cam</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Video (paused for safety)</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
+                <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Returns with stronger safeguards</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
                 <li class="flex items-center justify-between border-b border-light-outline-variant/50 pb-gutter-xs"><span>Zero Recording</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
                 <li class="flex items-center justify-between"><span>Block &amp; Report</span><span class="material-symbols-outlined text-mint-accent text-body-lg" aria-hidden="true">check</span></li>
               </ul>
@@ -365,16 +361,14 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
   </section>
 
   <section class="relative bg-solar-amber text-on-solar-amber min-h-[540px] flex flex-col justify-between overflow-hidden">
-    <img src="/assets/home-4-900.jpg" srcset="/assets/home-4-480.jpg 480w, /assets/home-4-900.jpg 900w" sizes="(max-width: 640px) 100vw, 900px" alt="3D solar yellow audio and video studio" width="900" height="386" class="absolute inset-0 w-full h-full object-cover object-center" decoding="async" loading="lazy">
-    <div class="absolute inset-0 bg-ink-dark/60"></div>
     <div class="relative z-10 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center flex-1">
-      <div class="lg:col-start-6 lg:col-span-7 flex flex-col gap-gutter-md">
-        <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-cobalt-stage text-balance">See Voices<br>in Motion</h2>
-        <p class="font-body text-body-lg text-on-cobalt-stage max-w-md text-pretty">Start in text, send a quick voice note, or switch to live peer-to-peer video when both of you accept. Video is peer-to-peer and is not recorded by ZEProX; chat messages are not stored on our server.</p>
+      <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+        <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-cobalt-stage text-balance">Text first,<br>safety first</h2>
+        <p class="font-body text-body-lg text-on-cobalt-stage max-w-md text-pretty">Video, voice and photo sharing are currently disabled while we strengthen age assurance and moderation. Text chat, filters, rooms and AI Friend are available now; chat messages are not stored on our server.</p>
       </div>
     </div>
     <div class="relative z-10 pb-gutter-xl flex justify-center">
-      <button type="button" data-nav="random" class="px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Launch Instant Match</button>
+      <button type="button" data-nav="random" class="px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Start Text Chat</button>
     </div>
   </section>
 
@@ -428,7 +422,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 <li><a href="/chat-with-strangers/" style="color:#F0C419">Chat with strangers online</a></li>
 <li><a href="/random-chat/" style="color:#F0C419">Random chat online</a></li>
 <li><a href="/chat-without-login/" style="color:#F0C419">Random chat without login</a></li>
-<li><a href="/video-chat/" style="color:#F0C419">Free random video chat without login</a></li>
+<li><a href="/video-chat/" style="color:#F0C419">Video chat (coming later)</a></li>
 <li><a href="/india-chat/" style="color:#F0C419">Random chat website India</a></li>
 <li><a href="/hindi-chat/" style="color:#F0C419">Hindi chat online</a></li>
 <li><a href="/group-chat/" style="color:#F0C419">Free group chat without registration</a></li>
@@ -439,11 +433,6 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 <li><a href="/blog/best-anonymous-chat-sites/" style="color:#F0C419">Best anonymous chat sites compared</a></li>
 <li><a href="/text-chat-with-strangers/" style="color:#F0C419">Random text chat without registration</a></li>
 <li><a href="/meet-new-people-online/" style="color:#F0C419">Meet new people online</a></li>
-<li><a href="/safety/" style="color:#F0C419">Anonymous chat safety</a></li>
-<li><a href="/privacy/" style="color:#F0C419">Privacy</a></li>
-<li><a href="/terms/" style="color:#F0C419">Terms</a></li>
-<li><a href="/contact/" style="color:#F0C419">Contact</a></li>
-<li><a href="/about/" style="color:#F0C419">About</a></li>
 <li><a href="/bored-chat/" style="color:#F0C419">Bored? Chat with someone</a></li>
 <li><a href="/world/" style="color:#F0C419">World Explorer – chat by country</a></li><li><a href="/communities/" style="color:#F0C419">Communities by interest</a></li><li><a href="/games/" style="color:#F0C419">Games hub</a></li><li><a href="/ai/" style="color:#F0C419">AI hub</a></li><li><a href="/international-chat/" style="color:#F0C419">International chat</a></li>
 <li><a href="/community-guidelines/" style="color:#F0C419">Community guidelines</a></li>
@@ -463,7 +452,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 <section class="section dark-section" id="howSection">
     <p class="kicker">Intro ✦ Features ✦ Rooms</p>
     <h2>How anonymous stranger chat works</h2>
-    <p class="hint" style="font-size:.98rem;color:#EEF1FF">Looking for someone to talk to online? Chat with Strangers connects you one-to-one with a random person from India or anywhere in the world — free, anonymous and without registration. Create a chat name, pick who you want to meet, and start talking in seconds. Bored of a conversation? Tap Next and meet someone new. Prefer a crowd? Join the 🌍 Global Chat room or a group room for Music, Movies, Gaming, Study, Travel, Cricket, Tech or Books — or create your own public or private topic room. You can also start a free 📹 video call with your stranger, send images and animated GIF stickers, post anonymous 🤫 Confessions, scroll the 📱 ScrollX feed, or chat with our 🤖 AI Friend bot. A safety filter hides abusive words, phone numbers, emails and links automatically.</p>
+    <p class="hint" style="font-size:.98rem;color:#EEF1FF">Looking for someone to talk to online? Chat with Strangers connects you one-to-one with a random person from India or anywhere in the world — free, anonymous and without registration. Create a chat name, pick who you want to meet, and start talking in seconds. Bored of a conversation? Tap Next and meet someone new. Prefer a crowd? Join the 🌍 Global Chat room or a group room for Music, Movies, Gaming, Study, Travel, Cricket, Tech or Books — or create your own public or private topic room. Video, voice and photo sharing are currently disabled for safety. You can chat in text, use GIF stickers, join private invite rooms, or chat with our 🤖 AI Friend bot. A safety filter hides abusive words, phone numbers, emails and links automatically.</p>
     <h2>Why people chat with strangers here</h2>
     <p class="hint" style="font-size:.98rem;color:#EEF1FF">No login, no email, no phone number and no personal information. Free Male/Female, country and language filters, interest matching, an Inbox for your chats, friends, gifts and Karma — everything other random chat sites charge for is free here. Your messages are never stored, and Block and Report keep rude people away.</p>
   </section>
@@ -472,7 +461,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
     <p class="hint" style="font-size:.98rem;color:#EEF1FF">Omegle shut down, but random chat lives on. Chat with Strangers is a free Omegle alternative and Chatroulette alternative for text chat: anonymous one-to-one matching, free Male/Female, country and language filters, interest matching, group rooms, gifts and Karma — with no login, no email and no phone number. Unlike Emerald Chat and Shagle, every filter here is free.</p>
   </section>
   <section class="section">
-    <h2>📹 Video chat with strangers — free, no login</h2>
+    <h2>📹 Video chat — coming later</h2>
     <p class="hint" style="font-size:.98rem;color:#EEF1FF">Want face-to-face random video chat? Connect one-to-one in text first, then tap 📹 Video. If the stranger accepts and both of you allow camera and microphone, your free video call starts peer-to-peer — the call is not recorded by ZEProX and chat messages are not stored on our server. Not comfortable on camera? Send a 🎤 voice message, an image, a GIF sticker or an emoji instead, and tap Next anytime for someone new.</p>
     <h2>🇮🇳 Random chat India — Hindi chat with strangers</h2>
     <p class="hint" style="font-size:.98rem;color:#EEF1FF">Chat with strangers in India or anywhere in the world. Pick India in the country filter and Hindi in the language filter for Hindi chat, or choose Tamil, Telugu, Bengali, Marathi, Urdu and many more languages. Talking to someone in another language? Tap 🌐 Translate under their message to read it in English.</p>
@@ -513,7 +502,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 
 </div>
 <!-- Mobile sticky CTA (mobile file) -->
-<div class="fixed inset-x-0 bottom-0 p-gutter-md bg-violet-stage border-t border-light-outline-variant z-30 lg:hidden">
+<div class="zx-mobile-cta fixed inset-x-0 bottom-0 p-gutter-md bg-violet-stage border-t border-light-outline-variant z-30 lg:hidden">
   <button type="button" data-nav="random" class="w-full py-gutter-sm px-gutter-lg rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg flex items-center justify-center gap-gutter-xs">
     <span class="material-symbols-outlined text-title-md" aria-hidden="true">bolt</span><span>Start Random Chat</span>
   </button>
@@ -548,8 +537,6 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
       <p class="font-body text-body-lg text-light-on-surface-variant mt-gutter-sm text-pretty">Invent any chat name, pick who you want to meet, and filter by country, language, or interests. If no exact match is waiting, we connect you with anyone online.</p>
     </div>
     <div class="relative rounded-lg overflow-hidden border border-light-outline-variant bg-coral-hero min-h-[260px] flex flex-col justify-end p-gutter-lg">
-      <img src="/assets/home-1-900.jpg" srcset="/assets/home-1-480.jpg 480w, /assets/home-1-900.jpg 900w" sizes="(max-width: 640px) 100vw, 900px" alt="3D conversation lounge" width="900" height="386" class="absolute inset-0 w-full h-full object-cover" decoding="async" loading="lazy">
-      <div class="absolute inset-0 bg-ink-dark/60"></div>
       <div class="relative z-10 flex flex-col gap-gutter-xs">
         <span class="font-label text-label-sm text-on-coral-hero uppercase">PRIVACY GUARANTEE</span>
         <p class="font-body text-body-md text-on-coral-hero text-pretty">Adults <bdi>18+</bdi> only. Chat messages are not stored on our server; block, ban and report safety records are kept so they survive reconnects. Preferences and your privacy choice are saved on this device, and analytics/ads load only with your consent. Block &amp; Report + automatic safety filter active.</p>
@@ -1025,6 +1012,7 @@ $('startBtn').addEventListener('click',function(){
 });
 
 /* chat helpers */
+function zxT(k,v,f){try{return window.ZXI18N?ZXI18N.tt(k,v):f}catch(e){return f}}
 function sysMsg(text){var d=document.createElement('div');d.className='sys';d.textContent=text;$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
 function addTranslateBtn(box,text){
   if(!text||!String(text).trim())return;
@@ -1075,7 +1063,7 @@ function searchingUI(note){
   $('videoBtn').disabled=true;$('imageBtn').disabled=true;$('gifBtn').disabled=true;$('emojiBtn').disabled=true;$('voiceBtn').disabled=true;$('emojiRow').classList.remove('show');$('stickerRow').classList.remove('show');endVideo(false);
   $('nextBtn').classList.add('hidden');$('stopBtn').textContent='Stop';$('voiceRoomBtn').classList.add('hidden');$('privateInviteBtn').classList.add('hidden');leaveVoiceRoom(false);
   if(note)sysMsg(note);
-  sysMsg('If no stranger is active, Milo AI will connect automatically in 60 seconds.');
+  sysMsg(zxT('aiFallback',null,'If no stranger is active, Milo AI will connect automatically in 60 seconds.'));
   var oldIce=$('iceBtn');if(oldIce)oldIce.remove();var ice=document.createElement('button');ice.type='button';ice.className='nav-btn';ice.id='iceBtn';ice.textContent='🎲 Waiting-room icebreaker';ice.addEventListener('click',function(){var qs=['Two truths and a lie: guess mine when we connect!','What food from your country must I try?','Teach me one word in your language.','What song is stuck in your head today?','Beach, mountains or city — and why?','What is a small thing that made you smile today?'];sysMsg('🎲 Icebreaker ready: '+qs[Math.floor(Math.random()*qs.length)]+' (copy it when your stranger connects)');});$('msgs').insertBefore(ice,$('typing'));
   var oldMb=$('miloNowBtn');if(oldMb)oldMb.remove();var mb=document.createElement('button');mb.type='button';mb.className='nav-btn';mb.id='miloNowBtn';mb.textContent='🤖 Chat with Milo AI now (auto in 60s)';mb.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb,$('typing'));scrollMsgs();startMiloCountdown();
 }
@@ -1092,7 +1080,7 @@ function startSearch(){
   if(want!=='Anyone')bits.push(want);
   if($('country').value!=='Anywhere')bits.push($('country').value);
   if($('language').value!=='Any language')bits.push($('language').value);
-  searchingUI(bits.length?'Looking for someone… Filters on: '+bits.join(' · ')+'. If no match in 10 seconds, we connect you with anyone waiting.':'Looking for someone to chat with…');
+  searchingUI(bits.length?zxT('searchingFilters',{filters:bits.join(' · ')},'Looking for someone… Filters on: '+bits.join(' · ')+'. If no match in 10 seconds, we connect you with anyone waiting.'):zxT('searching',null,'Looking for someone to chat with…'));
   if(socket&&socket.readyState===WebSocket.OPEN){joinQueue();return}
   if(socket&&socket.readyState===WebSocket.CONNECTING){joinPending=true;return}
   var url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
@@ -1104,7 +1092,7 @@ function startSearch(){
   socket.addEventListener('error',function(){});
 }
 function handle(msg){
-  if(msg.type==='waiting'){if(state==='connected')searchingUI('Looking for someone new…');if(typeof msg.online==='number')sysMsg('🌍 '+msg.online+(msg.online===1?' person online now':' people online now')+' · '+msg.waiting+' waiting (including you). Filters widen after 10s; Milo AI joins at 60s if nobody is free.');return}
+  if(msg.type==='waiting'){if(state==='connected')searchingUI(zxT('searchingNew',null,'Looking for someone new…'));if(typeof msg.online==='number')sysMsg(zxT('waitingOnline',{online:msg.online,waiting:msg.waiting},'🌍 '+msg.online+' online now · '+msg.waiting+' waiting (including you). Filters widen after 10s; Milo AI joins at 60s if nobody is free.'));return}
   if(msg.type==='paired'&&msg.peer&&state==='searching'){ttsTrack('match_found');
     clearTimeout(miloFallbackTimer);state='connected';currentRoom=null;clearMsgs();var radarEl2=$('searchRadar');if(radarEl2)radarEl2.style.display='none';var fb2=$('miloFallbackBtn');if(fb2)fb2.style.display='none';var hb2=$('miloChatBtn');if(hb2)hb2.style.display='none';currentPeer=msg.peer.username;inbox.unshift({name:msg.peer.username,gender:msg.peer.gender,msgs:[],time:Date.now()});updateBadge();
     $('peerAvatar').textContent=msg.peer.avatar||msg.peer.username.charAt(0).toUpperCase();$('peerAvatar').style.background=msg.peer.avatarColor||'#D9342E';
@@ -1114,24 +1102,24 @@ function handle(msg){
     $('blockBtn').disabled=false;$('reportBtn').disabled=false;$('friendBtn').disabled=false;$('giftBtn').disabled=false;$('videoBtn').disabled=safetyFlags.videoDisabled;$('imageBtn').disabled=safetyFlags.photoDisabled;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=safetyFlags.voiceDisabled;
     $('nextBtn').classList.remove('hidden');
     var shared=(msg.sharedInterests||[]).join(', ');
-    sysMsg((shared?'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!':'Connected with '+msg.peer.username+'. Say hi!')+' If stranger stays inactive for 60 seconds, Milo AI will connect automatically.');
+    sysMsg((shared?zxT('connectedShared',{name:msg.peer.username,shared:shared},'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!'):zxT('connected',{name:msg.peer.username},'Connected with '+msg.peer.username+'. Say hi!'))+' '+zxT('aiFallback',null,'If stranger stays inactive for 60 seconds, Milo AI will connect automatically.'));
     startMiloCountdown();
     $('msgInput').focus();refreshOnline();return;
   }
   if(msg.type==='message'&&state==='connected'){stopMiloCountdown();setTyping(false);addMsg(String(msg.text||''),'them',msg.id,msg.replyTo);recordMsg('them',String(msg.text||''));return}
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
-  if(msg.type==='partner_left'){if(state==='connected'||state==='searching'){searchingUI('Stranger left the chat. Looking for someone new…');if(msg.canReconnect)showReconnectButton()}return}
+  if(msg.type==='partner_left'){if(state==='connected'||state==='searching'){searchingUI(zxT('partnerLeft',null,'Stranger left the chat. Looking for someone new…'));if(msg.canReconnect)showReconnectButton()}return}
   if(msg.type==='gift'){var icons={Rose:'🌹',Coffee:'☕',Star:'⭐',Heart:'❤️'};sysMsg((icons[msg.gift]||'🎁')+' Stranger sent you a '+msg.gift+'!');karma+=5;$('karma').textContent=karma;recordMsg('them','🎁 '+msg.gift);return}
-  if(msg.type==='room_joined'){state='room';var radarEl3=$('searchRadar');if(radarEl3)radarEl3.style.display='none';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+(msg.members===1?' person here':' people here');if(msg.members<=1)sysMsg('You are first here. Say hello to start the room, invite a friend with the room link, or try Random Chat for a one-to-one match while you wait.');$('voiceRoomBtn').classList.remove('hidden');if(privateInviteCode)$('privateInviteBtn').classList.remove('hidden');$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=safetyFlags.photoDisabled;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=safetyFlags.voiceDisabled;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
+  if(msg.type==='room_joined'){state='room';var radarEl3=$('searchRadar');if(radarEl3)radarEl3.style.display='none';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=zxT(msg.members===1?'personHere':'peopleHere',{count:msg.members},msg.members+(msg.members===1?' person here':' people here'));if(msg.members<=1)sysMsg(zxT('firstHere',null,'You are first here. Say hello to start the room, invite a friend with the room link, or try Random Chat for a one-to-one match while you wait.'));$('voiceRoomBtn').classList.remove('hidden');if(privateInviteCode)$('privateInviteBtn').classList.remove('hidden');$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder=zxT('roomPlaceholder',null,'Message the room…');$('imageBtn').disabled=safetyFlags.photoDisabled;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=safetyFlags.voiceDisabled;$('nextBtn').classList.add('hidden');$('stopBtn').textContent=zxT('leaveRoom',null,'Leave room');sysMsg(zxT('joinedRoom',{room:(msg.name||msg.room)},'You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.'));return}
   if(msg.type==='room_message'&&state==='room'){addRoomMsg((msg.avatar?msg.avatar+' ':'')+msg.from,msg.text,msg.id,msg.replyTo);return}
   if(msg.type==='room_system'&&state==='room'){sysMsg(msg.text);$('peerStatus').textContent=msg.members+(msg.members===1?' person here':' people here');return}
   if(msg.type==='image'&&(state==='connected'||state==='room')){addImageMsg(msg.data,'them',msg.from);return}
   if(msg.type==='sticker'&&(state==='connected'||state==='room')){addStickerMsg(msg.sticker,'them',msg.from);return}
   if(msg.type==='voice'&&(state==='connected'||state==='room')){addVoiceMsg(msg.data,'them',msg.from);return}
-  if(msg.type==='rtc_offer'&&state==='connected'){pendingOffer=msg.sdp;sysMsg('📹 Stranger wants a video call.');var vb=document.createElement('button');vb.type='button';vb.className='nav-btn';vb.textContent='Accept video call';vb.addEventListener('click',function(){vb.remove();acceptVideo()});$('msgs').insertBefore(vb,$('typing'));scrollMsgs();return}
+  if(msg.type==='rtc_offer'&&state==='connected'){pendingOffer=msg.sdp;sysMsg(zxT('videoWants',null,'📹 Stranger wants a video call.'));var vb=document.createElement('button');vb.type='button';vb.className='nav-btn';vb.textContent=zxT('acceptVideo',null,'Accept video call');vb.addEventListener('click',function(){vb.remove();acceptVideo()});$('msgs').insertBefore(vb,$('typing'));scrollMsgs();return}
   if(msg.type==='rtc_answer'&&pc){pc.setRemoteDescription(new RTCSessionDescription(msg.sdp)).catch(function(){});return}
   if(msg.type==='rtc_ice'&&pc&&msg.candidate){pc.addIceCandidate(new RTCIceCandidate(msg.candidate)).catch(function(){});return}
-  if(msg.type==='rtc_end'){endVideo(false);sysMsg('Video call ended.');return}
+  if(msg.type==='rtc_end'){endVideo(false);sysMsg(zxT('videoEnded',null,'Video call ended.'));return}
   if(msg.type==='warning'){toast(msg.message);sysMsg('⚠️ '+msg.message);return}
   if(msg.type==='banned'){endVideo(false);endChat(msg.message||'You have been removed.');return}
   if(msg.type==='room_created'){toast(msg.private?'🔒 Private room created. Code: '+msg.code:'Room created: '+msg.name);if(msg.private){privateInviteCode=msg.code;$('privateInviteBtn').classList.remove('hidden');sysMsg('Private room ready. Tap Copy Invite Link to invite friends. Code: '+msg.code)}return}
@@ -1185,14 +1173,14 @@ $('msgInput').addEventListener('input',function(){
   send({type:'typing',isTyping:true});
   clearTimeout(typingTimer);typingTimer=setTimeout(function(){send({type:'typing',isTyping:false})},1500);
 });
-$('nextBtn').addEventListener('click',function(){endVideo(true);if(send({type:'next'})){searchingUI('Looking for someone new…');showReconnectButton()}});
+$('nextBtn').addEventListener('click',function(){endVideo(true);if(send({type:'next'})){searchingUI(zxT('searchingNew',null,'Looking for someone new…'));showReconnectButton()}});
 $('stopBtn').addEventListener('click',function(){endVideo(true);if(state==='room'){send({type:'leave_room'});currentRoom=null;endChat('Left the room.')}else{send({type:'stop'});endChat('Chat ended.')}});
-$('blockBtn').addEventListener('click',function(){if(send({type:'block'})){toast('Blocked. Finding someone new…');searchingUI('Looking for someone new…')}});
+$('blockBtn').addEventListener('click',function(){if(send({type:'block'})){toast(zxT('blockedFinding',null,'Blocked. Finding someone new…'));searchingUI(zxT('searchingNew',null,'Looking for someone new…'))}});
 $('reportBtn').addEventListener('click',function(){
- sysMsg('Why are you reporting this stranger?');
- [['spam','🚫 Spam'],['abuse','🤬 Abuse'],['fake','🎭 Fake profile'],['unsafe','⚠️ Unsafe content'],['other','Other']].forEach(function(pair){
+ sysMsg(zxT('whyReport',null,'Why are you reporting this stranger?'));
+ [['spam',zxT('reasonSpam',null,'🚫 Spam')],['abuse',zxT('reasonAbuse',null,'🤬 Abuse')],['fake',zxT('reasonFake',null,'🎭 Fake profile')],['unsafe',zxT('reasonUnsafe',null,'⚠️ Unsafe content')],['other',zxT('reasonOther',null,'Other')]].forEach(function(pair){
   var b=document.createElement('button');b.type='button';b.className='nav-btn';b.textContent=pair[1];
-  b.addEventListener('click',function(){if(send({type:'report',reason:pair[0]})){toast('Reported ('+pair[1]+') and blocked. Finding someone new…');searchingUI('Looking for someone new…')}});
+  b.addEventListener('click',function(){if(send({type:'report',reason:pair[0]})){toast(zxT('reportedBlocked',{reason:pair[1]},'Reported ('+pair[1]+') and blocked. Finding someone new…'));searchingUI(zxT('searchingNew',null,'Looking for someone new…'))}});
   $('msgs').insertBefore(b,$('typing'));
  });scrollMsgs();
 });
@@ -1204,7 +1192,7 @@ function ensureSocket(cb){
   if(socket&&socket.readyState===WebSocket.OPEN){cb();return}
   if(socket&&socket.readyState===WebSocket.CONNECTING){var iv=setInterval(function(){if(socket&&socket.readyState===WebSocket.OPEN){clearInterval(iv);cb()}},200);return}
   var url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
-  try{socket=new WebSocket(url)}catch(e){toast('Could not connect.');return}
+  try{socket=new WebSocket(url)}catch(e){toast(zxT('couldNotConnect',null,'Could not connect.'));return}
   socket.addEventListener('open',cb);
   socket.addEventListener('message',function(ev){var msg;try{msg=JSON.parse(ev.data)}catch(e){return}handle(msg)});
   socket.addEventListener('close',function(){socket=null;if(state==='searching'||state==='connected'||state==='room')endChat('Connection lost.')});
@@ -1219,7 +1207,7 @@ function joinRoom(room,code,name){
 }
 function requireProfile(action){
   if(profile){action();return}
-  pendingAction=action;show(setupView);$('username').focus();toast('Create your chat name first');
+  pendingAction=action;show(setupView);$('username').focus();toast(zxT('createNameFirst',null,'Create your chat name first'));
 }
 function renderRooms(){
   var box=$('roomsList');if(!box)return;box.innerHTML='';
@@ -1232,7 +1220,7 @@ function renderRooms(){
     var pv=document.createElement('div');pv.className='pv';pv.textContent=(roomCounts[room]||0)+((roomCounts[room]||0)===1?' person here now':' people here now');
     grow.appendChild(nm);grow.appendChild(pv);b.appendChild(av);b.appendChild(grow);
     b.addEventListener('click',function(){
-      if(!profile){pendingRoom={room:room};show(setupView);$('username').focus();toast('Create your chat name first')}
+      if(!profile){pendingRoom={room:room};show(setupView);$('username').focus();toast(zxT('createNameFirst',null,'Create your chat name first'))}
       else{show(chatView);joinRoom(room)}
     });
     box.appendChild(b);
@@ -1370,7 +1358,7 @@ $('voiceBtn').addEventListener('click',function(){
         var data=String(reader.result||'');
         if(data.length>400000){toast('Voice message too large. Record a shorter one.');return}
         if(send({type:'voice',data:data,duration:seconds}))addVoiceMsg(data,'me');
-        else toast('Not connected yet.');
+        else toast(zxT('notConnected',null,'Not connected yet.'));
       };
       reader.onerror=function(){toast('Could not read the voice message.')};
       reader.readAsDataURL(blob);
@@ -1400,7 +1388,7 @@ $('imageFile').addEventListener('change',function(){
     while(data.length>240000&&quality>0.35){quality-=0.12;data=canvas.toDataURL('image/jpeg',quality)}
     if(data.length>250000){toast('Image too large. Try a smaller image.');return}
     if(send({type:'image',data:data}))addImageMsg(data,'me');
-    else toast('Not connected yet.');
+    else toast(zxT('notConnected',null,'Not connected yet.'));
   };
   img.onerror=function(){URL.revokeObjectURL(url);toast('Could not read that image.')};
   img.src=url;
@@ -1437,7 +1425,7 @@ $('videoBtn').addEventListener('click',function(){
     return pc.setLocalDescription(offer);
   }).then(function(){
     send({type:'rtc_offer',sdp:pc.localDescription});
-    ttsTrack('video_start');sysMsg('📹 Calling stranger… they must accept and allow camera.');
+    ttsTrack('video_start');sysMsg(zxT('calling',null,'📹 Calling stranger… they must accept and allow camera.'));
   }).catch(function(){toast('Camera/mic permission denied.');endVideo(false)});
 });
 function acceptVideo(){
@@ -1448,7 +1436,7 @@ function acceptVideo(){
     return pc.setRemoteDescription(new RTCSessionDescription(offer));
   }).then(function(){return pc.createAnswer()})
   .then(function(answer){return pc.setLocalDescription(answer)})
-  .then(function(){send({type:'rtc_answer',sdp:pc.localDescription});ttsTrack('video_start');sysMsg('📹 Video call connected.')})
+  .then(function(){send({type:'rtc_answer',sdp:pc.localDescription});ttsTrack('video_start');sysMsg(zxT('videoConnected',null,'📹 Video call connected.'))})
   .catch(function(){toast('Camera/mic permission denied.');endVideo(true)});
 }
 $('endVideoBtn').addEventListener('click',function(){endVideo(true);sysMsg('You ended the video call.')});
@@ -1471,7 +1459,7 @@ $('joinCodeBtn').addEventListener('click',function(){
 
 /* ---- Confessions + ScrollX feed ---- */
 function openFeed(kind){
-  if(kind==='confession'&&safetyFlags.confessionsDisabled){toast('Confessions are temporarily disabled for safety review.');kind='scrollx'}
+  if(kind==='confession'&&safetyFlags.confessionsDisabled){toast(zxT('confessionsDisabled',null,'Confessions are temporarily disabled for safety review.'));kind='scrollx'}
   feedKind=kind;
   $('feedTitle').textContent=kind==='confession'?'🤫 Anonymous Confessions':'📱 ScrollX Feed';
   $('tabConfess').setAttribute('aria-pressed',String(kind==='confession'));
@@ -1509,7 +1497,7 @@ $('tabConfess').addEventListener('click',function(){openFeed('confession')});
 $('tabScrollx').addEventListener('click',function(){openFeed('scrollx')});
 $('feedBack').addEventListener('click',function(){show(homeView)});
 $('feedPostBtn').addEventListener('click',function(){
-  var text=$('feedInput').value.trim();if(!text){toast('Write something first.');return}
+  var text=$('feedInput').value.trim();if(!text){toast(zxT('writeFirst',null,'Write something first.'));return}
   ensureSocket(function(){
     if(send({type:'feed_post',kind:feedKind,text:text})){$('feedInput').value='';toast('Posted anonymously ✅')}
   });
@@ -1621,7 +1609,7 @@ function connectMiloFallback(){
   aiStarted=true;
   updateAiCharUI();aiAdd('No active stranger right now, so I connected you with me — '+aiChar+' 🤖, your AI Friend bot character. I’m a bot, not a real person. How are you today?','them');
   $('aiInput').focus();
-  toast('Connected with '+aiChar+' • AI Friend (bot)');
+  toast(zxT('aiConnected',{name:aiChar},'Connected with '+aiChar+' • AI Friend (bot)'));
 }
 $('miloFallbackBtn').addEventListener('click',connectMiloFallback);
 $('miloChatBtn').addEventListener('click',function(){if(state==='searching'||state==='connected')connectMiloFallback();else $('aiBtn').click()});
@@ -1713,7 +1701,7 @@ function handleGameMsg(msg){
  if(msg.game==='rps'&&msg.action==='choice'){gameState.rpsTheirs=msg.choice;checkRps()}
 }
 $('gamesBtn').addEventListener('click',function(){
- if(state!=='connected'){toast('Connect with a stranger first');return}
+ if(state!=='connected'){toast(zxT('connectFirst',null,'Connect with a stranger first'));return}
  var d=gamePanel('🎮 Choose a mini game');
  var b1=document.createElement('button');b1.type='button';b1.className='nav-btn';b1.textContent='❌⭕ Tic-Tac-Toe';
  b1.addEventListener('click',function(){send({type:'game',game:'ttt',action:'invite'});sysMsg('Tic-Tac-Toe invite sent. Waiting for stranger…')});
@@ -2318,7 +2306,7 @@ sr:{start:'Покрени насумични чет',next:'Следећи',stop:
 bg:{start:'Започни случаен чат',next:'Следващ',stop:'Спри',block:'Блокирай',report:'Докладвай',send:'Изпрати',male:'Мъж',female:'Жена',priv:'Лично',ph:'Напишете съобщение…'},
 lt:{start:'Pradėti atsitiktinį pokalbį',next:'Kitas',stop:'Sustabdyti',block:'Blokuoti',report:'Pranešti',send:'Siųsti',male:'Vyras',female:'Moteris',priv:'Privatu',ph:'Rašykite žinutę…'},
 sw:{start:'Anza gumzo la nasibu',next:'Inayofuata',stop:'Simamisha',block:'Zuia',report:'Ripoti',send:'Tuma',male:'Mwanaume',female:'Mwanamke',priv:'Faragha',ph:'Andika ujumbe…'}};
-var d=D[L];document.documentElement.lang=L;document.documentElement.dir=(L==='ur'||L==='ar'||L==='ps'||L==='ku')?'rtl':'ltr';if(!d)return;
+var d=D[L];document.documentElement.lang=L;document.documentElement.dir=(L==='ur'||L==='ar'||L==='ps')?'rtl':'ltr';if(!d)return;
 function setText(el,t){if(!el)return;var spans=el.querySelectorAll('span');for(var i=0;i<spans.length;i++){if(spans[i].textContent.trim()&&!spans[i].classList.contains('material-symbols-outlined')){spans[i].textContent=t;return}}el.textContent=t}
 document.querySelectorAll('button').forEach(function(b){var tx=b.textContent.trim();if(tx.indexOf('Start Random Chat')>=0)setText(b,d.start)});
 setText(document.getElementById('nextBtn'),d.next);setText(document.getElementById('stopBtn'),d.stop);

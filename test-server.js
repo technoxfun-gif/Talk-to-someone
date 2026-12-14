@@ -393,6 +393,29 @@ async function main() {
     assert.ok(health2.metrics && health2.metrics.resetsOnRestart === true);
     console.log('ok - aggregate metrics (privacy-safe, noindex)');
 
+    // Streaming geo search (Infinity3 W3T6): totals pinned to shipped dataset.
+    const geo = async (qs) => (await fetch(`http://127.0.0.1:${PORT}/api/geo?${qs}`)).json();
+    const gDelhi = await geo('q=delhi&limit=5');
+    assert.strictEqual(gDelhi.total, 8);
+    assert.strictEqual(gDelhi.records, 172394);
+    assert.strictEqual(gDelhi.results[0].name, 'Delhi');
+    assert.strictEqual(gDelhi.results[0].country, 'IN');
+    const gDelhiPage2 = await geo('q=delhi&limit=5&page=1');
+    assert.strictEqual(gDelhiPage2.results.length, 3);
+    const gIn = await geo('cc=IN&limit=5'); // 7245, not 7598 (admin1 "IN"=Indiana must not match)
+    assert.strictEqual(gIn.total, 7245);
+    assert.strictEqual(gIn.results[0].name, 'Mumbai');
+    const gSao = await geo('q=sao&limit=3'); // diacritic-insensitive
+    assert.strictEqual(gSao.total, 497);
+    assert.strictEqual(gSao.results[0].name, 'São Paulo');
+    const gNone = await geo('q=xyzqq&limit=5');
+    assert.strictEqual(gNone.total, 0);
+    assert.deepStrictEqual(gNone.results, []);
+    const worldRes = await fetch(`http://127.0.0.1:${PORT}/world/`);
+    assert.strictEqual(worldRes.status, 200);
+    assert.ok((await worldRes.text()).includes('geoQ'));
+    console.log('ok - streaming geo search + /world/');
+
     console.log('\nAll chat server tests passed.');
   } finally {
     server.kill('SIGTERM');

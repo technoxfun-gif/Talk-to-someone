@@ -411,10 +411,13 @@ function register(seoAdd, SEO_PAGES) {
       }
       // Point the favourite star at this flagship page, not the hub anchor.
       const cardHtml = card.html.replace(/data-href="[^"]*"/g, 'data-href="' + path + '"');
+      // Wave3 Task3 depth: structured lesson/SRS (learn) and
+      // levels/difficulty/save/sound (5 games); '' for everything else.
+      const depth = require('./flagship-depth').extraFor(hub.key, item);
       const extra = CSS + '<div class="u-grid fx-grid">' + cardHtml + '</div>'
         + '<p><small>Same working ' + (hub.key === 'games' ? 'game' : hub.key === 'learn' ? 'activity' : 'tool')
         + ' as on the <a href="' + hub.path + '">' + hub.label.toLowerCase() + '</a> hub — this page just gives it room to breathe, with instructions and examples.</small></p>'
-        + '<script>\n' + ext.js + '\n</script>';
+        + '<script>\n' + ext.js + '\n</script>' + depth;
       seoAdd(path, {
         title: item.title,
         desc: item.desc,

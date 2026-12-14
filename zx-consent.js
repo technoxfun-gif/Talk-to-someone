@@ -19,6 +19,18 @@
   };
   var lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
   var t = STR[lang] || STR.en;
+  /* Infinity3 W3: central dictionary (zx-i18n.js, loaded before this file)
+     supplies consent strings for the top-10 languages; local STR above
+     remains the fallback if it fails to load. Logic/keys unchanged. */
+  try {
+    if (window.ZXI18N && window.ZXI18N.STR[lang]) {
+      var z = function (k) { return window.ZXI18N.t(lang, k); };
+      t = { title: z('privacyTitle'), body: z('privacyBody'), accept: z('acceptAll'),
+        reject: z('rejectAll'), custom: z('customize'), save: z('saveChoices'),
+        analytics: 'Analytics', ads: 'Ads', privacy: z('privacyPolicy'),
+        settings: z('privacyChoices') };
+    }
+  } catch (e) { /* keep local fallback */ }
 
   function readChoice() {
     try {
@@ -78,19 +90,23 @@
     if (banner) return banner;
     var style = document.createElement('style');
     style.textContent =
-      '#zx-consent{position:fixed;inset-inline:12px;bottom:12px;z-index:9999;max-width:640px;margin:0 auto;background:#14121D;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.5);font:400 15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Nirmala UI",sans-serif}' +
+      '#zx-consent{position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:640px;max-height:calc(100dvh - 32px);overflow-y:auto;margin:0 auto;background:#14121D;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:18px;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.5);font:400 15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Nirmala UI",sans-serif}' +
+      /* ZX3-031: on phones the banner sits above the sticky Start CTA bar
+         (CTA ~76px + safe area) instead of covering it. */
+      '@media(max-width:1023px){#zx-consent.zx-above-cta{bottom:calc(92px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 116px)}}' +
       '#zx-consent h2{margin:0 0 8px;font-size:18px}#zx-consent p{margin:0 0 14px;color:#E6E9FF}' +
       '#zx-consent a{color:#F0C419}.zx-consent-btns{display:flex;flex-wrap:wrap;gap:10px}' +
-      '#zx-consent button{cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:800;font-size:15px;border:2px solid #F0C419;background:#F0C419;color:#14121D}' +
+      '#zx-consent button{cursor:pointer;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;font-size:15px;border:2px solid #F0C419;background:#F0C419;color:#14121D}' +
       '#zx-consent button.zx-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}' +
       '#zx-consent button:focus-visible{outline:3px solid #4CE0B3;outline-offset:2px}' +
       '#zx-consent-custom{display:none;margin:0 0 14px;gap:18px;flex-wrap:wrap}' +
-      '#zx-consent-custom.open{display:flex}#zx-consent-custom label{display:inline-flex;gap:8px;align-items:center;font-weight:700;cursor:pointer}' +
-      '#zx-consent-custom input{width:20px;height:20px;accent-color:#F0C419}';
+      '#zx-consent-custom.open{display:flex}#zx-consent-custom label{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-weight:700;cursor:pointer}' +
+      '#zx-consent-custom input{width:24px;height:24px;accent-color:#F0C419}';
     document.head.appendChild(style);
 
     banner = document.createElement('section');
     banner.id = 'zx-consent';
+    if (document.querySelector('.zx-mobile-cta')) banner.classList.add('zx-above-cta');
     banner.setAttribute('role', 'region');
     banner.setAttribute('aria-label', t.title);
     banner.hidden = true;
@@ -123,7 +139,7 @@
     function save(c) {
       var revokeLoaded = (loaded.analytics && !c.analytics) || (loaded.ads && !c.ads);
       storeChoice(c);
-      banner.hidden = true;
+      setBannerVisible(false);
       if (revokeLoaded) { location.reload(); return; } /* unload already-loaded Google scripts */
       applyChoice(c);
     }
@@ -145,12 +161,30 @@
     return banner;
   }
 
+  /* ZX3-031: while the banner is open, mark the body and publish its
+     height so the toast can sit above it instead of underneath. */
+  function setBannerVisible(show) {
+    var b = buildBanner();
+    b.hidden = !show;
+    document.body.classList.toggle('zx-consent-open', !!show);
+    if (show) {
+      var measure = function () {
+        document.documentElement.style.setProperty('--zx-consent-h', b.offsetHeight + 'px');
+      };
+      measure();
+      if (window.requestAnimationFrame) requestAnimationFrame(measure);
+    }
+  }
+  window.addEventListener('resize', function () {
+    if (banner && !banner.hidden) setBannerVisible(true);
+  });
+
   function openSettings() {
     var b = buildBanner();
     var c = readChoice() || { analytics: false, ads: false };
     b.querySelector('#zx-consent-analytics').checked = !!c.analytics;
     b.querySelector('#zx-consent-ads').checked = !!c.ads;
-    b.hidden = false;
+    setBannerVisible(true);
     var first = b.querySelector('#zx-consent-accept');
     if (first) first.focus();
   }
@@ -165,7 +199,7 @@
         b.type = 'button';
         b.setAttribute('data-zx-consent-open', '');
         b.textContent = t.settings;
-        b.style.cssText = 'background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:6px';
+        b.style.cssText = 'background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;padding:6px;min-height:44px';
         footer.appendChild(b);
         btns = [b];
       }
@@ -180,7 +214,7 @@
     var choice = readChoice();
     if (choice) { applyChoice(choice); return; }
     window.__zxConsent = { analytics: false, ads: false };
-    buildBanner().hidden = false;
+    setBannerVisible(true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

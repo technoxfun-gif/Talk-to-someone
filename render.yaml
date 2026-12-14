@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install
-    startCommand: node server.js
+    startCommand: node --max-semi-space-size=8 --max-old-space-size=256 server.js # Infinity3 W3T6: cap V8 arenas on 512MB instance (local raw RSS ~265->147MB); verify on Render, rollback = plain node server.js
     healthCheckPath: /health
     envVars:
       - key: NODE_VERSION
