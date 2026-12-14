@@ -54,7 +54,6 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .h-11{height:44px}
 .h-12{height:48px}
 .h-16{height:64px}
-.h-2\.5{height:10px}
 .h-20{height:80px}
 .h-28{height:112px}
 .h-3\.5{height:14px}
@@ -68,7 +67,6 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .w-11{width:44px}
 .w-12{width:48px}
 .w-16{width:64px}
-.w-2\.5{width:10px}
 .w-28{width:112px}
 .w-3\.5{width:14px}
 .w-4{width:16px}
@@ -90,6 +88,7 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .flex-1{flex:1 1 0%}
 .flex-col{flex-direction:column}
 .flex-wrap{flex-wrap:wrap}
+.self-end{align-self:flex-end}
 .self-start{align-self:flex-start}
 .shrink-0{flex-shrink:0}
 .items-center{align-items:center}
@@ -156,7 +155,6 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .text-body-md{font-size:14px;line-height:20px;letter-spacing:0px;font-weight:400}
 .text-display-lg{font-size:64px;line-height:68px;letter-spacing:-1.5px;font-weight:800}
 .text-display-lg-mobile{font-size:32px;line-height:36px;letter-spacing:-0.75px;font-weight:800}
-.text-display-md{font-size:44px;line-height:50px;letter-spacing:-1px;font-weight:700}
 .text-display-md-mobile{font-size:28px;line-height:32px;letter-spacing:-0.5px;font-weight:700}
 .text-headline-lg{font-size:32px;line-height:38px;letter-spacing:-0.5px;font-weight:700}
 .text-headline-md{font-size:24px;line-height:30px;letter-spacing:-0.25px;font-weight:700}
@@ -171,7 +169,6 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .rounded{border-radius:8px}
 .rounded-full{border-radius:9999px}
 .rounded-lg{border-radius:20px}
-.bg-cobalt-deep{background-color:#2A34B8}
 .bg-cobalt-stage{background-color:#3D4BFF}
 .bg-coral-hero{background-color:#D9342E}
 .bg-ink-dark{background-color:#14121D}
@@ -200,7 +197,6 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .text-on-violet-stage{color:#FFFFFF}
 .text-solar-amber{color:#F0C419}
 .opacity-70{opacity:.7}
-.opacity-80{opacity:.8}
 .transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:150ms}
 .transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:150ms}
 .transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:150ms}
@@ -212,7 +208,6 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .hover\:text-solar-amber:hover{color:#F0C419}
 .hover\:opacity-95:hover{opacity:.95}
 .hover\:-translate-y-0\.5:hover{transform:translateY(-2px)}
-.hover\:-translate-y-1:hover{transform:translateY(-4px)}
 .focus\:ring-solar-amber:focus{--zx-ring-color:#F0C419}
 .focus\:ring-2:focus{box-shadow:0 0 0 2px var(--zx-ring-color,rgba(59,130,246,.5))}
 .disabled\:opacity-40:disabled{opacity:.4}
@@ -244,7 +239,6 @@ input[type=checkbox]:focus{outline:2px solid transparent;outline-offset:2px}
 .lg\:col-span-5{grid-column:span 5 / span 5}
 .lg\:col-span-6{grid-column:span 6 / span 6}
 .lg\:col-span-7{grid-column:span 7 / span 7}
-.lg\:col-span-8{grid-column:span 8 / span 8}
 .lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}
 .lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
 }

@@ -62,7 +62,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/zx-home.css?v=fddc0e0b3f" />
+<link rel="preload" as="image" href="/assets/hero-lounge.jpg" fetchpriority="high" />
+<link rel="stylesheet" href="/zx-home.css?v=cb37754259" />
 <style>
 .zx-ico{display:inline-block;line-height:1;vertical-align:middle;font-style:normal}
 .arch-grid-lines{background-image:linear-gradient(to right,rgba(255,255,255,.12) 1px,transparent 1px);background-size:20% 100%}
@@ -149,7 +150,81 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 @media(max-width:767px){.home-header{flex-wrap:wrap}.home-header-actions{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
-<link rel="stylesheet" href="/zx-design.css?v=zxgrid5" />
+<link rel="stylesheet" href="/zx-design.css?v=zxold1" />
+<style id="zx-old-theme">
+/* ZEProX homepage old-design theme (Talk-to-someone.zip spec), homepage +
+   setup/chat/inbox only. Loaded after zx-design.css: restores the colour
+   stage bands that the unified dark theme flattened to transparent.
+   cobalt #3D4BFF stage, coral #D9342E hero + hero-lounge.jpg + dark
+   gradient, solar amber #F0C419, mint #4CE0B3, ink #14121D,
+   Plus Jakarta Sans display/body, JetBrains Mono labels, glass pill nav,
+   glass cards/pills, aurora orbs, pill buttons. Animations: float,
+   orb drift, kinetic headline (.kw), fireflies, pulse ring, eq bars,
+   reveal, tilt, shimmer, ripple, msg pop, swap, view transitions —
+   glass/shimmer/tilt/reveal/msg-pop base lives in zx-design.css;
+   homepage-specific pieces + perf pauses live here. */
+body.zx-home{background:#3D4BFF}
+body.zx-home .hero{background:url("/assets/hero-lounge.jpg") center/cover no-repeat #D9342E!important;min-height:680px;isolation:isolate}
+body.zx-home .hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(560px circle at var(--hx,62%) var(--hy,38%),rgba(240,196,25,.16),transparent 62%)}
+body.zx-home .zx-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+body.zx-home .zx-hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(20,18,29,.75),rgba(20,18,29,.5) 52%,rgba(217,52,46,.4))}
+body.zx-home .hero>header,body.zx-home .hero>.lang-suggest{position:relative;z-index:20}
+body.zx-home .zx-solar{background:url("/assets/solar-studio.jpg") center/cover no-repeat #F0C419!important;min-height:540px;isolation:isolate}
+body.zx-home .zx-solar .zx-hero-shade{background:linear-gradient(to top,rgba(20,18,29,.75),rgba(20,18,29,.5) 55%,rgba(20,18,29,.35))}
+body.zx-home .zx-violet-band{background:#2E258E!important}
+body.zx-home #homeView section.bg-cobalt-stage,body.zx-home .seo-wrap{background:#3D4BFF!important}
+body.zx-home .arch-grid-lines{background-image:linear-gradient(to right,rgba(255,255,255,.10) 1px,transparent 1px);background-size:20% 100%}
+/* glass surfaces (zip values) */
+.glass-nav{background:rgba(20,18,29,.34);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.20);box-shadow:0 14px 38px rgba(10,12,48,.24),inset 0 1px 0 rgba(255,255,255,.22)}
+.glass-card-dark{background:rgba(20,18,29,.56);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.20);box-shadow:0 20px 48px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.18);border-radius:20px;color:#fff}
+.glass-pill{background:rgba(255,255,255,.13);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.24);transition:background .18s ease,transform .18s ease,border-color .18s ease}
+.glass-pill:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45);transform:translateY(-1px)}
+body.zx-home .glass-card{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(42,52,184,.52))!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:20px;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:0 18px 44px -14px rgba(12,16,66,.46),inset 0 1px 0 rgba(255,255,255,.24);transition:transform .28s cubic-bezier(.16,1,.3,1),border-color .22s ease,box-shadow .28s ease}
+body.zx-home .glass-card:hover{border-color:rgba(240,196,25,.65)!important;box-shadow:0 24px 52px -12px rgba(10,12,56,.58),inset 0 1px 0 rgba(255,255,255,.32)}
+/* aurora orb positions (drift animation in zx-design.css) */
+.aurora-orb.zx-orb-a{width:320px;height:320px;top:-96px;left:-64px;background:rgba(240,196,25,.4)}
+.aurora-orb.zx-orb-b{width:384px;height:384px;bottom:-96px;right:0;background:rgba(61,75,255,.5);animation-delay:-6s}
+.aurora-orb.zx-orb-c{width:384px;height:384px;top:64px;left:-96px;background:rgba(76,224,179,.25)}
+.aurora-orb.zx-orb-d{width:448px;height:448px;bottom:48px;right:-96px;background:rgba(217,52,46,.25);animation-delay:-8s}
+.aurora-orb.zx-orb-e{width:320px;height:320px;top:0;right:40px;background:rgba(240,196,25,.2)}
+.aurora-orb.zx-orb-f{width:384px;height:384px;top:-96px;left:33%;background:rgba(61,75,255,.4)}
+/* hero art bubbles */
+.zx-bubble{padding:8px 14px;border-radius:16px;color:#fff;font-size:14px;line-height:20px;transition:transform .3s ease,background .3s ease}
+.zx-bubble-a{align-self:flex-start;background:rgba(61,75,255,.8);border:1px solid rgba(255,255,255,.15)}
+.zx-bubble-b{align-self:flex-end;background:rgba(217,52,46,.9)}
+.zx-typing-pill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);font-size:12px}
+/* setup / chat / inbox glass */
+body.zx-home #setupView .bg-light-surface-container-low,body.zx-home #inboxView .bg-light-surface-container-low,body.zx-home #chatView .bg-light-surface-container-low{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(42,52,184,.52))!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:20px;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:0 18px 44px -14px rgba(12,16,66,.46),inset 0 1px 0 rgba(255,255,255,.24)}
+body.zx-home #chatView .bg-light-surface-container,body.zx-home #setupView .bg-light-surface-container{background:rgba(20,18,29,.42)!important;border-color:rgba(255,255,255,.2)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.zx-home .pill{border-radius:999px;transition:background .15s ease,transform .15s ease,border-color .15s ease}
+body.zx-home .pill:hover{transform:translateY(-1px);border-color:#F0C419}
+body.zx-home .chip{padding:6px 16px;background:rgba(42,52,184,.7);border:1px solid rgba(255,255,255,.2);transition:transform .15s ease,background .15s ease,border-color .15s ease}
+body.zx-home .chip:hover{transform:translateY(-1px);border-color:#F0C419}
+body.zx-home .msg{padding:14px 16px;background:rgba(42,52,184,.72);backdrop-filter:blur(10px);border:1px solid rgba(125,136,255,.45)}
+body.zx-home .msg.me{background:linear-gradient(135deg,#D9342E,#B8241F);border-color:rgba(255,255,255,.2)}
+body.zx-home .sys{background:rgba(20,18,29,.42);backdrop-filter:blur(8px);border:1px solid rgba(125,136,255,.4);padding:6px 16px}
+body.zx-home .typing{background:rgba(42,52,184,.75);padding:6px 16px}
+body.zx-home .list-item{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(42,52,184,.52));backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.2);transition:transform .2s ease,border-color .2s ease}
+body.zx-home .list-item:hover{border-color:#F0C419;transform:translateY(-2px)}
+body.zx-home .empty{background:rgba(42,52,184,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2)}
+body.zx-home #startBtn{background:#D9342E!important;color:#fff!important}
+body.zx-home #sendBtn{background:#F0C419!important;color:#14121D!important}
+/* swap fade (zx-app swapText) + view-enter (show() has no VT hook) */
+body.zx-home .swap{opacity:0;transform:translateY(4px)}
+@keyframes zxViewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.zx-home .zx-view-in{animation:zxViewIn .28s cubic-bezier(.16,1,.3,1)}
+/* perf: pause ambient loops offscreen / hidden tab; lite = low-end */
+body.zx-home .zx-paused .aurora-orb,body.zx-home .zx-paused .fireflies i,body.zx-home .zx-paused .animate-float-slow,body.zx-home .zx-paused .animate-float-reverse,body.zx-home .zx-paused .eq-bars span,body.zx-home .zx-paused .live-dot::after,body.zx-anim-off .aurora-orb,body.zx-anim-off .fireflies i,body.zx-anim-off .animate-float-slow,body.zx-anim-off .animate-float-reverse,body.zx-anim-off .eq-bars span,body.zx-anim-off .live-dot::after{animation-play-state:paused!important}
+body.zx-lite .aurora-orb{filter:blur(40px);opacity:.28}
+body.zx-lite .fireflies i:nth-child(even){display:none}
+body.zx-lite .glass-card,body.zx-lite .glass-card-dark{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* light theme: bands stay, glass goes light-readable */
+body.zx-home.light .glass-card,body.zx-home.light #setupView .bg-light-surface-container-low,body.zx-home.light #inboxView .bg-light-surface-container-low,body.zx-home.light #chatView .bg-light-surface-container-low{background:rgba(255,255,255,.88)!important;border-color:rgba(42,52,184,.22)!important;color:#14121D}
+body.zx-home.light .hero,body.zx-home.light .zx-solar{color:#fff}
+@media(max-width:640px){body.zx-home .hero{min-height:0}body.zx-home .zx-solar{min-height:0}}
+@media(prefers-reduced-motion:reduce){body.zx-home .zx-view-in,body.zx-home .hero::after{animation:none!important}body.zx-home .swap{opacity:1!important;transform:none!important;transition:none!important}body.zx-home .glass-card,body.zx-home .glass-pill,body.zx-home .pill,body.zx-home .chip,body.zx-home .list-item{transition:none!important}}
+</style>
+
 <script src="/zx-design.js?v=zxall1" defer></script>
 </head>
 <body class="zx-home bg-cobalt-stage text-on-cobalt-stage font-body antialiased selection:bg-solar-amber selection:text-on-solar-amber">
@@ -157,7 +232,10 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 <!-- ============ HOME (desktop file; mobile sticky CTA from mobile file) ============ -->
 <main id="homeView">
 <div class="min-h-screen flex flex-col">
-  <section class="relative bg-coral-hero text-on-coral-hero overflow-hidden min-h-[680px] flex flex-col justify-between">
+  <section class="hero relative bg-coral-hero text-on-coral-hero overflow-hidden min-h-[680px] flex flex-col justify-between">
+    <div class="zx-hero-shade" aria-hidden="true"></div>
+    <div class="aurora-orb zx-orb-a" aria-hidden="true"></div>
+    <div class="aurora-orb zx-orb-b" aria-hidden="true"></div>
     <header class="home-header zx-head">
         <a href="#" data-nav="home" class="brand" aria-label="ZEProX home"><span class="mark">Z</span><em>ZEProX</em>
         </a>
@@ -170,38 +248,58 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
         <details class="lang-switch" id="langSwitch"><summary aria-label="Choose language / भाषा चुनें"><span aria-hidden="true">🌐</span><span>EN</span><span aria-hidden="true">▾</span></summary><nav class="lang-menu" aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-current="true"><span>English</span><span aria-hidden="true">✓</span></a><a href="/hi/" hreflang="hi" lang="hi" data-lang="hi"><span>हिन्दी</span></a><a href="/es/" hreflang="es" lang="es" data-lang="es"><span>Español</span></a><a href="/pt/" hreflang="pt" lang="pt" data-lang="pt"><span>Português</span></a><a href="/id/" hreflang="id" lang="id" data-lang="id"><span>Bahasa Indonesia</span></a><a href="/ms/" hreflang="ms-MY" lang="ms-MY" data-lang="ms-MY"><span>Bahasa Melayu</span></a><a href="/fil/" hreflang="fil" lang="fil" data-lang="fil"><span>Filipino</span></a><a href="/bn/" hreflang="bn" lang="bn" data-lang="bn"><span>বাংলা</span></a><a href="/ur/" hreflang="ur" lang="ur" data-lang="ur"><span>اردو</span></a><a href="/ar/" hreflang="ar" lang="ar" data-lang="ar"><span>العربية</span></a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr"><span>Français</span></a><a href="/de/" hreflang="de" lang="de" data-lang="de"><span>Deutsch</span></a><a href="/ja/" hreflang="ja" lang="ja" data-lang="ja"><span>日本語</span></a><a href="/ko/" hreflang="ko" lang="ko" data-lang="ko"><span>한국어</span></a><a href="/ta/" hreflang="ta" lang="ta" data-lang="ta"><span>தமிழ்</span></a><a href="/tr/" hreflang="tr" lang="tr" data-lang="tr"><span>Türkçe</span></a><a href="/vi/" hreflang="vi" lang="vi" data-lang="vi"><span>Tiếng Việt</span></a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh"><span>中文</span></a><a href="/ru/" hreflang="ru" lang="ru" data-lang="ru"><span>Русский</span></a><a href="/it/" hreflang="it" lang="it" data-lang="it"><span>Italiano</span></a><a href="/te/" hreflang="te" lang="te" data-lang="te"><span>తెలుగు</span></a><a href="/gu/" hreflang="gu" lang="gu" data-lang="gu"><span>ગુજરાતી</span></a><a href="/pa/" hreflang="pa" lang="pa" data-lang="pa"><span>ਪੰਜਾਬੀ</span></a><a href="/mr/" hreflang="mr" lang="mr" data-lang="mr"><span>मराठी</span></a><a href="/kn/" hreflang="kn" lang="kn" data-lang="kn"><span>ಕನ್ನಡ</span></a><a href="/ml/" hreflang="ml" lang="ml" data-lang="ml"><span>മലയാളം</span></a><a href="/th/" hreflang="th" lang="th" data-lang="th"><span>ไทย</span></a><a href="/nl/" hreflang="nl" lang="nl" data-lang="nl"><span>Nederlands</span></a><a href="/pl/" hreflang="pl" lang="pl" data-lang="pl"><span>Polski</span></a><a href="/or/" hreflang="or" lang="or" data-lang="or"><span>ଓଡ଼ିଆ</span></a><a href="/as/" hreflang="as" lang="as" data-lang="as"><span>অসমীয়া</span></a><a href="/ne/" hreflang="ne" lang="ne" data-lang="ne"><span>नेपाली</span></a><a href="/si/" hreflang="si" lang="si" data-lang="si"><span>සිංහල</span></a><a href="/km/" hreflang="km" lang="km" data-lang="km"><span>ខ្មែរ</span></a><a href="/lo/" hreflang="lo" lang="lo" data-lang="lo"><span>ລາວ</span></a><a href="/lang/my/" hreflang="my" lang="my" data-lang="my"><span>မြန်မာ</span></a><a href="/sw/" hreflang="sw" lang="sw" data-lang="sw"><span>Kiswahili</span></a><a href="/ha/" hreflang="ha" lang="ha" data-lang="ha"><span>Hausa</span></a><a href="/yo/" hreflang="yo" lang="yo" data-lang="yo"><span>Yorùbá</span></a><a href="/am/" hreflang="am" lang="am" data-lang="am"><span>አማርኛ</span></a><a href="/so/" hreflang="so" lang="so" data-lang="so"><span>Soomaali</span></a><a href="/ps/" hreflang="ps" lang="ps" data-lang="ps"><span>پښتو</span></a><a href="/ku/" hreflang="ku" lang="ku" data-lang="ku"><span>Kurdî</span></a><a href="/az/" hreflang="az" lang="az" data-lang="az"><span>Azərbaycan</span></a><a href="/kk/" hreflang="kk" lang="kk" data-lang="kk"><span>Қазақша</span></a><a href="/uz/" hreflang="uz" lang="uz" data-lang="uz"><span>O‘zbek</span></a><a href="/ka/" hreflang="ka" lang="ka" data-lang="ka"><span>ქართული</span></a><a href="/hy/" hreflang="hy" lang="hy" data-lang="hy"><span>Հայերեն</span></a><a href="/el/" hreflang="el" lang="el" data-lang="el"><span>Ελληνικά</span></a><a href="/cs/" hreflang="cs" lang="cs" data-lang="cs"><span>Čeština</span></a><a href="/da/" hreflang="da" lang="da" data-lang="da"><span>Dansk</span></a><a href="/fi/" hreflang="fi" lang="fi" data-lang="fi"><span>Suomi</span></a><a href="/hu/" hreflang="hu" lang="hu" data-lang="hu"><span>Magyar</span></a><a href="/ro/" hreflang="ro" lang="ro" data-lang="ro"><span>Română</span></a><a href="/sk/" hreflang="sk" lang="sk" data-lang="sk"><span>Slovenčina</span></a><a href="/hr/" hreflang="hr" lang="hr" data-lang="hr"><span>Hrvatski</span></a><a href="/sr/" hreflang="sr" lang="sr" data-lang="sr"><span>Српски</span></a><a href="/bg/" hreflang="bg" lang="bg" data-lang="bg"><span>Български</span></a><a href="/uk/" hreflang="uk" lang="uk" data-lang="uk"><span>Українська</span></a><a href="/lt/" hreflang="lt" lang="lt" data-lang="lt"><span>Lietuvių</span></a></nav></details>
         <button type="button" id="themeBtn" class="theme-btn" data-zx-i18n-aria="themeToggle" aria-label="Toggle light dark theme">🌓</button>
         <button type="button" id="inboxBtn" class="zx-inbox">Inbox <span class="badge hidden" id="inboxBadge">0</span></button>
-        <button type="button" data-nav="random" class="zx-start inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-on-coral-hero text-ink-dark font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
+        <button type="button" data-nav="random" class="zx-start shimmer-btn inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-on-coral-hero text-ink-dark font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
           <span aria-hidden="true">⚡</span><span>Start Random Chat</span>
         </button>
       </div>
     </header>
     <div class="lang-suggest" id="langSuggest" hidden></div>
     <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center">
-      <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
         <div class="zx-chips" aria-label="ZEProX highlights"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">🛠️ 2900 Tools</span><span class="zx-chip">🎮 1550 Play</span><span class="zx-chip">🌐 60 Language</span></div>
         <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-coral-hero text-balance">Talk to Anyone<br>In One Click</h1>
         <p class="font-body text-body-lg text-on-coral-hero max-w-md text-pretty">Free anonymous one-to-one chat. No login, no email, no phone number. Invent a quick chat name and meet a stranger worldwide.</p>
         <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-          <button type="button" id="randomBtn" class="inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-coral-hero font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
+          <button type="button" id="randomBtn" class="shimmer-btn inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-coral-hero font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
             <span>Start Random Chat</span><span class="zx-ico" aria-hidden="true">→</span>
           </button>
           <span class="font-label text-label-sm text-on-coral-hero uppercase">ADULTS <bdi>18+</bdi> • CHAT MESSAGES NOT STORED</span>
         </div>
       </div>
+      <div class="hidden lg:flex lg:col-span-5 flex-col gap-gutter-md" aria-hidden="true">
+        <div class="glass-card-dark p-gutter-lg animate-float-slow flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-mint-accent uppercase"><span class="live-dot"></span> Instant Match</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant">0s Login</span>
+          </div>
+          <div class="zx-bubble zx-bubble-a">Hey! Anime or late-night music? 🎧</div>
+          <div class="zx-bubble zx-bubble-b">Both! What&rsquo;s on your playlist right now?</div>
+          <span class="zx-typing-pill"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span> Typing live</span>
+        </div>
+        <div class="glass-card-dark px-gutter-lg py-gutter-md animate-float-reverse flex items-center gap-gutter-md self-end">
+          <div class="eq-bars"><span></span><span></span><span></span><span></span><span></span></div>
+          <div>
+            <p class="font-label text-label-sm text-solar-amber uppercase">Text Chat Live</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">Safety filter on · Messages not stored</p>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg pb-gutter-lg flex items-center justify-between">
-      <div class="flex items-center gap-gutter-sm">
-        <span class="w-2.5 h-2.5 rounded-full bg-mint-accent inline-block"></span>
+      <div class="flex items-center gap-gutter-sm glass-pill px-gutter-md py-gutter-xs rounded-full">
+        <span class="live-dot" aria-hidden="true"></span>
         <span class="font-label text-label-sm text-on-coral-hero tabular-nums"><span id="onlineCount">Live</span> <span id="onlineSuffix">now — be first to chat</span> • ★ <span id="karma">0</span> Karma</span>
       </div>
-      <span class="font-label text-label-sm text-on-coral-hero uppercase hidden md:inline">Meet a <span id="rotWord">stranger</span></span>
+      <span class="font-label text-label-sm text-on-coral-hero uppercase hidden md:inline">Meet a <span id="rotWord" class="text-solar-amber">stranger</span></span>
       <span class="zx-ico" aria-hidden="true">🖱️</span>
       <span class="font-label text-label-sm text-on-coral-hero hidden sm:inline">INDIA &amp; GLOBAL</span>
     </div>
   </section>
 
   <section class="relative bg-cobalt-stage text-on-cobalt-stage arch-grid-lines py-section overflow-hidden">
-    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-section">
+    <div class="aurora-orb zx-orb-c" aria-hidden="true"></div>
+    <div class="aurora-orb zx-orb-d" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col gap-section">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
         <div class="lg:col-span-5 flex flex-col gap-gutter-md">
           <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Anonymous by Design</span>
@@ -210,10 +308,10 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
           <a href="#modes" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-cobalt-stage hover:text-solar-amber transition-colors duration-state-change"><span>Explore Chat Modes</span><span class="zx-ico" aria-hidden="true">→</span></a>
         </div>
         <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg items-center">
-          <div class="rounded-lg overflow-hidden border border-light-outline-variant animate-float-slow bg-cobalt-deep">
+          <div class="card glass-card tilt rounded-lg overflow-hidden animate-float-slow">
             <img src="/assets/home-2-900.jpg" srcset="/assets/home-2-480.jpg 480w, /assets/home-2-900.jpg 900w" sizes="(max-width: 640px) 100vw, 900px" alt="ZEProX anonymous chat preview" width="900" height="600" class="w-full h-64 object-cover" decoding="async" loading="lazy">
           </div>
-          <div class="rounded-lg overflow-hidden border border-light-outline-variant sm:mt-gutter-xl bg-cobalt-deep">
+          <div class="card glass-card tilt rounded-lg overflow-hidden sm:mt-gutter-xl animate-float-reverse">
             <img src="/assets/home-3-900.jpg" srcset="/assets/home-3-480.jpg 480w, /assets/home-3-900.jpg 900w" sizes="(max-width: 640px) 100vw, 900px" alt="ZEProX anonymous chat on a phone" width="900" height="600" class="w-full h-56 object-cover" decoding="async" loading="lazy">
           </div>
         </div>
@@ -221,15 +319,15 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
       <div class="relative py-gutter-xl">
         <p aria-hidden="true" class="font-display text-display-lg text-cobalt-deep select-none pointer-events-none leading-none">Zero History.<br>Pure Signal.</p>
         <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-gutter-xl mt-gutter-lg">
-          <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums"><span class="onlineMirror">Live</span></span><span id="onlineStatLabel" class="font-label text-label-lg text-light-on-surface-variant">Be First Online</span></div>
-          <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">0</span><span class="font-label text-label-lg text-light-on-surface-variant">Messages Stored</span></div>
-          <div class="flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">100%</span><span class="font-label text-label-lg text-light-on-surface-variant">Free Filters &amp; Rooms</span></div>
+          <div class="card glass-card tilt rounded-lg p-gutter-lg flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums"><span class="onlineMirror">Live</span></span><span id="onlineStatLabel" class="font-label text-label-lg text-light-on-surface-variant">Be First Online</span></div>
+          <div class="card glass-card tilt rounded-lg p-gutter-lg flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">0</span><span class="font-label text-label-lg text-light-on-surface-variant">Messages Stored</span></div>
+          <div class="card glass-card tilt rounded-lg p-gutter-lg flex flex-col gap-1"><span class="font-display text-display-lg text-on-cobalt-stage tabular-nums">100%</span><span class="font-label text-label-lg text-light-on-surface-variant">Free Filters &amp; Rooms</span></div>
         </div>
       </div>
       <div id="modes" class="flex flex-col gap-gutter-lg">
         <h2 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage">Choose Your Mode</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 border border-light-outline-variant rounded-lg overflow-hidden">
-          <article class="flex flex-col justify-between bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant">
+          <article class="card glass-card tilt flex flex-col justify-between border-b md:border-b-0 md:border-r border-light-outline-variant">
             <div class="p-gutter-lg flex flex-col gap-gutter-md">
               <div class="flex items-center gap-gutter-sm"><span class="zx-ico" aria-hidden="true">💬</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Text</h3></div>
               <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
@@ -239,9 +337,9 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
                 <li class="flex items-center justify-between"><span>Safety Auto-Filter</span><span class="zx-ico" aria-hidden="true">✓</span></li>
               </ul>
             </div>
-            <button type="button" data-nav="random" class="w-full py-gutter-md px-gutter-lg bg-solar-amber text-on-solar-amber font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Text →</span></button>
+            <button type="button" data-nav="random" class="shimmer-btn w-full py-gutter-md px-gutter-lg bg-solar-amber text-on-solar-amber font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Text →</span></button>
           </article>
-          <article class="flex flex-col justify-between bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant">
+          <article class="card glass-card tilt flex flex-col justify-between border-b md:border-b-0 md:border-r border-light-outline-variant">
             <div class="p-gutter-lg flex flex-col gap-gutter-md">
               <div class="flex items-center gap-gutter-sm"><span class="zx-ico" aria-hidden="true">🎚️</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Voice</h3></div>
               <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
@@ -251,9 +349,9 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
                 <li class="flex items-center justify-between"><span>One-Tap Next</span><span class="zx-ico" aria-hidden="true">✓</span></li>
               </ul>
             </div>
-            <button type="button" data-nav="random" class="w-full py-gutter-md px-gutter-lg bg-mint-accent text-on-mint-accent font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Text →</span></button>
+            <button type="button" data-nav="random" class="shimmer-btn w-full py-gutter-md px-gutter-lg bg-mint-accent text-on-mint-accent font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Text →</span></button>
           </article>
-          <article class="flex flex-col justify-between bg-light-surface-container-low">
+          <article class="card glass-card tilt flex flex-col justify-between">
             <div class="p-gutter-lg flex flex-col gap-gutter-md">
               <div class="flex items-center gap-gutter-sm"><span class="zx-ico" aria-hidden="true">📹</span><h3 class="font-headline text-headline-md text-on-cobalt-stage">Video</h3></div>
               <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant">
@@ -263,61 +361,74 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
                 <li class="flex items-center justify-between"><span>Block &amp; Report</span><span class="zx-ico" aria-hidden="true">✓</span></li>
               </ul>
             </div>
-            <button type="button" data-nav="random" class="w-full py-gutter-md px-gutter-lg bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Text →</span></button>
+            <button type="button" data-nav="random" class="shimmer-btn w-full py-gutter-md px-gutter-lg bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity"><span>Free</span><span class="font-label text-label-lg uppercase">Start Text →</span></button>
           </article>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="relative bg-solar-amber text-on-solar-amber min-h-[540px] flex flex-col justify-between overflow-hidden">
+  <section class="zx-solar relative bg-solar-amber text-on-solar-amber min-h-[540px] flex flex-col justify-between overflow-hidden">
+    <div class="zx-hero-shade" aria-hidden="true"></div>
     <div class="relative z-10 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center flex-1">
-      <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
         <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-cobalt-stage text-balance">Text first,<br>safety first</h2>
         <p class="font-body text-body-lg text-on-cobalt-stage max-w-md text-pretty">Video, voice and photo sharing are currently disabled while we strengthen age assurance and moderation. Text chat, filters, rooms and AI Friend are available now; chat messages are not stored on our server.</p>
       </div>
+      <div class="hidden lg:flex lg:col-span-5 justify-center" aria-hidden="true">
+        <div class="glass-card-dark p-gutter-lg animate-float-slow flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span class="font-label text-label-sm text-solar-amber uppercase">Safety First</span>
+            <div class="eq-bars"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant">Text chat, filters, rooms and AI Friend are available now.</p>
+        </div>
+      </div>
     </div>
     <div class="relative z-10 pb-gutter-xl flex justify-center">
-      <button type="button" data-nav="random" class="px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Start Text Chat</button>
+      <button type="button" data-nav="random" class="shimmer-btn px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Start Text Chat</button>
     </div>
   </section>
 
-  <section id="rooms" class="bg-cobalt-stage text-on-cobalt-stage arch-grid-lines py-section">
-    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
+  <section id="rooms" class="relative overflow-hidden bg-cobalt-stage text-on-cobalt-stage arch-grid-lines py-section">
+    <div class="aurora-orb zx-orb-e" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
       <span class="font-label text-label-sm text-solar-amber uppercase">Community Spaces</span>
       <h2 class="font-display text-display-md-mobile md:text-display-md text-on-cobalt-stage max-w-4xl text-balance">More ways to connect</h2>
       <p class="font-body text-body-lg text-light-on-surface-variant max-w-3xl">Create a private invite room, scroll the community feed, talk with AI Friend, or check your inbox and Karma. Public rooms and confessions are paused for safety.</p>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md">
-        <button type="button" data-nav="rooms" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">🌍</span><strong class="block font-headline text-headline-md mt-gutter-sm">Global Room</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Public rooms paused for safety; private invite rooms work.</span></button>
-        <button type="button" data-nav="confess" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">🤫</span><strong class="block font-headline text-headline-md mt-gutter-sm">Confessions</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Paused for safety right now.</span></button>
-        <button type="button" data-nav="scrollx" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">📱</span><strong class="block font-headline text-headline-md mt-gutter-sm">ScrollX Feed</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">See anonymous community posts.</span></button>
-        <button type="button" data-nav="ai" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">🤖</span><strong class="block font-headline text-headline-md mt-gutter-sm">AI Friend</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Friendly bot chat anytime.</span></button>
-        <button type="button" data-nav="inbox" class="text-left rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg hover:-translate-y-1 transition-transform"><span class="text-3xl">📥</span><strong class="block font-headline text-headline-md mt-gutter-sm">Inbox &amp; Karma</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Friends, gifts and your visit chats.</span></button>
+        <button type="button" data-nav="rooms" class="card glass-card tilt text-left rounded-lg p-gutter-lg"><span class="text-3xl">🌍</span><strong class="block font-headline text-headline-md mt-gutter-sm">Global Room</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Public rooms paused for safety; private invite rooms work.</span></button>
+        <button type="button" data-nav="confess" class="card glass-card tilt text-left rounded-lg p-gutter-lg"><span class="text-3xl">🤫</span><strong class="block font-headline text-headline-md mt-gutter-sm">Confessions</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Paused for safety right now.</span></button>
+        <button type="button" data-nav="scrollx" class="card glass-card tilt text-left rounded-lg p-gutter-lg"><span class="text-3xl">📱</span><strong class="block font-headline text-headline-md mt-gutter-sm">ScrollX Feed</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">See anonymous community posts.</span></button>
+        <button type="button" data-nav="ai" class="card glass-card tilt text-left rounded-lg p-gutter-lg"><span class="text-3xl">🤖</span><strong class="block font-headline text-headline-md mt-gutter-sm">AI Friend</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Friendly bot chat anytime.</span></button>
+        <button type="button" data-nav="inbox" class="card glass-card tilt text-left rounded-lg p-gutter-lg"><span class="text-3xl">📥</span><strong class="block font-headline text-headline-md mt-gutter-sm">Inbox &amp; Karma</strong><span class="block font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Friends, gifts and your visit chats.</span></button>
       </div>
     </div>
   </section>
 
-  <section class="bg-violet-stage text-on-violet-stage py-section">
-    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
+  <section class="zx-violet-band relative overflow-hidden bg-violet-stage text-on-violet-stage py-section">
+    <div class="aurora-orb zx-orb-f" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
       <span class="font-label text-label-sm text-solar-amber uppercase">New Chat Toolkit</span>
       <h2 class="font-display text-display-md-mobile md:text-display-md text-balance">Start a better conversation</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-gutter-md">
-        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🎲</span><h3 class="font-headline text-headline-md mt-gutter-sm">Nickname Generator</h3><p id="generatedName" class="font-body text-body-lg text-solar-amber mt-gutter-sm">Tap generate</p><button id="generateNameBtn" type="button" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg">Generate &amp; Use</button></article>
-        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">💬</span><h3 class="font-headline text-headline-md mt-gutter-sm">Conversation Starter</h3><p id="starterText" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Get a friendly first message.</p><div class="flex gap-gutter-xs mt-gutter-md"><button id="starterBtn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-lg">New Idea</button><button id="copyStarterBtn" type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-lg">Copy</button></div></article>
-        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🎯</span><h3 class="font-headline text-headline-md mt-gutter-sm">Mood Match</h3><p class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Pick a mood and we select the interest for you.</p><div class="flex flex-wrap gap-gutter-xs mt-gutter-md"><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Memes">😂 Fun</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Music">🎵 Music</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Gaming">🎮 Gaming</button><button type="button" class="moodBtn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Study">📚 Study</button></div></article>
-        <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">🏆</span><h3 class="font-headline text-headline-md mt-gutter-sm">Today’s Challenge</h3><p id="dailyChallenge" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm"></p><button type="button" data-nav="random" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg">Start Challenge</button></article>
-      <article class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg"><span class="text-3xl">📊</span><h3 class="font-headline text-headline-md mt-gutter-sm">Daily Poll</h3><p id="pollQuestion" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Loading today’s poll…</p><div id="pollOptions" class="flex flex-col gap-gutter-xs mt-gutter-md"></div><p id="pollTotal" class="font-label text-label-sm text-light-on-surface-variant mt-gutter-sm"></p></article>
+        <article class="card glass-card tilt rounded-lg p-gutter-lg"><span class="text-3xl">🎲</span><h3 class="font-headline text-headline-md mt-gutter-sm">Nickname Generator</h3><p id="generatedName" class="font-body text-body-lg text-solar-amber mt-gutter-sm">Tap generate</p><button id="generateNameBtn" type="button" class="shimmer-btn mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg">Generate &amp; Use</button></article>
+        <article class="card glass-card tilt rounded-lg p-gutter-lg"><span class="text-3xl">💬</span><h3 class="font-headline text-headline-md mt-gutter-sm">Conversation Starter</h3><p id="starterText" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Get a friendly first message.</p><div class="flex gap-gutter-xs mt-gutter-md"><button id="starterBtn" type="button" class="shimmer-btn px-gutter-md py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-lg">New Idea</button><button id="copyStarterBtn" type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-lg">Copy</button></div></article>
+        <article class="card glass-card tilt rounded-lg p-gutter-lg"><span class="text-3xl">🎯</span><h3 class="font-headline text-headline-md mt-gutter-sm">Mood Match</h3><p class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Pick a mood and we select the interest for you.</p><div class="flex flex-wrap gap-gutter-xs mt-gutter-md"><button type="button" class="moodBtn glass-pill px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Memes">😂 Fun</button><button type="button" class="moodBtn glass-pill px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Music">🎵 Music</button><button type="button" class="moodBtn glass-pill px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Gaming">🎮 Gaming</button><button type="button" class="moodBtn glass-pill px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant font-label text-label-sm" data-interest="Study">📚 Study</button></div></article>
+        <article class="card glass-card tilt rounded-lg p-gutter-lg"><span class="text-3xl">🏆</span><h3 class="font-headline text-headline-md mt-gutter-sm">Today’s Challenge</h3><p id="dailyChallenge" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm"></p><button type="button" data-nav="random" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg">Start Challenge</button></article>
+      <article class="card glass-card tilt rounded-lg p-gutter-lg"><span class="text-3xl">📊</span><h3 class="font-headline text-headline-md mt-gutter-sm">Daily Poll</h3><p id="pollQuestion" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Loading today’s poll…</p><div id="pollOptions" class="flex flex-col gap-gutter-xs mt-gutter-md"></div><p id="pollTotal" class="font-label text-label-sm text-light-on-surface-variant mt-gutter-sm"></p></article>
         </div>
     </div>
   </section>
 
-  <footer id="quick-launch" class="bg-violet-stage text-on-violet-stage py-section">
-    <div class="max-w-7xl mx-auto px-gutter-lg flex flex-col items-center text-center gap-gutter-lg">
+  <footer id="quick-launch" class="zx-violet-band relative overflow-hidden bg-violet-stage text-on-violet-stage py-section">
+    <div class="aurora-orb zx-orb-e" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-gutter-lg flex flex-col items-center text-center gap-gutter-lg">
       <h2 class="font-display text-display-lg-mobile md:text-display-lg text-on-violet-stage text-balance">Zero Login.<br>Start Now.</h2>
       <p class="font-body text-body-lg text-light-on-surface-variant max-w-md text-pretty">Invent any chat name, pick optional interests, and meet someone new in seconds.</p>
       <form id="quickLaunchForm" class="w-full max-w-lg flex flex-col sm:flex-row gap-gutter-sm">
         <input type="text" id="quickName" placeholder="Your chat name" aria-label="Your chat name" maxlength="20" autocomplete="off" class="flex-1 px-gutter-md py-gutter-sm rounded-full bg-on-violet-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
-        <button type="submit" class="px-gutter-xl py-gutter-sm rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Start Random Chat →</button>
+        <button type="submit" class="shimmer-btn px-gutter-xl py-gutter-sm rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">Start Random Chat →</button>
       </form>
       <div class="w-full pt-gutter-xl border-t border-light-outline-variant/40 flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
         <span class="font-label text-label-sm text-light-on-surface-variant">Chat with Strangers · Free anonymous random chat · Adults <bdi>18+</bdi></span>
@@ -535,7 +646,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
       </div>
       <p class="font-body text-body-md text-light-on-surface-variant" id="safetyNotice" role="status"></p>
     </div>
-    <button type="button" id="startBtn" class="w-full py-gutter-lg px-gutter-xl bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity">
+    <button type="button" id="startBtn" class="shimmer-btn w-full py-gutter-lg px-gutter-xl bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95 transition-opacity">
       <span>Start Random Chat</span>
       <span class="inline-flex items-center gap-gutter-xs font-label text-label-lg uppercase"><span>Find Match</span><span class="zx-ico" aria-hidden="true">→</span></span>
     </button>
@@ -629,7 +740,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
         <input type="text" id="newRoomName" placeholder="Room name, e.g. Cricket Fans" maxlength="40" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
         <label class="flex items-center gap-gutter-sm font-body text-body-md text-light-on-surface-variant"><input type="checkbox" id="newRoomPrivate"> 🔒 Private room (join by code only)</label>
       </div>
-      <button type="button" id="createRoomBtn" class="w-full py-gutter-md px-gutter-lg bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95"><span>Create room</span><span class="font-label text-label-lg uppercase">➕ Add</span></button>
+      <button type="button" id="createRoomBtn" class="shimmer-btn w-full py-gutter-md px-gutter-lg bg-coral-hero text-on-coral-hero font-display text-headline-md flex items-center justify-between hover:opacity-95"><span>Create room</span><span class="font-label text-label-lg uppercase">➕ Add</span></button>
     </div>
     <div class="p-gutter-lg rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-col gap-gutter-md">
       <h2 class="font-headline text-headline-md text-on-cobalt-stage">Join private room by code</h2>
@@ -770,7 +881,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
         <button type="button" id="voiceRoomBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">🎙️ Join Voice Room</button>
         <button type="button" id="privateInviteBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-sm">🔗 Copy Invite Link</button>
         <button type="button" id="qrInviteBtn" class="hidden inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-full bg-mint-accent text-on-mint-accent font-label text-label-sm">📷 QR Invite</button>
-        <button type="button" id="nextBtn" class="hidden inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg"><span data-zx-i18n="next">Next</span><span class="zx-ico" aria-hidden="true">⏭️</span></button>
+        <button type="button" id="nextBtn" class="hidden shimmer-btn inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg"><span data-zx-i18n="next">Next</span><span class="zx-ico" aria-hidden="true">⏭️</span></button>
         <button type="button" id="stopBtn" class="inline-flex items-center gap-1 px-gutter-md py-gutter-xs rounded-full bg-ink-dark text-on-cobalt-stage font-label text-label-lg"><span data-zx-i18n="stop">Stop</span></button>
       </div>
     </div>
@@ -838,7 +949,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
         <button type="button" id="voiceBtn" disabled aria-label="Voice message" title="Voice message (max 30 seconds)" class="w-9 h-9 rounded-full bg-light-surface-container-low text-on-cobalt-stage border border-light-outline-variant inline-flex items-center justify-center disabled:opacity-40"><span class="zx-ico" aria-hidden="true">🎤</span></button>
         <input type="file" id="imageFile" accept="image/*" class="hidden">
         <input id="msgInput" type="text" placeholder="Connecting…" maxlength="500" autocomplete="off" disabled class="flex-1 min-w-[160px] px-gutter-md py-gutter-xs rounded-full bg-on-cobalt-stage text-ink-dark font-body text-body-md border-0 focus:ring-2 focus:ring-solar-amber">
-        <button type="submit" id="sendBtn" disabled class="px-gutter-lg py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg disabled:opacity-40"><span data-zx-i18n="send">Send</span></button>
+        <button type="submit" id="sendBtn" disabled class="shimmer-btn px-gutter-lg py-gutter-xs rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg disabled:opacity-40"><span data-zx-i18n="send">Send</span></button>
       </form>
     </section>
   </main>
@@ -846,5 +957,39 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 </main>
 <div class="hidden" aria-hidden="true"><button type="button" id="roomsBtn"></button><button type="button" id="confessBtn"></button><button type="button" id="scrollxBtn"></button><button type="button" id="aiBtn"></button></div><div id="voiceRoomAudios" class="hidden"></div><div class="toast" id="toast"></div>
 
-<script src="/zx-app.js?v=2f1a8269f5"></script>
+<script src="/zx-app.js?v=96c5225232"></script>
+<script>
+/* Homepage motion perf layer: pause ambient loops offscreen/hidden,
+   lite mode on low-end/save-data, view-enter animation, ripple on
+   shimmer CTAs. Additive only; chat logic untouched. */
+(function(){'use strict';
+var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+try{var nav=navigator||{};
+if((nav.hardwareConcurrency&&nav.hardwareConcurrency<=4)||(nav.deviceMemory&&nav.deviceMemory<=2)||(nav.connection&&nav.connection.saveData))document.body.classList.add('zx-lite');}catch(e){}
+if(reduced)return;
+document.addEventListener('visibilitychange',function(){document.body.classList.toggle('zx-anim-off',document.hidden)});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){en.target.classList.toggle('zx-paused',!en.isIntersecting)})},{rootMargin:'80px'});
+  document.querySelectorAll('#homeView section,#homeView footer').forEach(function(el){io.observe(el)});
+}
+if('MutationObserver' in window){
+  ['homeView','setupView','chatView','inboxView'].forEach(function(id){
+    var v=document.getElementById(id);if(!v)return;
+    new MutationObserver(function(){if(!v.classList.contains('hidden')){v.classList.remove('zx-view-in');void v.offsetWidth;v.classList.add('zx-view-in')}})
+      .observe(v,{attributes:true,attributeFilter:['class']});
+  });
+}
+document.addEventListener('pointerdown',function(e){
+  var btn=e.target.closest?e.target.closest('.shimmer-btn'):null;
+  if(!btn||btn.disabled||btn.id==='sendBtn'||btn.id==='nextBtn')return;
+  btn.classList.add('ripple-host');
+  var r=btn.getBoundingClientRect(),d=Math.max(r.width,r.height);
+  var rip=document.createElement('span');rip.className='ripple';rip.setAttribute('aria-hidden','true');
+  rip.style.width=rip.style.height=d+'px';
+  rip.style.left=(e.clientX-r.left-d/2)+'px';rip.style.top=(e.clientY-r.top-d/2)+'px';
+  btn.appendChild(rip);setTimeout(function(){rip.remove()},600);
+});
+})();
+</script>
+
 </body></html>

@@ -988,7 +988,7 @@ if(h1&&!reduced){
 /* Rotating typewriter word */
 var rot=$('rotWord');
 if(rot){
-  var words=['stranger','friend','global room','confession','video call'];
+  var words=['stranger','friend','new language','text chat','AI friend'];
   if(reduced){rot.textContent=words[0]}
   else{
     var wi=0,ci=words[0].length,del=false;

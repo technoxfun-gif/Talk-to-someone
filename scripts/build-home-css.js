@@ -74,7 +74,7 @@ const RADIUS = { '': '8px', sm: '4px', md: '12px', lg: '20px', full: '9999px' };
 
 /* Custom classes styled by index.html inline <style> / zx-design.css /
  * zx-consent.js / zx-design.js, plus JS state hooks. Not utilities. */
-const CUSTOM = new Set(('animate-float-slow arch-grid-lines avatar avatar-dot badge blurred brand chip ' +
+const CUSTOM = new Set(('animate-float-reverse animate-float-slow arch-grid-lines aurora-orb avatar avatar-dot badge blurred brand card chip eq-bars glass-card glass-card-dark glass-nav glass-pill hero live-dot shimmer-btn zx-bubble zx-bubble-a zx-bubble-b zx-hero-photo zx-hero-shade zx-ico zx-orb-a zx-orb-b zx-orb-c zx-orb-d zx-orb-e zx-orb-f zx-solar zx-typing-pill zx-violet-band ' +
   'confetti-bit dark-section empty end-video err feed-comment feed-comment-form feed-comments feed-post ' +
   'feed-tabs fireflies game-board gift-row grow hint home-header home-header-actions in is-connected ' +
   'is-searching karmaMirror kicker kw lang-menu lang-suggest lang-suggest-inner lang-switch light list-item ' +
@@ -113,6 +113,7 @@ function utility(u) {
     'flex-col': [40, 'flex-direction:column'], 'flex-row': [40, 'flex-direction:row'],
     'flex-wrap': [40, 'flex-wrap:wrap'], 'flex-1': [40, 'flex:1 1 0%'],
     'shrink-0': [40, 'flex-shrink:0'], 'self-start': [40, 'align-self:flex-start'],
+    'self-end': [40, 'align-self:flex-end'],
     'items-center': [41, 'align-items:center'], 'items-start': [41, 'align-items:flex-start'],
     'items-stretch': [41, 'align-items:stretch'], 'items-end': [41, 'align-items:flex-end'],
     'justify-between': [42, 'justify-content:space-between'],
