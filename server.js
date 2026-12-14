@@ -3218,7 +3218,13 @@ function renderHomeLang(path,p){
   html=html.replace('<span>EN</span>','<span>'+(ZX_LANG_LABEL[lang]||lang.toUpperCase())+'</span>');
   html=html.replace('data-lang="en" aria-current="true"','data-lang="en"');
   html=html.replace('data-lang="'+lang+'"','data-lang="'+lang+'" aria-current="true"');
-  html=html.replace('</body>','<script>try{localStorage.setItem("tts-lang","'+lang+'")}catch(_){}window.ZX_HOME_ONLINE='+JSON.stringify(dict['Online']||'Online')+';window.ZX_HOME_STRANGERS='+JSON.stringify(dict['Strangers Online']||'Strangers Online')+';</script></body>');
+  // Inject localized live/online strings BEFORE zx-app.js runs (it used to
+  // be appended at </body>, after zx-app.js, so the JS fell back to English
+  // and overwrote the translated labels on every refresh interval).
+  const homeStrings={live:dict['Live']||'Live',suffix:dict['now \u2014 be first to chat']||'now \u2014 be first to chat',label:dict['Be First Online']||'Be First Online',online:dict['Online']||'Online',strangers:dict['Strangers Online']||'Strangers Online'};
+  const homeStringsScript='<script>try{localStorage.setItem("tts-lang","'+lang+'")}catch(_){}window.ZX_HOME_STRINGS='+JSON.stringify(homeStrings).replace(/</g,'\\u003c')+';window.ZX_HOME_ONLINE=window.ZX_HOME_STRINGS.online;window.ZX_HOME_STRANGERS=window.ZX_HOME_STRINGS.strangers;</script>';
+  if(/<script src="\/zx-app\.js/.test(html))html=html.replace(/<script src="\/zx-app\.js/,homeStringsScript+'<script src="/zx-app.js');
+  else html=html.replace('</body>',homeStringsScript+'</body>');
   // No-JS persistence: carry ?lang= on internal links (switcher/landing
   // and asset hrefs are left alone by decorateHref).
   html=html.replace(/href="(\/[^"]*)"/g,(m,h)=>'href="'+zxI18n.decorateHref(h,lang)+'"');

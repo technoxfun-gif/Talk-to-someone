@@ -21,8 +21,36 @@ function show(view){[homeView,setupView,chatView,inboxView,roomsView,feedView,ai
 function toast(text){var t=$('toast');t.textContent=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3200)}
 
 /* real online count */
-var _onlineInit=null;function refreshOnline(){if(!_onlineInit){var oc=$('onlineCount'),sf=$('onlineSuffix'),lb=$('onlineStatLabel');_onlineInit={live:oc?oc.textContent:'Live',suffix:sf?sf.textContent:'now — be first to chat',label:lb?lb.textContent:'Be First Online',online:(window.ZX_HOME_ONLINE||'Online'),strangers:(window.ZX_HOME_STRANGERS||'Strangers Online')}}
-fetch('/health').then(function(r){return r.json()}).then(function(d){var n=Number(d.online)||0;$('onlineCount').textContent=n>0?n:_onlineInit.live;var suf=$('onlineSuffix');if(suf)suf.textContent=n>0?_onlineInit.online:_onlineInit.suffix;var lab=$('onlineStatLabel');if(lab)lab.textContent=n>0?_onlineInit.strangers:_onlineInit.label;document.querySelectorAll('.onlineMirror').forEach(function(e){e.textContent=n>0?n:_onlineInit.live});roomCounts=d.rooms||{};dynamicRooms=d.publicRooms||dynamicRooms;renderRooms()}).catch(function(){var oc=$('onlineCount');if(oc&&_onlineInit)oc.textContent=_onlineInit.live})}
+/* Localized live/online strings: server injects window.ZX_HOME_STRINGS
+   (all 60 languages) BEFORE this script on language homepages. Prefer it;
+   else preserve the server-rendered DOM text; English only as last resort.
+   Never overwrite a translated label with hardcoded English. */
+var _onlineInit=null;
+function onlineStrings(){
+  if(_onlineInit)return _onlineInit;
+  var w=(typeof window!=='undefined'&&window.ZX_HOME_STRINGS)||{};
+  var oc=$('onlineCount'),sf=$('onlineSuffix'),lb=$('onlineStatLabel');
+  _onlineInit={
+    live:w.live||(oc?oc.textContent:'Live'),
+    suffix:w.suffix||(sf?sf.textContent:'now \u2014 be first to chat'),
+    label:w.label||(lb?lb.textContent:'Be First Online'),
+    online:w.online||(typeof window!=='undefined'&&window.ZX_HOME_ONLINE)||'Online',
+    strangers:w.strangers||(typeof window!=='undefined'&&window.ZX_HOME_STRANGERS)||'Strangers Online'
+  };
+  return _onlineInit;
+}
+function refreshOnline(){
+  var t=onlineStrings();
+  fetch('/health').then(function(r){return r.json()}).then(function(d){
+    var n=Number(d.online)||0;
+    var oc=$('onlineCount'); if(oc)oc.textContent=n>0?n:t.live;
+    var suf=$('onlineSuffix'); if(suf)suf.textContent=n>0?t.online:t.suffix;
+    var lab=$('onlineStatLabel'); if(lab)lab.textContent=n>0?t.strangers:t.label;
+    document.querySelectorAll('.onlineMirror').forEach(function(e){e.textContent=n>0?n:t.live});
+    document.querySelectorAll('.onlineMirrorSuffix').forEach(function(e){e.textContent=t.online});
+    roomCounts=d.rooms||{};dynamicRooms=d.publicRooms||dynamicRooms;renderRooms();
+  }).catch(function(){var oc=$('onlineCount');if(oc)oc.textContent=t.live});
+}
 refreshOnline();setInterval(refreshOnline,15000);
 
 /* P0 safety containment: fail-closed until the server flags load. The
