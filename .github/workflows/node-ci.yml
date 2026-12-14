@@ -1,8 +1,8 @@
-name: Node.js chat server tests
+name: ZEProX quality gates
 
 on:
   push:
-    branches: [main, "fix/**"]
+    branches: [main, "fix/**", "zeprox/**"]
   pull_request:
     branches: [main]
 
@@ -19,5 +19,5 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install
-      - name: Run WebSocket smoke tests
-        run: npm test
+      - name: Run functional, safety, security and localization tests
+        run: npm run test:quality
