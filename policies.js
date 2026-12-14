@@ -270,13 +270,13 @@ function register(seoAdd, SEO_PAGES) {
     fh: 'What remains on the server, honestly',
     fp: [
       'Safety records keyed by the hash of your old session token may remain: an age-declaration flag, block lists, strike counts, a ban until it expires (7-day default), distinct-reporter sets, and metadata-only report records (queue capped at the most recent 1000). They contain no name, email, phone number or message text, and once you delete the cookie nobody can link that hash back to you — including you, which is why a deletion request cannot identify a specific record without the token. Never send your session token to anyone.',
-      'There is currently no automatic expiry for age flags, block lists or report records beyond the caps and ban expiry described on the Data Retention page. Setting a shorter retention schedule is an owner decision still to be published; this page will be updated when it is.',
+      'Safety records expire automatically: age-declaration flags and block lists after 180 days, strike records after 24 hours, distinct-reporter sets after 30 days, and report records after 90 days (or sooner once 1000 newer reports exist). Bans expire after 7 days by default. See the Data Retention page for the full table.',
       'Deleting your cookie also ends your block list and any ban attached to that session. That is a known limit of cookie-based safety, stated openly rather than hidden.',
     ],
     extra: OWNER_PLACEHOLDER,
     faq: [
       ['How do I delete my account?', 'There is no account. Clear site data for zeprox.cyou in your browser and close the tab; that deletes everything stored on your device.'],
-      ['Can ZEProX delete my safety records on request?', 'Records are keyed by a one-way hash with no name or email attached, so a specific record cannot be identified as yours without the session token, which you must never share. Bans expire; report records roll off after 1000 newer reports.'],
+      ['Can ZEProX delete my safety records on request?', 'Records are keyed by a one-way hash with no name or email attached, so a specific record cannot be identified as yours without the session token, which you must never share. Bans expire after 7 days by default; age flags and block lists expire after 180 days, reporter sets after 30 days, and report records after 90 days or 1000 newer reports, whichever comes first.'],
     ],
     rel: ['data-retention', 'privacy', 'cookies', 'contact/privacy-request'],
   }), 'Data Deletion');
@@ -610,21 +610,21 @@ function register(seoAdd, SEO_PAGES) {
 
   add('/data-retention/', page({
     title: 'Data Retention | ZEProX',
-    desc: 'ZEProX data retention: what is kept, where, and for how long — messages, safety records, metrics, local storage and gaps.',
+    desc: 'ZEProX data retention: what is kept, where, and for how long — messages, safety records, metrics and local storage.',
     h1: 'Data Retention', crumb: 'Data Retention',
     intro: [
-      'Last updated: ' + UPDATED + '. The shortest retention is for the most sensitive thing: private chat messages are not stored at all. This page lists everything else with its actual period, including records that currently have no automatic expiry.',
+      'Last updated: ' + UPDATED + '. The shortest retention is for the most sensitive thing: private chat messages are not stored at all. This page lists everything else with its actual period, including the automatic expiry period for every safety record.',
     ],
     how: [
       'Messages: relayed live, zero server retention.',
       'On-device data: yours until you clear site data.',
-      'Safety records: hashed, capped, and partly without expiry — see table.',
+      'Safety records: hashed, capped, and automatically expired — see table.',
     ],
     fh: 'Retention in detail',
     fp: [
       METRICS_NOTE,
       'ScrollX posts and poll votes live in server memory only and are lost on restart. Confessions, public rooms, photo, voice and video are disabled, so no such content is accepted or retained. Private-room messages are relayed live like one-to-one chat.',
-      'Known gap: age-declaration flags, block lists, strike records and distinct-reporter sets have no automatic expiry in the current code, and report records roll off only after 1000 newer reports. A published retention schedule with automatic deletion is an owner decision still outstanding; until it exists, this page describes the code as it is, not as it should be.',
+      'Automatic expiry runs in the server code: expired records are pruned when the safety store loads and at most hourly after that, and each safety map is capped at 50,000 sessions with expired/oldest records evicted first. The safety file still lives on the hosting instance disk, so a redeploy or instance replacement can clear it sooner than these periods — expiry is a maximum, not a promise that a record survives that long.',
       'Hosting and rate-limit data: IP-based rate-limit counters are in memory and reset on restart. The hosting provider may keep its own technical logs under its policies; ZEProX does not publish a log-retention period for the host because none has been confirmed by the owner.',
     ],
     table: {
@@ -632,11 +632,12 @@ function register(seoAdd, SEO_PAGES) {
       rows: [
         ['Private chat and room messages', 'Relayed live only', 'Not stored'],
         ['Session cookie zeprox_sid', 'Your browser; hash on server', 'Cookie 180 days; hash in safety records below'],
-        ['Age-declaration flag', 'Server safety file (hashed ID)', 'No automatic expiry yet'],
-        ['Block lists', 'Server safety file (hashed IDs)', 'Up to 500 per session; no automatic expiry yet'],
-        ['Strikes', 'Server safety file (hashed ID)', 'Count decays after 24 hours; record remains'],
+        ['Age-declaration flag', 'Server safety file (hashed ID)', '180 days, then you declare again'],
+        ['Block lists', 'Server safety file (hashed IDs)', 'Up to 500 per session; each block expires after 180 days'],
+        ['Strikes', 'Server safety file (hashed ID)', 'Record expires after 24 hours'],
+        ['Distinct-reporter sets', 'Server safety file (hashed IDs)', 'Only reporters from the last 30 days count; older entries expire'],
         ['Bans', 'Server safety file (hashed ID)', '7 days by default, then expired on next check'],
-        ['Report records', 'Server report queue (metadata only)', 'Most recent 1000 kept'],
+        ['Report records', 'Server report queue (metadata only)', '90 days, and at most the most recent 1000 kept'],
         ['Aggregate metrics', 'Server memory', 'Reset on restart'],
         ['ScrollX posts, poll votes', 'Server memory', 'Lost on restart'],
         ['Consent, preferences, tool data', 'Your browser local storage', 'Until you clear site data'],
@@ -645,7 +646,7 @@ function register(seoAdd, SEO_PAGES) {
     },
     faq: [
       ['How long are chats kept?', 'They are not kept. Private messages are relayed live with zero server retention.'],
-      ['When are safety records deleted?', 'Bans expire after 7 days by default and reports roll off after 1000 newer ones. Age flags and block lists have no automatic expiry yet — a stated gap.'],
+      ['When are safety records deleted?', 'Automatically: bans after 7 days by default, strikes after 24 hours, distinct-reporter sets after 30 days, report records after 90 days (or 1000 newer reports), and age flags and block lists after 180 days. A redeploy can clear the safety file sooner.'],
     ],
     rel: ['privacy', 'contact/deletion', 'cookies', 'reporting'],
   }), 'Data Retention');

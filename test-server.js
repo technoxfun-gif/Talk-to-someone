@@ -295,7 +295,7 @@ async function main() {
     assert.strictEqual(manifest.display, 'standalone');
     assert.ok(manifest.icons.some((i) => i.src === '/icon.svg'));
     const sitemap = await (await fetch(`http://127.0.0.1:${PORT}/sitemap.xml`)).text();
-    assert.ok(sitemap.includes('<lastmod>'), 'sitemap has lastmod');
+    assert.ok(!sitemap.includes('<lastmod>'), 'sitemap omits unverified blanket lastmod');
     const v = connect('V'); const w = connect('W'); const vOut = connect('VOut');
     await Promise.all([v, w, vOut].map((c) => new Promise((r) => c.ws.on('open', r))));
     v.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Veena_1', gender: 'female', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });

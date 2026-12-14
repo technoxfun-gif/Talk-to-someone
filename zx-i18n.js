@@ -6,8 +6,8 @@
  * server.js for SEO-template chrome, so both render the same strings.
  *
  * Scope honesty: this covers core chrome/system/safety strings only.
- * Tools, games, learn and AI module content, footer link labels, related-page
- * labels and most in-chat feature strings remain English — see
+ * Tools, games, learn and AI module content, related-page labels and most in-chat feature strings remain English;
+ * footer/nav/settings/error chrome is translated for the top 10 — see
  * infinity3-localization-matrix-wave3.md in the goal files.
  * Missing language/key falls back to English; never renders a raw key.
  * Placeholders use {name} syntax and must be preserved in every language
@@ -66,7 +66,51 @@
       privacyTitle: 'Your privacy choices',
       privacyBody: 'Chat messages are relayed live and are not stored on our server. Your language, theme and this choice are saved on this device. Analytics (Google Tag Manager) and ads (Google AdSense) load only if you accept them; Google may then set cookies. Rejecting keeps chat fully working.',
       acceptAll: 'Accept all', rejectAll: 'Reject all', customize: 'Customize',
-      saveChoices: 'Save choices', privacyPolicy: 'Privacy policy'
+      saveChoices: 'Save choices', privacyPolicy: 'Privacy policy',
+      connect: "Connect",
+      play: "Play",
+      learn: "Learn",
+      create: "Create",
+      tools: "Tools",
+      games: "Games",
+      myZeprox: "My ZEProX",
+      chatWithoutLogin: "Chat without login",
+      privacy: "Privacy",
+      terms: "Terms",
+      contact: "Contact",
+      about: "About",
+      blog: "Blog",
+      startRandomChat: "Start Random Chat",
+      next: "Next",
+      stop: "Stop",
+      block: "Block",
+      report: "Report",
+      send: "Send",
+      messagePlaceholder: "Type a message…",
+      male: "Male",
+      female: "Female",
+      privateLabel: "Private",
+      settings: "Settings",
+      theme: "Theme",
+      autoTranslate: "Auto-translate",
+      on: "On",
+      off: "Off",
+      menu: "Menu",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      searchLanguage: "Search language",
+      breadcrumb: "Breadcrumb",
+      errCameraDenied: "Camera/mic permission denied.",
+      errMicDenied: "Microphone permission denied. Allow mic to send voice messages.",
+      errImageTooLarge: "Image too large. Try a smaller image.",
+      errTranslationFailed: "Translation failed. Please try again.",
+      linkCopied: "Link copied! Share it with friends",
+      errEnterRoomName: "Enter a room name (2+ characters).",
+      errJoinRoomFirst: "Join a group room first",
+      errVoiceUnsupported: "Voice messages are not supported in this browser.",
+      errVideoUnsupported: "Video is not supported in this browser.",
+      pageNotFound: "Page not found",
+      pageNotFoundBody: "This page does not exist. Start a free anonymous chat, or explore tools, games and learning instead."
     },
     hi: {
       startChatting: 'चैट शुरू करें', inbox: 'इनबॉक्स',
@@ -112,7 +156,51 @@
       privacyTitle: 'आपकी गोपनीयता पसंद',
       privacyBody: 'चैट संदेश लाइव भेजे जाते हैं और हमारे सर्वर पर नहीं रखे जाते। आपकी भाषा, थीम और यह पसंद इस डिवाइस पर सेव होती है। Analytics (Google Tag Manager) और ads (Google AdSense) केवल आपकी स्वीकृति पर लोड होते हैं; तब Google cookies लगा सकता है। अस्वीकार करने पर भी चैट पूरी तरह चलती है।',
       acceptAll: 'सभी स्वीकारें', rejectAll: 'सभी अस्वीकारें', customize: 'चुनें',
-      saveChoices: 'पसंद सेव करें', privacyPolicy: 'गोपनीयता नीति'
+      saveChoices: 'पसंद सेव करें', privacyPolicy: 'गोपनीयता नीति',
+      connect: "जुड़ें",
+      play: "खेलें",
+      learn: "सीखें",
+      create: "बनाएं",
+      tools: "टूल्स",
+      games: "गेम्स",
+      myZeprox: "मेरा ZEProX",
+      chatWithoutLogin: "बिना लॉगिन चैट",
+      privacy: "गोपनीयता",
+      terms: "शर्तें",
+      contact: "संपर्क",
+      about: "हमारे बारे में",
+      blog: "ब्लॉग",
+      startRandomChat: "रैंडम चैट शुरू करें",
+      next: "अगला",
+      stop: "रोकें",
+      block: "ब्लॉक",
+      report: "रिपोर्ट",
+      send: "भेजें",
+      messagePlaceholder: "संदेश लिखें…",
+      male: "पुरुष",
+      female: "महिला",
+      privateLabel: "निजी",
+      settings: "सेटिंग्स",
+      theme: "थीम",
+      autoTranslate: "ऑटो-अनुवाद",
+      on: "चालू",
+      off: "बंद",
+      menu: "मेनू",
+      openMenu: "मेनू खोलें",
+      closeMenu: "मेनू बंद करें",
+      searchLanguage: "भाषा खोजें",
+      breadcrumb: "नेविगेशन पथ",
+      errCameraDenied: "कैमरा/माइक की अनुमति नहीं मिली।",
+      errMicDenied: "माइक की अनुमति नहीं मिली। वॉइस संदेश के लिए माइक अनुमति दें।",
+      errImageTooLarge: "तस्वीर बहुत बड़ी है। छोटी तस्वीर आज़माएँ।",
+      errTranslationFailed: "अनुवाद विफल हुआ। कृपया फिर कोशिश करें।",
+      linkCopied: "लिंक कॉपी हुआ! दोस्तों के साथ साझा करें",
+      errEnterRoomName: "रूम का नाम लिखें (2+ अक्षर)।",
+      errJoinRoomFirst: "पहले किसी ग्रुप रूम में शामिल हों",
+      errVoiceUnsupported: "इस ब्राउज़र में वॉइस संदेश समर्थित नहीं हैं।",
+      errVideoUnsupported: "इस ब्राउज़र में वीडियो समर्थित नहीं है।",
+      pageNotFound: "पेज नहीं मिला",
+      pageNotFoundBody: "यह पेज मौजूद नहीं है। मुफ़्त गुमनाम चैट शुरू करें, या टूल्स, गेम्स और सीखना देखें।"
     },
     ur: {
       startChatting: 'چیٹ شروع کریں', inbox: 'ان باکس',
@@ -158,7 +246,51 @@
       privacyTitle: 'آپ کی پرائیویسی پسند',
       privacyBody: 'چیٹ پیغامات لائیو بھیجے جاتے ہیں اور ہمارے سرور پر محفوظ نہیں ہوتے۔ آپ کی زبان، تھیم اور یہ پسند اس ڈیوائس پر محفوظ ہوتی ہے۔ Analytics (Google Tag Manager) اور ads (Google AdSense) صرف آپ کی اجازت پر لوڈ ہوتے ہیں؛ تب Google cookies لگا سکتا ہے۔ انکار پر بھی چیٹ مکمل چلتی ہے۔',
       acceptAll: 'سب قبول کریں', rejectAll: 'سب رد کریں', customize: 'منتخب کریں',
-      saveChoices: 'پسند محفوظ کریں', privacyPolicy: 'پرائیویسی پالیسی'
+      saveChoices: 'پسند محفوظ کریں', privacyPolicy: 'پرائیویسی پالیسی',
+      connect: "جڑیں",
+      play: "کھیلیں",
+      learn: "سیکھیں",
+      create: "بنائیں",
+      tools: "ٹولز",
+      games: "گیمز",
+      myZeprox: "میرا ZEProX",
+      chatWithoutLogin: "بغیر لاگ ان چیٹ",
+      privacy: "رازداری",
+      terms: "شرائط",
+      contact: "رابطہ",
+      about: "ہمارے بارے میں",
+      blog: "بلاگ",
+      startRandomChat: "رینڈم چیٹ شروع کریں",
+      next: "اگلا",
+      stop: "روکیں",
+      block: "بلاک",
+      report: "رپورٹ",
+      send: "بھیجیں",
+      messagePlaceholder: "پیغام لکھیں…",
+      male: "مرد",
+      female: "عورت",
+      privateLabel: "نجی",
+      settings: "ترتیبات",
+      theme: "تھیم",
+      autoTranslate: "خودکار ترجمہ",
+      on: "آن",
+      off: "آف",
+      menu: "مینو",
+      openMenu: "مینو کھولیں",
+      closeMenu: "مینو بند کریں",
+      searchLanguage: "زبان تلاش کریں",
+      breadcrumb: "نیویگیشن راستہ",
+      errCameraDenied: "کیمرہ/مائیک کی اجازت نہیں ملی۔",
+      errMicDenied: "مائیک کی اجازت نہیں ملی۔ وائس پیغام کے لیے مائیک کی اجازت دیں۔",
+      errImageTooLarge: "تصویر بہت بڑی ہے۔ چھوٹی تصویر آزمائیں۔",
+      errTranslationFailed: "ترجمہ ناکام ہوا۔ براہ کرم دوبارہ کوشش کریں۔",
+      linkCopied: "لنک کاپی ہو گیا! دوستوں کے ساتھ شیئر کریں",
+      errEnterRoomName: "روم کا نام لکھیں (2+ حروف)۔",
+      errJoinRoomFirst: "پہلے کسی گروپ روم میں شامل ہوں",
+      errVoiceUnsupported: "اس براؤزر میں وائس پیغامات معاون نہیں ہیں۔",
+      errVideoUnsupported: "اس براؤزر میں ویڈیو معاون نہیں ہے۔",
+      pageNotFound: "صفحہ نہیں ملا",
+      pageNotFoundBody: "یہ صفحہ موجود نہیں ہے۔ مفت گمنام چیٹ شروع کریں، یا ٹولز، گیمز اور سیکھنا دیکھیں۔"
     },
     ar: {
       startChatting: 'ابدأ الدردشة', inbox: 'البريد الوارد',
@@ -204,7 +336,51 @@
       privacyTitle: 'خيارات الخصوصية',
       privacyBody: 'تُرسل رسائل الدردشة مباشرة ولا تُحفظ على خادمنا. تُحفظ لغتك والمظهر وهذا الاختيار على هذا الجهاز. لا تُحمَّل أدوات التحليلات (Google Tag Manager) والإعلانات (Google AdSense) إلا بموافقتك؛ عندها قد يضع Google ملفات تعريف ارتباط. الرفض لا يمنع الدردشة.',
       acceptAll: 'قبول الكل', rejectAll: 'رفض الكل', customize: 'تخصيص',
-      saveChoices: 'حفظ الخيارات', privacyPolicy: 'سياسة الخصوصية'
+      saveChoices: 'حفظ الخيارات', privacyPolicy: 'سياسة الخصوصية',
+      connect: "تواصل",
+      play: "العب",
+      learn: "تعلّم",
+      create: "أنشئ",
+      tools: "الأدوات",
+      games: "الألعاب",
+      myZeprox: "ZEProX الخاص بي",
+      chatWithoutLogin: "دردشة بدون تسجيل دخول",
+      privacy: "الخصوصية",
+      terms: "الشروط",
+      contact: "اتصل بنا",
+      about: "حول",
+      blog: "المدونة",
+      startRandomChat: "ابدأ دردشة عشوائية",
+      next: "التالي",
+      stop: "إيقاف",
+      block: "حظر",
+      report: "إبلاغ",
+      send: "إرسال",
+      messagePlaceholder: "اكتب رسالة…",
+      male: "ذكر",
+      female: "أنثى",
+      privateLabel: "خاص",
+      settings: "الإعدادات",
+      theme: "المظهر",
+      autoTranslate: "الترجمة التلقائية",
+      on: "تشغيل",
+      off: "إيقاف",
+      menu: "القائمة",
+      openMenu: "فتح القائمة",
+      closeMenu: "إغلاق القائمة",
+      searchLanguage: "بحث عن لغة",
+      breadcrumb: "مسار التنقل",
+      errCameraDenied: "تم رفض إذن الكاميرا/الميكروفون.",
+      errMicDenied: "تم رفض إذن الميكروفون. اسمح به لإرسال رسائل صوتية.",
+      errImageTooLarge: "الصورة كبيرة جدًا. جرّب صورة أصغر.",
+      errTranslationFailed: "فشلت الترجمة. حاول مرة أخرى.",
+      linkCopied: "تم نسخ الرابط! شاركه مع الأصدقاء",
+      errEnterRoomName: "أدخل اسم غرفة (حرفان على الأقل).",
+      errJoinRoomFirst: "انضم إلى غرفة جماعية أولًا",
+      errVoiceUnsupported: "الرسائل الصوتية غير مدعومة في هذا المتصفح.",
+      errVideoUnsupported: "الفيديو غير مدعوم في هذا المتصفح.",
+      pageNotFound: "الصفحة غير موجودة",
+      pageNotFoundBody: "هذه الصفحة غير موجودة. ابدأ دردشة مجهولة مجانية، أو استكشف الأدوات والألعاب والتعلّم."
     },
     es: {
       startChatting: 'Empezar a chatear', inbox: 'Bandeja de entrada',
@@ -250,7 +426,51 @@
       privacyTitle: 'Tus opciones de privacidad',
       privacyBody: 'Los mensajes se transmiten en vivo y no se guardan en nuestro servidor. Tu idioma, tema y esta elección se guardan en este dispositivo. La analítica (Google Tag Manager) y los anuncios (Google AdSense) solo se cargan si los aceptas; Google puede poner cookies. Rechazar mantiene el chat funcionando.',
       acceptAll: 'Aceptar todo', rejectAll: 'Rechazar todo', customize: 'Personalizar',
-      saveChoices: 'Guardar opciones', privacyPolicy: 'Política de privacidad'
+      saveChoices: 'Guardar opciones', privacyPolicy: 'Política de privacidad',
+      connect: "Conectar",
+      play: "Jugar",
+      learn: "Aprender",
+      create: "Crear",
+      tools: "Herramientas",
+      games: "Juegos",
+      myZeprox: "Mi ZEProX",
+      chatWithoutLogin: "Chat sin registro",
+      privacy: "Privacidad",
+      terms: "Términos",
+      contact: "Contacto",
+      about: "Acerca de",
+      blog: "Blog",
+      startRandomChat: "Iniciar chat aleatorio",
+      next: "Siguiente",
+      stop: "Detener",
+      block: "Bloquear",
+      report: "Reportar",
+      send: "Enviar",
+      messagePlaceholder: "Escribe un mensaje…",
+      male: "Hombre",
+      female: "Mujer",
+      privateLabel: "Privado",
+      settings: "Ajustes",
+      theme: "Tema",
+      autoTranslate: "Traducción automática",
+      on: "Activado",
+      off: "Desactivado",
+      menu: "Menú",
+      openMenu: "Abrir menú",
+      closeMenu: "Cerrar menú",
+      searchLanguage: "Buscar idioma",
+      breadcrumb: "Ruta de navegación",
+      errCameraDenied: "Permiso de cámara/micrófono denegado.",
+      errMicDenied: "Permiso de micrófono denegado. Permítelo para enviar mensajes de voz.",
+      errImageTooLarge: "Imagen demasiado grande. Prueba una más pequeña.",
+      errTranslationFailed: "La traducción falló. Inténtalo de nuevo.",
+      linkCopied: "¡Enlace copiado! Compártelo con amigos",
+      errEnterRoomName: "Escribe un nombre de sala (2+ caracteres).",
+      errJoinRoomFirst: "Únete primero a una sala de grupo",
+      errVoiceUnsupported: "Los mensajes de voz no son compatibles con este navegador.",
+      errVideoUnsupported: "El vídeo no es compatible con este navegador.",
+      pageNotFound: "Página no encontrada",
+      pageNotFoundBody: "Esta página no existe. Inicia un chat anónimo gratuito o explora herramientas, juegos y aprendizaje."
     },
     pt: {
       startChatting: 'Começar a conversar', inbox: 'Caixa de entrada',
@@ -296,7 +516,51 @@
       privacyTitle: 'Suas opções de privacidade',
       privacyBody: 'As mensagens são transmitidas ao vivo e não ficam guardadas no nosso servidor. Seu idioma, tema e esta escolha ficam salvos neste aparelho. Análise (Google Tag Manager) e anúncios (Google AdSense) só carregam se você aceitar; o Google pode definir cookies. Recusar mantém o chat funcionando.',
       acceptAll: 'Aceitar tudo', rejectAll: 'Recusar tudo', customize: 'Personalizar',
-      saveChoices: 'Salvar opções', privacyPolicy: 'Política de privacidade'
+      saveChoices: 'Salvar opções', privacyPolicy: 'Política de privacidade',
+      connect: "Conectar",
+      play: "Jogar",
+      learn: "Aprender",
+      create: "Criar",
+      tools: "Ferramentas",
+      games: "Jogos",
+      myZeprox: "Meu ZEProX",
+      chatWithoutLogin: "Chat sem login",
+      privacy: "Privacidade",
+      terms: "Termos",
+      contact: "Contato",
+      about: "Sobre",
+      blog: "Blog",
+      startRandomChat: "Iniciar chat aleatório",
+      next: "Próximo",
+      stop: "Parar",
+      block: "Bloquear",
+      report: "Denunciar",
+      send: "Enviar",
+      messagePlaceholder: "Digite uma mensagem…",
+      male: "Homem",
+      female: "Mulher",
+      privateLabel: "Privado",
+      settings: "Configurações",
+      theme: "Tema",
+      autoTranslate: "Tradução automática",
+      on: "Ligado",
+      off: "Desligado",
+      menu: "Menu",
+      openMenu: "Abrir menu",
+      closeMenu: "Fechar menu",
+      searchLanguage: "Pesquisar idioma",
+      breadcrumb: "Trilha de navegação",
+      errCameraDenied: "Permissão de câmera/microfone negada.",
+      errMicDenied: "Permissão de microfone negada. Permita para enviar mensagens de voz.",
+      errImageTooLarge: "Imagem muito grande. Tente uma menor.",
+      errTranslationFailed: "A tradução falhou. Tente novamente.",
+      linkCopied: "Link copiado! Compartilhe com amigos",
+      errEnterRoomName: "Digite um nome de sala (2+ caracteres).",
+      errJoinRoomFirst: "Entre primeiro em uma sala de grupo",
+      errVoiceUnsupported: "Mensagens de voz não são suportadas neste navegador.",
+      errVideoUnsupported: "Vídeo não é suportado neste navegador.",
+      pageNotFound: "Página não encontrada",
+      pageNotFoundBody: "Esta página não existe. Inicie um chat anônimo gratuito ou explore ferramentas, jogos e aprendizado."
     },
     id: {
       startChatting: 'Mulai Mengobrol', inbox: 'Kotak Masuk',
@@ -342,7 +606,51 @@
       privacyTitle: 'Pilihan privasi kamu',
       privacyBody: 'Pesan chat diteruskan langsung dan tidak disimpan di server kami. Bahasa, tema, dan pilihan ini disimpan di perangkat ini. Analitik (Google Tag Manager) dan iklan (Google AdSense) hanya dimuat jika kamu menerimanya; Google dapat memasang cookies. Menolak tetap membuat chat berfungsi penuh.',
       acceptAll: 'Terima semua', rejectAll: 'Tolak semua', customize: 'Sesuaikan',
-      saveChoices: 'Simpan pilihan', privacyPolicy: 'Kebijakan privasi'
+      saveChoices: 'Simpan pilihan', privacyPolicy: 'Kebijakan privasi',
+      connect: "Terhubung",
+      play: "Main",
+      learn: "Belajar",
+      create: "Buat",
+      tools: "Alat",
+      games: "Permainan",
+      myZeprox: "ZEProX Saya",
+      chatWithoutLogin: "Chat tanpa login",
+      privacy: "Privasi",
+      terms: "Ketentuan",
+      contact: "Kontak",
+      about: "Tentang",
+      blog: "Blog",
+      startRandomChat: "Mulai chat acak",
+      next: "Berikutnya",
+      stop: "Berhenti",
+      block: "Blokir",
+      report: "Laporkan",
+      send: "Kirim",
+      messagePlaceholder: "Tulis pesan…",
+      male: "Pria",
+      female: "Wanita",
+      privateLabel: "Pribadi",
+      settings: "Pengaturan",
+      theme: "Tema",
+      autoTranslate: "Terjemahan otomatis",
+      on: "Aktif",
+      off: "Nonaktif",
+      menu: "Menu",
+      openMenu: "Buka menu",
+      closeMenu: "Tutup menu",
+      searchLanguage: "Cari bahasa",
+      breadcrumb: "Jalur navigasi",
+      errCameraDenied: "Izin kamera/mikrofon ditolak.",
+      errMicDenied: "Izin mikrofon ditolak. Izinkan untuk mengirim pesan suara.",
+      errImageTooLarge: "Gambar terlalu besar. Coba gambar yang lebih kecil.",
+      errTranslationFailed: "Terjemahan gagal. Coba lagi.",
+      linkCopied: "Tautan disalin! Bagikan ke teman",
+      errEnterRoomName: "Masukkan nama ruang (2+ karakter).",
+      errJoinRoomFirst: "Bergabunglah dulu ke ruang grup",
+      errVoiceUnsupported: "Pesan suara tidak didukung di browser ini.",
+      errVideoUnsupported: "Video tidak didukung di browser ini.",
+      pageNotFound: "Halaman tidak ditemukan",
+      pageNotFoundBody: "Halaman ini tidak ada. Mulai chat anonim gratis, atau jelajahi alat, permainan, dan pembelajaran."
     },
     bn: {
       startChatting: 'চ্যাট শুরু করুন', inbox: 'ইনবক্স',
@@ -388,7 +696,51 @@
       privacyTitle: 'আপনার গোপনীয়তার পছন্দ',
       privacyBody: 'চ্যাট বার্তা লাইভ পাঠানো হয় এবং আমাদের সার্ভারে রাখা হয় না। আপনার ভাষা, থিম ও এই পছন্দ এই ডিভাইসে সেভ হয়। Analytics (Google Tag Manager) ও ads (Google AdSense) শুধু আপনার সম্মতিতে লোড হয়; তখন Google cookies দিতে পারে। অস্বীকার করলেও চ্যাট পুরোপুরি চলবে।',
       acceptAll: 'সব গ্রহণ করুন', rejectAll: 'সব অস্বীকার করুন', customize: 'বেছে নিন',
-      saveChoices: 'পছন্দ সেভ করুন', privacyPolicy: 'গোপনীয়তা নীতি'
+      saveChoices: 'পছন্দ সেভ করুন', privacyPolicy: 'গোপনীয়তা নীতি',
+      connect: "যোগ দিন",
+      play: "খেলুন",
+      learn: "শিখুন",
+      create: "তৈরি করুন",
+      tools: "টুলস",
+      games: "গেমস",
+      myZeprox: "আমার ZEProX",
+      chatWithoutLogin: "লগইন ছাড়া চ্যাট",
+      privacy: "গোপনীয়তা",
+      terms: "শর্তাবলি",
+      contact: "যোগাযোগ",
+      about: "সম্পর্কে",
+      blog: "ব্লগ",
+      startRandomChat: "র‍্যান্ডম চ্যাট শুরু করুন",
+      next: "পরবর্তী",
+      stop: "থামুন",
+      block: "ব্লক",
+      report: "রিপোর্ট",
+      send: "পাঠান",
+      messagePlaceholder: "বার্তা লিখুন…",
+      male: "পুরুষ",
+      female: "মহিলা",
+      privateLabel: "ব্যক্তিগত",
+      settings: "সেটিংস",
+      theme: "থিম",
+      autoTranslate: "স্বয়ংক্রিয় অনুবাদ",
+      on: "চালু",
+      off: "বন্ধ",
+      menu: "মেনু",
+      openMenu: "মেনু খুলুন",
+      closeMenu: "মেনু বন্ধ করুন",
+      searchLanguage: "ভাষা খুঁজুন",
+      breadcrumb: "নেভিগেশন পথ",
+      errCameraDenied: "ক্যামেরা/মাইকের অনুমতি পাওয়া যায়নি।",
+      errMicDenied: "মাইকের অনুমতি পাওয়া যায়নি। ভয়েস বার্তার জন্য মাইক অনুমতি দিন।",
+      errImageTooLarge: "ছবি খুব বড়। ছোট ছবি চেষ্টা করুন।",
+      errTranslationFailed: "অনুবাদ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
+      linkCopied: "লিংক কপি হয়েছে! বন্ধুদের সঙ্গে শেয়ার করুন",
+      errEnterRoomName: "রুমের নাম লিখুন (2+ অক্ষর)।",
+      errJoinRoomFirst: "আগে কোনো গ্রুপ রুমে যোগ দিন",
+      errVoiceUnsupported: "এই ব্রাউজারে ভয়েস বার্তা সমর্থিত নয়।",
+      errVideoUnsupported: "এই ব্রাউজারে ভিডিও সমর্থিত নয়।",
+      pageNotFound: "পেজ পাওয়া যায়নি",
+      pageNotFoundBody: "এই পেজটি নেই। বিনামূল্যে বেনামী চ্যাট শুরু করুন, অথবা টুলস, গেমস ও শেখা দেখুন।"
     },
     fil: {
       startChatting: 'Simulan ang Chat', inbox: 'Inbox',
@@ -434,7 +786,51 @@
       privacyTitle: 'Mga pagpipilian mo sa privacy',
       privacyBody: 'Live na ipinapadala ang chat messages at hindi iniimbak sa aming server. Ang wika, theme, at pagpipiliang ito ay naka-save sa device na ito. Maglo-load lang ang analytics (Google Tag Manager) at ads (Google AdSense) kung tatanggapin mo; maaaring maglagay ang Google ng cookies. Gumagana pa rin nang buo ang chat kahit tumanggi ka.',
       acceptAll: 'Tanggapin lahat', rejectAll: 'Tanggihan lahat', customize: 'I-customize',
-      saveChoices: 'I-save ang mga pagpipilian', privacyPolicy: 'Patakaran sa privacy'
+      saveChoices: 'I-save ang mga pagpipilian', privacyPolicy: 'Patakaran sa privacy',
+      connect: "Kumonekta",
+      play: "Maglaro",
+      learn: "Matuto",
+      create: "Lumikha",
+      tools: "Mga Tool",
+      games: "Mga Laro",
+      myZeprox: "Aking ZEProX",
+      chatWithoutLogin: "Chat nang walang login",
+      privacy: "Privacy",
+      terms: "Mga Tuntunin",
+      contact: "Makipag-ugnayan",
+      about: "Tungkol",
+      blog: "Blog",
+      startRandomChat: "Simulan ang random chat",
+      next: "Susunod",
+      stop: "Huminto",
+      block: "I-block",
+      report: "I-report",
+      send: "Ipadala",
+      messagePlaceholder: "Mag-type ng mensahe…",
+      male: "Lalaki",
+      female: "Babae",
+      privateLabel: "Pribado",
+      settings: "Mga Setting",
+      theme: "Tema",
+      autoTranslate: "Awtomatikong pagsasalin",
+      on: "Naka-on",
+      off: "Naka-off",
+      menu: "Menu",
+      openMenu: "Buksan ang menu",
+      closeMenu: "Isara ang menu",
+      searchLanguage: "Maghanap ng wika",
+      breadcrumb: "Landas ng navigation",
+      errCameraDenied: "Tinanggihan ang pahintulot sa camera/mic.",
+      errMicDenied: "Tinanggihan ang pahintulot sa mikropono. Payagan ito para magpadala ng voice messages.",
+      errImageTooLarge: "Masyadong malaki ang larawan. Sumubok ng mas maliit.",
+      errTranslationFailed: "Nabigo ang pagsasalin. Subukan muli.",
+      linkCopied: "Nakopya ang link! Ibahagi sa mga kaibigan",
+      errEnterRoomName: "Maglagay ng pangalan ng room (2+ character).",
+      errJoinRoomFirst: "Sumali muna sa group room",
+      errVoiceUnsupported: "Hindi suportado ang voice messages sa browser na ito.",
+      errVideoUnsupported: "Hindi suportado ang video sa browser na ito.",
+      pageNotFound: "Hindi nakita ang pahina",
+      pageNotFoundBody: "Wala ang pahinang ito. Simulan ang libreng anonymous chat, o tuklasin ang mga tool, laro, at pagkatuto."
     },
     fr: {
       startChatting: 'Commencer à discuter', inbox: 'Boîte de réception',
@@ -480,7 +876,51 @@
       privacyTitle: 'Vos choix de confidentialité',
       privacyBody: 'Les messages sont transmis en direct et ne sont pas conservés sur notre serveur. Votre langue, votre thème et ce choix sont enregistrés sur cet appareil. L’analyse (Google Tag Manager) et les publicités (Google AdSense) ne se chargent que si vous les acceptez ; Google peut alors déposer des cookies. Refuser laisse le chat pleinement fonctionnel.',
       acceptAll: 'Tout accepter', rejectAll: 'Tout refuser', customize: 'Personnaliser',
-      saveChoices: 'Enregistrer les choix', privacyPolicy: 'Politique de confidentialité'
+      saveChoices: 'Enregistrer les choix', privacyPolicy: 'Politique de confidentialité',
+      connect: "Connecter",
+      play: "Jouer",
+      learn: "Apprendre",
+      create: "Créer",
+      tools: "Outils",
+      games: "Jeux",
+      myZeprox: "Mon ZEProX",
+      chatWithoutLogin: "Chat sans connexion",
+      privacy: "Confidentialité",
+      terms: "Conditions",
+      contact: "Contact",
+      about: "À propos",
+      blog: "Blog",
+      startRandomChat: "Démarrer un chat aléatoire",
+      next: "Suivant",
+      stop: "Arrêter",
+      block: "Bloquer",
+      report: "Signaler",
+      send: "Envoyer",
+      messagePlaceholder: "Écrivez un message…",
+      male: "Homme",
+      female: "Femme",
+      privateLabel: "Privé",
+      settings: "Paramètres",
+      theme: "Thème",
+      autoTranslate: "Traduction automatique",
+      on: "Activé",
+      off: "Désactivé",
+      menu: "Menu",
+      openMenu: "Ouvrir le menu",
+      closeMenu: "Fermer le menu",
+      searchLanguage: "Rechercher une langue",
+      breadcrumb: "Fil d’Ariane",
+      errCameraDenied: "Autorisation caméra/micro refusée.",
+      errMicDenied: "Autorisation micro refusée. Autorisez-le pour envoyer des messages vocaux.",
+      errImageTooLarge: "Image trop grande. Essayez une image plus petite.",
+      errTranslationFailed: "La traduction a échoué. Réessayez.",
+      linkCopied: "Lien copié ! Partagez-le avec des amis",
+      errEnterRoomName: "Entrez un nom de salon (2+ caractères).",
+      errJoinRoomFirst: "Rejoignez d’abord un salon de groupe",
+      errVoiceUnsupported: "Les messages vocaux ne sont pas pris en charge dans ce navigateur.",
+      errVideoUnsupported: "La vidéo n’est pas prise en charge dans ce navigateur.",
+      pageNotFound: "Page introuvable",
+      pageNotFoundBody: "Cette page n’existe pas. Démarrez un chat anonyme gratuit, ou explorez les outils, jeux et apprentissages."
     },
     de: {
       startChatting: 'Chat starten', inbox: 'Posteingang',
@@ -526,7 +966,51 @@
       privacyTitle: 'Deine Datenschutz-Auswahl',
       privacyBody: 'Chat-Nachrichten werden live weitergeleitet und nicht auf unserem Server gespeichert. Sprache, Design und diese Auswahl bleiben auf diesem Gerät. Analyse (Google Tag Manager) und Werbung (Google AdSense) laden nur mit deiner Zustimmung; Google kann dann Cookies setzen. Ablehnen lässt den Chat voll funktionieren.',
       acceptAll: 'Alle akzeptieren', rejectAll: 'Alle ablehnen', customize: 'Anpassen',
-      saveChoices: 'Auswahl speichern', privacyPolicy: 'Datenschutzerklärung'
+      saveChoices: 'Auswahl speichern', privacyPolicy: 'Datenschutzerklärung',
+      connect: "Verbinden",
+      play: "Spielen",
+      learn: "Lernen",
+      create: "Erstellen",
+      tools: "Tools",
+      games: "Spiele",
+      myZeprox: "Mein ZEProX",
+      chatWithoutLogin: "Chat ohne Anmeldung",
+      privacy: "Datenschutz",
+      terms: "Bedingungen",
+      contact: "Kontakt",
+      about: "Über uns",
+      blog: "Blog",
+      startRandomChat: "Zufalls-Chat starten",
+      next: "Weiter",
+      stop: "Stopp",
+      block: "Blockieren",
+      report: "Melden",
+      send: "Senden",
+      messagePlaceholder: "Nachricht schreiben…",
+      male: "Mann",
+      female: "Frau",
+      privateLabel: "Privat",
+      settings: "Einstellungen",
+      theme: "Design",
+      autoTranslate: "Automatische Übersetzung",
+      on: "Ein",
+      off: "Aus",
+      menu: "Menü",
+      openMenu: "Menü öffnen",
+      closeMenu: "Menü schließen",
+      searchLanguage: "Sprache suchen",
+      breadcrumb: "Navigationspfad",
+      errCameraDenied: "Kamera-/Mikrofonzugriff verweigert.",
+      errMicDenied: "Mikrofonzugriff verweigert. Erlaube ihn für Sprachnachrichten.",
+      errImageTooLarge: "Bild zu groß. Versuche ein kleineres Bild.",
+      errTranslationFailed: "Übersetzung fehlgeschlagen. Bitte erneut versuchen.",
+      linkCopied: "Link kopiert! Teile ihn mit Freunden",
+      errEnterRoomName: "Gib einen Raumnamen ein (2+ Zeichen).",
+      errJoinRoomFirst: "Tritt zuerst einem Gruppenraum bei",
+      errVoiceUnsupported: "Sprachnachrichten werden in diesem Browser nicht unterstützt.",
+      errVideoUnsupported: "Video wird in diesem Browser nicht unterstützt.",
+      pageNotFound: "Seite nicht gefunden",
+      pageNotFoundBody: "Diese Seite existiert nicht. Starte einen kostenlosen anonymen Chat oder entdecke Tools, Spiele und Lernen."
     }
   };
   function norm(lang) {
@@ -544,22 +1028,155 @@
   }
   function isRTL(lang) { return !!RTL[norm(lang)]; }
   function dir(lang) { return isRTL(lang) ? 'rtl' : 'ltr'; }
+
+  /* ---- Language persistence across navigation ----
+   * Resolution order: explicit ?lang= > language landing path (/hi/,
+   * /lang/my/) > saved tts-lang (every page except the bare English
+   * homepage "/", whose canonical/title stay English unless ?lang= is
+   * present — the pre-existing SEO decision) > <html lang> > en.
+   * Internal links are decorated with ?lang=<code> so the choice
+   * survives clicks to tools/games/learn/etc. even without storage;
+   * language-switcher links (hreflang / .lang-menu) and non-page
+   * routes (api/admin/assets) are never decorated. Chrome tagged with
+   * data-zx-i18n / -aria / -placeholder / -title is re-rendered from
+   * this dictionary, so a cached English page still shows top-10
+   * nav/footer/settings/safety chrome. Body content of tools/games/
+   * learn/AI modules remains English (see coverage matrix). */
+  var PATH_LANGS = { hi:1, es:1, pt:1, id:1, ms:1, fil:1, bn:1, ur:1, ar:1,
+    fr:1, de:1, ja:1, ko:1, ta:1, tr:1, vi:1, zh:1, ru:1, it:1, te:1, gu:1,
+    pa:1, mr:1, kn:1, ml:1, th:1, nl:1, pl:1, or:1, as:1, ne:1, si:1, km:1,
+    lo:1, sw:1, ha:1, yo:1, am:1, so:1, ps:1, ku:1, az:1, kk:1, uz:1, ka:1,
+    hy:1, el:1, cs:1, da:1, fi:1, hu:1, ro:1, sk:1, hr:1, sr:1, bg:1, uk:1,
+    lt:1 }; /* 'my' excluded: /my/ is My ZEProX, Burmese is /lang/my/ */
+  function validCode(c) { return /^[a-z]{2,3}$/.test(c || ''); }
+  function resolveLang(env) {
+    env = env || {};
+    var q = null;
+    try { q = new URLSearchParams(env.search || '').get('lang'); } catch (e) {}
+    if (q && validCode(norm(q))) return { lang: norm(q), source: 'query' };
+    var path = env.pathname || '/';
+    if (path === '/lang/my/') return { lang: 'my', source: 'path' };
+    var m = path.match(/^\/([a-z]{2,3})\/$/);
+    if (m && PATH_LANGS[m[1]]) return { lang: m[1], source: 'path' };
+    if (path !== '/' && env.stored && validCode(norm(env.stored))) {
+      return { lang: norm(env.stored), source: 'stored' };
+    }
+    if (env.htmlLang && validCode(norm(env.htmlLang))) {
+      return { lang: norm(env.htmlLang), source: 'html' };
+    }
+    return { lang: 'en', source: 'default' };
+  }
+  function decorateHref(href, lang) {
+    var code = norm(lang);
+    if (!href || code === 'en' || !validCode(code)) return href;
+    if (href[0] !== '/' || href[1] === '/') return href;
+    if (/^\/(api|admin|telegram)\//.test(href)) return href;
+    if (/\.(js|css|png|jpe?g|gif|svg|ico|xml|txt|json|webp|mp4|webm)(\?|#|$)/i.test(href)) return href;
+    var pathOnly = href.split(/[?#]/)[0];
+    if (pathOnly === '/lang/my/') return href;
+    var pm = pathOnly.match(/^\/([a-z]{2,3})\/$/);
+    if (pm && PATH_LANGS[pm[1]]) return href; /* landing path already encodes lang */
+    try {
+      var u = new URL(href, 'https://zeprox.cyou');
+      u.searchParams.set('lang', code);
+      return u.pathname + u.search + u.hash;
+    } catch (e) { return href; }
+  }
+  function browserEnv() {
+    var stored = null;
+    try { stored = localStorage.getItem('tts-lang'); } catch (e) {}
+    return {
+      search: location.search, pathname: location.pathname, stored: stored,
+      htmlLang: document.documentElement.lang
+    };
+  }
   function currentLang() {
     try {
-      var q = new URLSearchParams(location.search).get('lang');
-      if (q && /^[a-z]{2,3}$/i.test(q)) return norm(q);
-    } catch (e) { /* server / no location */ }
-    try {
-      if (typeof document !== 'undefined' && document.documentElement.lang) {
-        return norm(document.documentElement.lang);
+      if (typeof document !== 'undefined' && typeof location !== 'undefined') {
+        return resolveLang(browserEnv()).lang;
       }
-    } catch (e) { /* ignore */ }
+    } catch (e) { /* server / no location */ }
     return 'en';
   }
+  function applyTo(rootEl, lang) {
+    if (!STR[lang] || !rootEl.querySelectorAll) return;
+    rootEl.querySelectorAll('[data-zx-i18n]').forEach(function (el) {
+      el.textContent = t(lang, el.getAttribute('data-zx-i18n'));
+    });
+    rootEl.querySelectorAll('[data-zx-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', t(lang, el.getAttribute('data-zx-i18n-aria')));
+    });
+    rootEl.querySelectorAll('[data-zx-i18n-placeholder]').forEach(function (el) {
+      el.setAttribute('placeholder', t(lang, el.getAttribute('data-zx-i18n-placeholder')));
+    });
+    rootEl.querySelectorAll('[data-zx-i18n-title]').forEach(function (el) {
+      el.setAttribute('title', t(lang, el.getAttribute('data-zx-i18n-title')));
+    });
+  }
+  function decorateLinks(rootEl, lang) {
+    if (!rootEl.querySelectorAll) return;
+    rootEl.querySelectorAll('a[href^="/"]').forEach(function (a) {
+      if (a.hasAttribute('hreflang') || a.closest('.lang-menu')) return;
+      var next = decorateHref(a.getAttribute('href'), lang);
+      if (next !== a.getAttribute('href')) a.setAttribute('href', next);
+    });
+  }
+  function initPersistence() {
+    var r = resolveLang(browserEnv());
+    var lang = r.lang;
+    if (r.source === 'query' || r.source === 'path') {
+      try { localStorage.setItem('tts-lang', lang); } catch (e) {}
+    }
+    /* Bare "/" resolved to en by design: leave homepage untouched. */
+    if (!(location.pathname === '/' && r.source !== 'query')) {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = dir(lang);
+    }
+    applyTo(document, lang);
+    decorateLinks(document, lang);
+    /* Language switcher: record choice (navigation itself is by path). */
+    document.querySelectorAll('.lang-menu a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var c = a.getAttribute('data-lang') || a.getAttribute('hreflang');
+        if (c) { try { localStorage.setItem('tts-lang', norm(c)); } catch (e) {} }
+      });
+    });
+    /* Click-time fallback for links injected after load. */
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest && e.target.closest('a[href^="/"]');
+      if (!a || a.hasAttribute('hreflang') || a.closest('.lang-menu')) return;
+      var next = decorateHref(a.getAttribute('href'), lang);
+      if (next !== a.getAttribute('href')) a.setAttribute('href', next);
+    }, true);
+    /* Dynamically added chrome/links (hub load-more, chat UI). */
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var queued = false;
+      new MutationObserver(function () {
+        if (queued) return; queued = true;
+        setTimeout(function () {
+          queued = false;
+          applyTo(document, lang);
+          decorateLinks(document, lang);
+        }, 60);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    return r;
+  }
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    /* Deferred scripts run after parsing: apply immediately so the
+       consent script (next defer) reads the resolved <html lang>.
+       If still parsing, wait for DOMContentLoaded. */
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPersistence);
+    } else {
+      initPersistence();
+    }
+  }
   return {
-    STR: STR, TOP10: TOP10, RTL: RTL,
+    STR: STR, TOP10: TOP10, RTL: RTL, PATH_LANGS: PATH_LANGS,
     t: t, isRTL: isRTL, dir: dir, norm: norm,
-    /* Browser convenience: translate in the page language (?lang= or <html lang>). */
+    resolveLang: resolveLang, decorateHref: decorateHref,
+    /* Browser convenience: translate in the resolved page language. */
     tt: function (key, vars) { return t(currentLang(), key, vars); },
     lang: currentLang
   };

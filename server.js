@@ -3100,6 +3100,29 @@ const perfHubs = require('./perf-hubs');
 perfHubs.init(SEO_PAGES);
 // Infinity3 Wave3 Task4: AI Lab honesty+routing (ai-lab.js), staging.
 try{require('./ai-lab').register(seoAdd,SEO_PAGES);}catch(e){console.error('ai-lab',e.message)}
+/* Infinity4 SEO audit fixes (14 Dec 2026, staging, no deploy):
+ * 1) Repair titles/descriptions hard-sliced at 60/160 chars in wave files
+ *    (e.g. "... | ZEPro", "...preferenc", "Adults 18"): restore full brand,
+ *    trim descriptions back to the last complete sentence/word.
+ * 2) Hub child-link nav (below) so indexable children of /tools/ /games/
+ *    /learn/ /communities/ /world/ are reachable by <a href>, not sitemap-only.
+ * Homepage title/description untouched (freeze); robots.txt untouched. */
+for(const p of Object.values(SEO_PAGES)){
+  if(p&&typeof p.title==='string'&&/\| ZEP?r?o?$/.test(p.title)&&!p.title.endsWith('| ZEProX')){
+    p.title=p.title.replace(/\| ZEPro$/,'| ZEProX').replace(/\| ZEPr$/,'| ZEProX').replace(/\| ZEP$/,'| ZEProX');
+  }
+  if(p&&typeof p.desc==='string'&&p.desc.length>=160&&!/[.!+]$/.test(p.desc.trim())){
+    const cut=p.desc.slice(0,160); const sent=cut.lastIndexOf('. ');
+    p.desc=(sent>80?cut.slice(0,sent+1):cut.replace(/\s+\S*$/,'').trim()+'.');
+  }
+}
+function hubChildLinks(path){
+  if(!['/tools/','/games/','/learn/','/communities/','/world/'].includes(path))return '';
+  const kids=Object.keys(SEO_PAGES).filter(k=>k.startsWith(path)&&k!==path&&k.slice(path.length).indexOf('/')===k.slice(path.length).length-1&&seoEligibility.isIndexable(k));
+  if(!kids.length)return '';
+  const items=kids.map(k=>{const q=SEO_PAGES[k];const label=(q.crumb||q.h1||k).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u,'');return '<li><a href="'+k+'">'+seoEsc(label)+'</a></li>';}).join('');
+  return '<div class="card"><h2>All pages in this section</h2><details><summary>'+kids.length+' pages</summary><ul>'+items+'</ul></details></div>';
+}
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
   const lang=p.lang||'en';
@@ -3108,22 +3131,24 @@ function seoPage(path,p){
   const bdi=t=>rtl?seoEsc(t).replace(/18\+/g,'<bdi>18+</bdi>'):seoEsc(t);
   const bidiMeta=t=>rtl?seoEsc(t).replace(/18\+/g,'\u206618+\u2069'):seoEsc(t);
   const ctaHref=p.ctaHref||('/?start=1'+(lang!=='en'?'&lang='+encodeURIComponent(lang):''));
+  const LQ=lang!=='en'?'?lang='+encodeURIComponent(lang):''; // no-JS language persistence on chrome links; zx-i18n.js decorates the rest
+  const zxA=(href,emoji,key)=>'<a href="'+href+(LQ?(href.includes('?')?'&':'?')+LQ.slice(1):'')+'">'+emoji+'<span data-zx-i18n="'+key+'">'+seoEsc(zxI18n.t(lang,key))+'</span></a>';
   const altLinks=p.alt?(p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join('')):'';
   const ctx=(p.ctx||[]).map(c=>{const lbl=c[1]==='/international-chat/'?zxI18n.t(lang,'internationalChat'):c[1]==='/community-guidelines/'?zxI18n.t(lang,'communityGuidelines'):c[2];return '<p>'+bdi(c[0])+'<a href="'+c[1]+'">'+bdi(lbl)+'</a>'+bdi(c[3])+'</p>'}).join('');
   const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
   const rel=p.rel.map(r=>'<li><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></li>').join('');
   const intro=p.intro.map(t=>'<p>'+bdi(t)+'</p>').join('');
-  const how=p.how&&p.how.length?'<h2>'+seoEsc(zxI18n.t(lang,'howItWorks'))+'</h2><ol>'+p.how.map(t=>'<li>'+bdi(t)+'</li>').join('')+'</ol>':'';
+  const how=p.how&&p.how.length?'<h2 data-zx-i18n="howItWorks">'+seoEsc(zxI18n.t(lang,'howItWorks'))+'</h2><ol>'+p.how.map(t=>'<li>'+bdi(t)+'</li>').join('')+'</ol>':'';
   const fp=(p.fp||[]).map(t=>'<p>'+bdi(t)+'</p>').join('');
   const table=p.table?'<div style="overflow-x:auto"><table><thead><tr>'+p.table.head.map(h=>'<th>'+seoEsc(h)+'</th>').join('')+'</tr></thead><tbody>'+p.table.rows.map(r=>'<tr>'+r.map(c=>'<td>'+seoEsc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
-  const faq=p.faq&&p.faq.length?'<h2>'+seoEsc(zxI18n.t(lang,'faq'))+'</h2>'+p.faq.map(q=>'<h3>'+bdi(q[0])+'</h3><p>'+bdi(q[1])+'</p>').join(''):'';
+  const faq=p.faq&&p.faq.length?'<h2 data-zx-i18n="faq">'+seoEsc(zxI18n.t(lang,'faq'))+'</h2>'+p.faq.map(q=>'<h3>'+bdi(q[0])+'</h3><p>'+bdi(q[1])+'</p>').join(''):'';
   const crumbs=[{"@type":"ListItem","position":1,"name":"Home","item":"https://zeprox.cyou/"}];
   if(path.startsWith('/blog/')&&path!=='/blog/')crumbs.push({"@type":"ListItem","position":2,"name":"Blog","item":"https://zeprox.cyou/blog/"});
   crumbs.push({"@type":"ListItem","position":crumbs.length+1,"name":p.crumb,"item":url});
-  const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":lang,"dateModified":"2026-12-13","image":"https://zeprox.cyou/og-image.png","author":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"ZEProX","url":"https://zeprox.cyou/"},"publisher":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,'\\u003c');
+  const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":lang,"image":"https://zeprox.cyou/og-image.png","author":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"ZEProX","url":"https://zeprox.cyou/"},"publisher":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,'\\u003c');
   const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS'],['fil','/fil/','Filipino','FIL'],['bn','/bn/','বাংলা','বাংলা'],['ur','/ur/','اردو','اردو'],['ar','/ar/','العربية','العربية'],['fr','/fr/','Français','FR'],['de','/de/','Deutsch','DE'],['ja','/ja/','日本語','日本語'],['ko','/ko/','한국어','한국어'],['ta','/ta/','தமிழ்','தமிழ்'],['tr','/tr/','Türkçe','TR'],['vi','/vi/','Tiếng Việt','VI'],['zh','/zh/','中文','中文'],['ru','/ru/','Русский','RU'],['it','/it/','Italiano','IT'],['te','/te/','తెలుగు','తెలుగు'],['gu','/gu/','ગુજરાતી','ગુજરાતી'],['pa','/pa/','ਪੰਜਾਬੀ','ਪੰਜਾਬੀ'],['mr','/mr/','मराठी','मराठी'],['kn','/kn/','ಕನ್ನಡ','ಕನ್ನಡ'],['ml','/ml/','മലയാളം','മലയാളം'],['th','/th/','ไทย','ไทย'],['nl','/nl/','Nederlands','NL'],['pl','/pl/','Polski','PL'],['or','/or/','ଓଡ଼ିଆ','ଓଡ଼ିଆ'],['as','/as/','অসমীয়া','অসমীয়া'],['ne','/ne/','नेपाली','नेपाली'],['si','/si/','සිංහල','සිංහල'],['km','/km/','ខ្មែរ','ខ្មែរ'],['lo','/lo/','ລາວ','ລາວ'],['my','/lang/my/','မြန်မာ','မြန်မာ'],['sw','/sw/','Kiswahili','SW'],['ha','/ha/','Hausa','HA'],['yo','/yo/','Yorùbá','YO'],['am','/am/','አማርኛ','አማርኛ'],['so','/so/','Soomaali','SO'],['ps','/ps/','پښتو','پښتو'],['ku','/ku/','Kurdî','KU'],['az','/az/','Azərbaycan','AZ'],['kk','/kk/','Қазақша','Қазақша'],['uz','/uz/','O‘zbek','UZ'],['ka','/ka/','ქართული','ქართული'],['hy','/hy/','Հայերեն','Հայերեն'],['el','/el/','Ελληνικά','Ελληνικά'],['cs','/cs/','Čeština','CS'],['da','/da/','Dansk','DA'],['fi','/fi/','Suomi','FI'],['hu','/hu/','Magyar','HU'],['ro','/ro/','Română','RO'],['sk','/sk/','Slovenčina','SK'],['hr','/hr/','Hrvatski','HR'],['sr','/sr/','Српски','SR'],['bg','/bg/','Български','BG'],['uk','/uk/','Українська','UK'],['lt','/lt/','Lietuvių','LT']];
   const curLang=LANGS.find(l=>l[0]===lang)||LANGS[0];
-  const langSwitch='<details class="lang-switch"><summary aria-label="'+seoEsc(zxI18n.t(lang,'chooseLanguage'))+'"><span aria-hidden="true">\u{1F310}</span><span>'+curLang[3]+'</span><span aria-hidden="true">\u25be</span></summary><nav class="lang-menu" aria-label="'+seoEsc(zxI18n.t(lang,'language'))+'">'+LANGS.map(l=>'<a href="'+l[1]+'" hreflang="'+(l[0]==='ms'?'ms-MY':l[0])+'" lang="'+(l[0]==='ms'?'ms-MY':l[0])+'" onclick="try{localStorage.setItem(\'tts-lang\',\''+l[0]+'\')}catch(_){}"'+(l[0]===lang?' aria-current="true"':'')+'><span>'+l[2]+'</span>'+(l[0]===lang?'<span aria-hidden="true">\u2713</span>':'')+'</a>').join('')+'</nav></details>';
+  const langSwitch='<details class="lang-switch"><summary data-zx-i18n-aria="chooseLanguage" aria-label="'+seoEsc(zxI18n.t(lang,'chooseLanguage'))+'"><span aria-hidden="true">\u{1F310}</span><span>'+curLang[3]+'</span><span aria-hidden="true">\u25be</span></summary><nav class="lang-menu" data-zx-i18n-aria="language" aria-label="'+seoEsc(zxI18n.t(lang,'language'))+'">'+LANGS.map(l=>'<a href="'+l[1]+'" hreflang="'+(l[0]==='ms'?'ms-MY':l[0])+'" lang="'+(l[0]==='ms'?'ms-MY':l[0])+'" onclick="try{localStorage.setItem(\'tts-lang\',\''+l[0]+'\')}catch(_){}"'+(l[0]===lang?' aria-current="true"':'')+'><span>'+l[2]+'</span>'+(l[0]===lang?'<span aria-hidden="true">\u2713</span>':'')+'</a>').join('')+'</nav></details>';
   const NAVL={en:['Connect','Explore','Play','Learn','Create','Tools','My ZEProX'],hi:['जुड़ें','खोजें','खेलें','सीखें','बनाएं','टूल्स','मेरा ZEProX'],es:['Conectar','Explorar','Jugar','Aprender','Crear','Herramientas','Mi ZEProX'],pt:['Conectar','Explorar','Jogar','Aprender','Criar','Ferramentas','Meu ZEProX'],fr:['Connecter','Explorer','Jouer','Apprendre','Créer','Outils','Mon ZEProX'],de:['Verbinden','Entdecken','Spielen','Lernen','Erstellen','Tools','Mein ZEProX'],ar:['تواصل','استكشف','العب','تعلّم','أنشئ','الأدوات','ZEProX الخاص بي'],ur:['جڑیں','دریافت','کھیلیں','سیکھیں','بنائیں','ٹولز','میرا ZEProX'],bn:['যোগ দিন','অন্বেষণ','খেলুন','শিখুন','তৈরি করুন','টুলস','আমার ZEProX'],ta:['இணையுங்கள்','ஆராயுங்கள்','விளையாடுங்கள்','கற்றுக்கொள்ளுங்கள்','உருவாக்குங்கள்','கருவிகள்','என் ZEProX'],te:['కనెక్ట్ అవ్వండి','అన్వేషించండి','ఆడండి','నేర్చుకోండి','సృష్టించండి','టూల్స్','నా ZEProX'],mr:['जोडा','शोधा','खेळा','शिका','तयार करा','टूल्स','माझे ZEProX'],id:['Terhubung','Jelajahi','Main','Belajar','Buat','Alat','ZEProX Saya'],ms:['Berhubung','Terokai','Main','Belajar','Cipta','Alat','ZEProX Saya'],fil:['Kumonekta','Tuklasin','Maglaro','Matuto','Lumikha','Mga Tool','Aking ZEProX'],ja:['つながる','発見','遊ぶ','学ぶ','作る','ツール','マイZEProX'],ko:['연결','탐색','플레이','배우기','만들기','도구','내 ZEProX'],zh:['连接','探索','玩','学习','创作','工具','我的 ZEProX'],ru:['Общение','Обзор','Игры','Учиться','Создавать','Инструменты','Мой ZEProX'],it:['Connetti','Esplora','Gioca','Impara','Crea','Strumenti','Il mio ZEProX'],nl:['Verbinden','Ontdekken','Spelen','Leren','Maken','Tools','Mijn ZEProX'],pl:['Połącz','Odkrywaj','Graj','Ucz się','Twórz','Narzędzia','Mój ZEProX'],tr:['Bağlan','Keşfet','Oyna','Öğren','Oluştur','Araçlar','ZEProX’im'],vi:['Kết nối','Khám phá','Chơi','Học','Tạo','Công cụ','ZEProX của tôi'],th:['เชื่อมต่อ','สำรวจ','เล่น','เรียนรู้','สร้าง','เครื่องมือ','ZEProX ของฉัน'],gu:['જોડાઓ','શોધો','રમો','શીખો','બનાવો','ટૂલ્સ','મારું ZEProX'],pa:['ਜੁੜੋ','ਖੋਜੋ','ਖੇਡੋ','ਸਿੱਖੋ','ਬਣਾਓ','ਟੂਲ','ਮੇਰਾ ZEProX'],kn:['ಸಂಪರ್ಕಿಸಿ','ಅನ್ವೇಷಿಸಿ','ಆಡಿ','ಕಲಿಯಿರಿ','ರಚಿಸಿ','ಪರಿಕರಗಳು','ನನ್ನ ZEProX'],ml:['Connect','Explore','Play','Learn','Create','Tools','എന്റെ ZEProX'],am:['Connect','Explore','Play','Learn','Create','Tools','የእኔ ZEProX'],as:['Connect','Explore','Play','Learn','Create','Tools','মোৰ ZEProX'],az:['Connect','Explore','Play','Learn','Create','Tools','Mənim ZEProX'],bg:['Connect','Explore','Play','Learn','Create','Tools','Моят ZEProX'],cs:['Connect','Explore','Play','Learn','Create','Tools','Můj ZEProX'],da:['Connect','Explore','Play','Learn','Create','Tools','Min ZEProX'],el:['Connect','Explore','Play','Learn','Create','Tools','Το ZEProX μου'],fi:['Connect','Explore','Play','Learn','Create','Tools','Oma ZEProX'],ha:['Connect','Explore','Play','Learn','Create','Tools','ZEProX nawa'],hr:['Connect','Explore','Play','Learn','Create','Tools','Moj ZEProX'],hu:['Connect','Explore','Play','Learn','Create','Tools','Az én ZEProX'],hy:['Connect','Explore','Play','Learn','Create','Tools','Իմ ZEProX'],ka:['Connect','Explore','Play','Learn','Create','Tools','ჩემი ZEProX'],kk:['Connect','Explore','Play','Learn','Create','Tools','Менің ZEProX'],km:['Connect','Explore','Play','Learn','Create','Tools','ZEProX របស់ខ្ញុំ'],ku:['Connect','Explore','Play','Learn','Create','Tools','ZEProX a min'],lo:['Connect','Explore','Play','Learn','Create','Tools','ZEProX ຂອງຂ້ອຍ'],lt:['Connect','Explore','Play','Learn','Create','Tools','Mano ZEProX'],my:['Connect','Explore','Play','Learn','Create','Tools','ကျွန်ုပ်၏ ZEProX'],ne:['Connect','Explore','Play','Learn','Create','Tools','मेरो ZEProX'],or:['Connect','Explore','Play','Learn','Create','Tools','ମୋ ZEProX'],ps:['Connect','Explore','Play','Learn','Create','Tools','زما ZEProX'],ro:['Connect','Explore','Play','Learn','Create','Tools','ZEProX-ul meu'],si:['Connect','Explore','Play','Learn','Create','Tools','මගේ ZEProX'],sk:['Connect','Explore','Play','Learn','Create','Tools','Môj ZEProX'],so:['Connect','Explore','Play','Learn','Create','Tools','ZEProX-kayga'],sr:['Connect','Explore','Play','Learn','Create','Tools','Мој ZEProX'],sw:['Connect','Explore','Play','Learn','Create','Tools','ZEProX Yangu'],uk:['Connect','Explore','Play','Learn','Create','Tools','Мій ZEProX'],uz:['Connect','Explore','Play','Learn','Create','Tools','Mening ZEProX'],yo:['Connect','Explore','Play','Learn','Create','Tools','ZEProX Mi']};
   const nv=NAVL[lang]||NAVL.en;
   const ogAlt=p.alt?['en_IN','hi_IN','es_ES','pt_BR','id_ID','ms_MY','fil_PH','bn_BD','ur_PK','ar_EG','fr_FR','de_DE','ja_JP','ko_KR','ta_IN','tr_TR','vi_VN'].filter(x=>x!==locale).map(x=>'<meta property="og:locale:alternate" content="'+x+'">').join(''):'';
@@ -3132,19 +3157,19 @@ function seoPage(path,p){
   const extraHtml=(p.extra||'');
   return '<!doctype html><html lang="'+lang+'"'+(rtl?' dir="rtl"':' dir="ltr"')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
   +'<title>'+bidiMeta(p.title)+'</title><meta name="description" content="'+bidiMeta(p.desc)+'">'
-  +'<meta name="robots" content="'+seoEligibility.robotsFor(path)+'"><link rel="canonical" href="'+url+'">'+altLinks+'<meta name="theme-color" content="#14121D"><script src="/zx-i18n.js" defer></script><script src="/zx-consent.js" defer></script><link rel="stylesheet" href="/zx-design.css?v=zxgrid3"><script src="/zx-design.js?v=zxgrid3" defer></script>'
+  +'<meta name="robots" content="'+seoEligibility.robotsFor(path)+'"><link rel="canonical" href="'+url+'">'+altLinks+'<meta name="theme-color" content="#14121D"><script src="/zx-i18n.js" defer></script><script src="/zx-consent.js" defer></script><link rel="stylesheet" href="/zx-design.css?v=zxgrid4"><script src="/zx-design.js?v=zxgrid4" defer></script>'
   +'<meta property="og:type" content="'+(p.blog?'article':'website')+'"><meta property="og:locale" content="'+locale+'">'+ogAlt+'<meta property="og:title" content="'+seoEsc(p.title)+'"><meta property="og:description" content="'+seoEsc(p.desc)+'"><meta property="og:url" content="'+url+'"><meta property="og:site_name" content="ZEProX"><meta property="og:image" content="https://zeprox.cyou/og-image.png"><meta property="og:image:alt" content="ZEProX free anonymous chat"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
   +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://zeprox.cyou/og-image.png"><meta name="twitter:title" content="'+seoEsc(p.title)+'"><meta name="twitter:description" content="'+seoEsc(p.desc)+'">'
   +'<link rel="icon" type="image/svg+xml" href="/icon.svg"><script type="application/ld+json">'+ld+'</script>'
   +'</head><body class="zx-seo">'
-  +'<a href="#main" style="position:absolute;left:-9999px;top:0;background:#F0C419;color:#14121D;padding:10px 16px;z-index:99;font-weight:800" onfocus="this.style.left=\'8px\'" onblur="this.style.left=\'-9999px\'">'+seoEsc(zxI18n.t(lang,'skip'))+'</a><header class="site-head zx-head"><a class="brand" href="/" aria-label="'+seoEsc(zxI18n.t(lang,'brandHome'))+'"><span class="mark">Z</span><em>ZEProX</em></a><nav class="zx-nav" aria-label="'+seoEsc(zxI18n.t(lang,'primaryNav'))+'"><details><summary>💬 '+nv[0]+'</summary><div class="zx-menu"><a href="/?start=1">💬 '+seoEsc(zxI18n.t(lang,'randomChat'))+'</a><a href="/group-chat/">🚪 '+seoEsc(zxI18n.t(lang,'groupRooms'))+'</a><a href="/ai/">🤖 '+seoEsc(zxI18n.t(lang,'aiFriend'))+'</a><a href="/safety/">🛡️ '+seoEsc(zxI18n.t(lang,'safety'))+'</a></div></details><details><summary>🧭 '+nv[1]+'</summary><div class="zx-menu"><a href="/discover/">🧭 '+seoEsc(zxI18n.t(lang,'discover'))+'</a><a href="/world/">🌍 '+seoEsc(zxI18n.t(lang,'worldExplorer'))+'</a><a href="/communities/">🏘️ '+seoEsc(zxI18n.t(lang,'communities'))+'</a><a href="/daily/">📅 '+seoEsc(zxI18n.t(lang,'daily'))+'</a><a href="/search/">🔎 '+seoEsc(zxI18n.t(lang,'search'))+'</a><a href="/planner/">🗓️ '+seoEsc(zxI18n.t(lang,'planner'))+'</a></div></details><a href="/games/">🎮 '+nv[2]+'</a><a href="/learn/">🎓 '+nv[3]+'</a><a href="/create/">🎨 '+nv[4]+'</a><a href="/tools/">🛠️ '+nv[5]+'</a><a href="/my/">'+nv[6]+'</a></nav><span class="zx-head-actions">'+langSwitch+'<button type="button" id="themeBtn" class="theme-btn" aria-label="'+seoEsc(zxI18n.t(lang,'themeToggle'))+'">🌓</button><a class="zx-inbox" href="/?inbox=1">'+seoEsc(zxI18n.t(lang,'inbox'))+'</a><a class="zx-start" href="'+ctaHref+'">⚡ '+seoEsc((zxHomeI18n[lang]&&zxHomeI18n[lang]['Start Random Chat'])||'Start Random Chat')+'</a></span></header><main id="main"><nav class="zx-crumb" aria-label="Breadcrumb"><a href="/">'+seoEsc(zxI18n.t(lang,'home'))+'</a> &rsaquo; '+seoEsc(p.crumb)+'</nav>'
-  +'<section class="zx-hero" aria-label="ZEProX"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">🛠️ 2900 '+seoEsc(nv[5])+'</span><span class="zx-chip">🎮 1550 '+seoEsc(nv[2])+'</span><span class="zx-chip">🌐 60 '+seoEsc(zxI18n.t(lang,'language'))+'</span></div><h1>'+bdi(p.h1)+'</h1>'+intro+'<a class="cta" href="'+ctaHref+'" onclick="if(window.__zxConsent&&window.__zxConsent.analytics){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:\'cta_click\',page:\''+path+'\'});}">'+seoEsc((zxHomeI18n[lang]&&zxHomeI18n[lang]['Start Random Chat'])||'Start Random Chat')+'</a> <span class="zx-hero-note">'+bdi(zxI18n.t(lang,'adultsOnly'))+'</span></section>'+disabledNotice+(hubFirst?extraHtml+how:how)
+  +'<a href="#main" data-zx-i18n="skip" style="position:absolute;inset-inline-start:-9999px;top:0;background:#F0C419;color:#14121D;padding:10px 16px;z-index:99;font-weight:800" onfocus="this.style.insetInlineStart=\'8px\'" onblur="this.style.insetInlineStart=\'-9999px\'">'+seoEsc(zxI18n.t(lang,'skip'))+'</a><header class="site-head zx-head"><a class="brand" href="/'+(LQ||'')+'" data-zx-i18n-aria="brandHome" aria-label="'+seoEsc(zxI18n.t(lang,'brandHome'))+'"><span class="mark">Z</span><em>ZEProX</em></a><nav class="zx-nav" data-zx-i18n-aria="primaryNav" aria-label="'+seoEsc(zxI18n.t(lang,'primaryNav'))+'"><details><summary>💬 <span data-zx-i18n="connect">'+nv[0]+'</span></summary><div class="zx-menu">'+zxA('/?start=1','💬 ','randomChat')+zxA('/group-chat/','🚪 ','groupRooms')+zxA('/ai/','🤖 ','aiFriend')+zxA('/safety/','🛡️ ','safety')+'</div></details><details><summary>🧭 <span data-zx-i18n="explore">'+nv[1]+'</span></summary><div class="zx-menu">'+zxA('/discover/','🧭 ','discover')+zxA('/world/','🌍 ','worldExplorer')+zxA('/communities/','🏘️ ','communities')+zxA('/daily/','📅 ','daily')+zxA('/search/','🔎 ','search')+zxA('/planner/','🗓️ ','planner')+'</div></details>'+zxA('/games/','🎮 ','play')+zxA('/learn/','🎓 ','learn')+zxA('/create/','🎨 ','create')+zxA('/tools/','🛠️ ','tools')+zxA('/my/','','myZeprox')+'</nav><span class="zx-head-actions">'+langSwitch+'<button type="button" id="themeBtn" class="theme-btn" data-zx-i18n-aria="themeToggle" aria-label="'+seoEsc(zxI18n.t(lang,'themeToggle'))+'">🌓</button><a class="zx-inbox" href="/?inbox=1'+(LQ?'&'+LQ.slice(1):'')+'" data-zx-i18n="inbox">'+seoEsc(zxI18n.t(lang,'inbox'))+'</a><a class="zx-start" href="'+ctaHref+'">⚡ <span data-zx-i18n="startRandomChat">'+seoEsc(zxI18n.t(lang,'startRandomChat'))+'</span></a></span></header><main id="main"><nav class="zx-crumb" data-zx-i18n-aria="breadcrumb" aria-label="'+seoEsc(zxI18n.t(lang,'breadcrumb'))+'"><a href="/'+LQ+'" data-zx-i18n="home">'+seoEsc(zxI18n.t(lang,'home'))+'</a> &rsaquo; '+seoEsc(p.crumb)+'</nav>'
+  +'<section class="zx-hero" aria-label="ZEProX"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">🛠️ 2900 <span data-zx-i18n="tools">'+seoEsc(nv[5])+'</span></span><span class="zx-chip">🎮 1550 <span data-zx-i18n="play">'+seoEsc(nv[2])+'</span></span><span class="zx-chip">🌐 60 <span data-zx-i18n="language">'+seoEsc(zxI18n.t(lang,'language'))+'</span></span></div><h1>'+bdi(p.h1)+'</h1>'+intro+'<a class="cta" href="'+ctaHref+'" onclick="if(window.__zxConsent&&window.__zxConsent.analytics){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:\'cta_click\',page:\''+path+'\'});}"><span data-zx-i18n="startRandomChat">'+seoEsc(zxI18n.t(lang,'startRandomChat'))+'</span></a> <span class="zx-hero-note">'+bdi(zxI18n.t(lang,'adultsOnly'))+'</span></section>'+disabledNotice+(hubFirst?extraHtml+how:how)
   +'<h2>'+bdi(p.fh)+'</h2>'+fp+table+blogList+(hubFirst?'':extraHtml)+ctx+faq
-  +'<div class="card"><h2>'+seoEsc(zxI18n.t(lang,'relatedPages'))+'</h2><ul>'+rel+'</ul></div>'
+  +'<div class="card"><h2 data-zx-i18n="relatedPages">'+seoEsc(zxI18n.t(lang,'relatedPages'))+'</h2><ul>'+rel+'</ul></div>'+hubChildLinks(path)
   +'<p>'+bdi(zxI18n.t(lang,'adultsOnly'))+'</p>'
   +(zxI18n.STR[lang]&&lang!=='en'?'<p>'+bdi(zxI18n.t(lang,'neverSharePersonal'))+' '+bdi(zxI18n.t(lang,'messagesNotStored'))+' '+bdi(zxI18n.t(lang,'useBlockReport'))+'</p>':'')
   +'</main>'
-  +'<footer class="zx-footstrip"><nav aria-label="'+seoEsc(zxI18n.t(lang,'explore'))+'">'+[['/anonymous-chat/',{en:'Free anonymous chat',hi:'मुफ़्त गुमनाम चैट',ur:'مفت گمنام چیٹ'}],['/random-chat/',{en:'Random chat',hi:'रैंडम चैट',ur:'رینڈم چیٹ'}],['/chat-without-login/',{en:'Chat without login',hi:'बिना लॉगिन चैट',ur:'بغیر لاگ ان چیٹ'}],['/discover/',{en:'Discover',hi:'खोजें',ur:'دریافت'}],['/world/',{en:'World Explorer',hi:'विश्व एक्सप्लोरर',ur:'ورلڈ ایکسپلورر'}],['/communities/',{en:'Communities',hi:'समुदाय',ur:'کمیونٹیز'}],['/games/',{en:'Games',hi:'गेम्स',ur:'گیمز'}],['/tools/',{en:'Tools',hi:'टूल्स',ur:'ٹولز'}],['/learn/',{en:'Learn',hi:'सीखें',ur:'سیکھیں'}],['/ai/',{en:'AI',hi:'AI',ur:'AI'}],['/safety/',{en:'Safety',hi:'सुरक्षा',ur:'حفاظت'}],['/privacy/',{en:'Privacy',hi:'गोपनीयता',ur:'رازداری'}],['/terms/',{en:'Terms',hi:'शर्तें',ur:'شرائط'}],['/contact/',{en:'Contact',hi:'संपर्क',ur:'رابطہ'}],['/about/',{en:'About',hi:'हमारे बारे में',ur:'ہمارے بارے میں'}],['/blog/',{en:'Blog',hi:'ब्लॉग',ur:'بلاگ'}]].map(l=>'<a href="'+l[0]+'">'+seoEsc(l[1][lang]||l[1].en)+'</a>').join(' · ')+'</nav><p>ZEProX · '+seoEsc(zxI18n.t(lang,'freeAnonymousChat'))+' · <bdi>18+</bdi> · <button type="button" data-zx-consent-open style="background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0">'+seoEsc(zxI18n.t(lang,'privacyChoices'))+'</button></p></footer><script>(function(){try{if(localStorage.getItem(\'tts-theme\')===\'light\')document.body.classList.add(\'light\')}catch(e){}var b=document.getElementById(\'themeBtn\');if(b)b.onclick=function(){var on=document.body.classList.toggle(\'light\');try{localStorage.setItem(\'tts-theme\',on?\'light\':\'dark\')}catch(e){}}})();<\/script></body></html>';
+  +'<footer class="zx-footstrip"><nav data-zx-i18n-aria="explore" aria-label="'+seoEsc(zxI18n.t(lang,'explore'))+'">'+[['/anonymous-chat/','freeAnonymousChat'],['/random-chat/','randomChat'],['/chat-without-login/','chatWithoutLogin'],['/discover/','discover'],['/world/','worldExplorer'],['/communities/','communities'],['/games/','games'],['/tools/','tools'],['/learn/','learn'],['/safety/','safety'],['/privacy/','privacy'],['/terms/','terms'],['/contact/','contact'],['/about/','about'],['/blog/','blog']].map(l=>'<a href="'+l[0]+LQ+'" data-zx-i18n="'+l[1]+'">'+seoEsc(zxI18n.t(lang,l[1]))+'</a>').join(' · ')+ ' · <a href="/ai/'+LQ+'">AI</a>'+'</nav><p>ZEProX · <span data-zx-i18n="freeAnonymousChat">'+seoEsc(zxI18n.t(lang,'freeAnonymousChat'))+'</span> · <bdi>18+</bdi> · <button type="button" data-zx-consent-open data-zx-i18n="privacyChoices"  style="background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0">'+seoEsc(zxI18n.t(lang,'privacyChoices'))+'</button></p></footer><script>(function(){try{if(localStorage.getItem(\'tts-theme\')===\'light\')document.body.classList.add(\'light\')}catch(e){}var b=document.getElementById(\'themeBtn\');if(b)b.onclick=function(){var on=document.body.classList.toggle(\'light\');try{localStorage.setItem(\'tts-theme\',on?\'light\':\'dark\')}catch(e){}}})();<\/script></body></html>';
 }
 
 /* Full homepage in every language (Shivam: "i need like that in all
@@ -3162,8 +3187,17 @@ function renderHomeLang(path,p){
   html=html.replace('<html lang="en">','<html lang="'+lang+'" dir="'+(rtl?'rtl':'ltr')+'">');
   html=html.replace(/<title>[^<]*<\/title>/,'<title>'+seoEsc(p.title)+'</title>');
   html=html.replace(/(<meta name="description" content=")[^"]*(")/,'$1'+seoEsc(p.desc)+'$2');
+  html=html.replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*"\s*\/?>/g,''); // index.html already carries the full set; injecting p.alt again duplicated every hreflang (122 tags)
   html=html.replace('<link rel="canonical" href="https://zeprox.cyou/" />',
     '<link rel="canonical" href="https://zeprox.cyou'+path+'" />'+(p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):''));
+  // og/twitter must describe THIS language page, not the English homepage
+  const ogLocale={hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY',fil:'fil_PH',bn:'bn_BD',ur:'ur_PK',ar:'ar_EG',fr:'fr_FR',de:'de_DE',ja:'ja_JP',ko:'ko_KR',ta:'ta_IN',tr:'tr_TR',vi:'vi_VN'}[lang];
+  html=html.replace(/(<meta property="og:url" content=")[^"]*(")/,'$1https://zeprox.cyou'+path+'$2');
+  html=html.replace(/(<meta property="og:title" content=")[^"]*(")/,'$1'+seoEsc(p.title)+'$2');
+  html=html.replace(/(<meta property="og:description" content=")[^"]*(")/,'$1'+seoEsc(p.desc)+'$2');
+  html=html.replace(/(<meta name="twitter:title" content=")[^"]*(")/,'$1'+seoEsc(p.title)+'$2');
+  html=html.replace(/(<meta name="twitter:description" content=")[^"]*(")/,'$1'+seoEsc(p.desc)+'$2');
+  if(ogLocale)html=html.replace(/(<meta property="og:locale" content=")[^"]*(")/,'$1'+ogLocale+'$2');
   // translate exact text nodes in homeView only (scripts/other views keep
   // their own localization); longest keys first, emoji prefixes preserved
   const start=html.indexOf('<main id="homeView">'), end=html.indexOf('<main id="setupView"');
@@ -3184,47 +3218,86 @@ function renderHomeLang(path,p){
   html=html.replace('data-lang="en" aria-current="true"','data-lang="en"');
   html=html.replace('data-lang="'+lang+'"','data-lang="'+lang+'" aria-current="true"');
   html=html.replace('</body>','<script>try{localStorage.setItem("tts-lang","'+lang+'")}catch(_){}</script></body>');
+  // No-JS persistence: carry ?lang= on internal links (switcher/landing
+  // and asset hrefs are left alone by decorateHref).
+  html=html.replace(/href="(\/[^"]*)"/g,(m,h)=>'href="'+zxI18n.decorateHref(h,lang)+'"');
   return html;
 }
 
 function etagFor(body){return '"'+crypto.createHash('sha1').update(body).digest('hex').slice(0,20)+'"';}
 // Rendered/static bodies are cached in memory with a precomputed ETag and a
-// precompressed gzip copy, so repeat requests cost no disk read, hashing or
+// precompressed gzip+brotli copies, so repeat requests cost no disk read, hashing or
 // compression CPU. Content only changes on deploy (new process).
+// ZX3-023: byte-bounded LRU (was first-64-entries-forever with no byte cap,
+// so 60 language homepages + full hubs could pin tens of MB while every
+// later page re-rendered and re-gzipped on every request). Total counts
+// raw+gzip+brotli bytes; a single oversized body is served but never cached.
+const BODY_CACHE_MAX_BYTES = Math.max(1024 * 1024, Number(process.env.BODY_CACHE_MAX_BYTES) || 24 * 1024 * 1024);
+const BODY_CACHE_MAX_ENTRY_BYTES = 2 * 1024 * 1024;
 const bodyCache = new Map();
+const bodyCacheStats = { bytes: 0, hits: 0, misses: 0, evictions: 0, uncachedOversized: 0 };
 function cachedBody(key, produce) {
   let entry = bodyCache.get(key);
-  if (!entry) {
-    const body = produce();
-    if (body == null) return null;
-    const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
-    entry = { buf, etag: etagFor(buf), gz: buf.length > 1024 && !key.endsWith('.jpg') ? zlib.gzipSync(buf, { level: 6 }) : null };
-    if (bodyCache.size < 64) bodyCache.set(key, entry);
+  if (entry) {
+    bodyCacheStats.hits += 1;
+    bodyCache.delete(key); bodyCache.set(key, entry); // mark most-recently-used
+    return entry;
   }
+  bodyCacheStats.misses += 1;
+  const body = produce();
+  if (body == null) return null;
+  const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
+  const compressible = buf.length > 1024 && !key.endsWith('.jpg');
+  entry = { buf, etag: etagFor(buf),
+    gz: compressible ? zlib.gzipSync(buf, { level: 6 }) : null,
+    // Brotli q5: ~15-20% smaller than gzip-6 on HTML/CSS/JS, still fast to
+    // precompute once per cache entry (never per request).
+    br: compressible ? zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }) : null };
+  entry.bytes = buf.length + (entry.gz ? entry.gz.length : 0) + (entry.br ? entry.br.length : 0);
+  if (entry.bytes > BODY_CACHE_MAX_ENTRY_BYTES || entry.bytes > BODY_CACHE_MAX_BYTES) {
+    bodyCacheStats.uncachedOversized += 1;
+    return entry;
+  }
+  while (bodyCacheStats.bytes + entry.bytes > BODY_CACHE_MAX_BYTES && bodyCache.size) {
+    const oldestKey = bodyCache.keys().next().value;
+    bodyCacheStats.bytes -= bodyCache.get(oldestKey).bytes;
+    bodyCache.delete(oldestKey);
+    bodyCacheStats.evictions += 1;
+  }
+  bodyCache.set(key, entry);
+  bodyCacheStats.bytes += entry.bytes;
   return entry;
+}
+function bodyCacheSnapshot() {
+  return { entries: bodyCache.size, bytes: bodyCacheStats.bytes, maxBytes: BODY_CACHE_MAX_BYTES,
+    hits: bodyCacheStats.hits, misses: bodyCacheStats.misses,
+    evictions: bodyCacheStats.evictions, uncachedOversized: bodyCacheStats.uncachedOversized };
 }
 function sendCached(req,res,body,headers,key){
   const entry = key ? cachedBody(key, () => (typeof body === 'function' ? body() : body)) : null;
   const buf = entry ? entry.buf : (Buffer.isBuffer(body) ? body : Buffer.from(body));
   const etag = entry ? entry.etag : etagFor(buf);
   if(req.headers['if-none-match']===etag){res.writeHead(304,{ETag:etag,'Cache-Control':headers['Cache-Control']});res.end();return;}
-  const useGz = entry && entry.gz && req.method!=='HEAD' && /\bgzip\b/.test(req.headers['accept-encoding']||'');
-  const outHeaders = Object.assign({},headers,{ETag:etag,'Content-Length':useGz?entry.gz.length:buf.length});
-  if (useGz) { outHeaders['Content-Encoding']='gzip'; outHeaders['Vary']='Accept-Encoding'; }
+  const ae = req.headers['accept-encoding'] || '';
+  const enc = entry && req.method !== 'HEAD'
+    ? (entry.br && /\bbr\b/.test(ae) ? 'br' : entry.gz && /\bgzip\b/.test(ae) ? 'gz' : null) : null;
+  const out = enc ? entry[enc] : buf;
+  const outHeaders = Object.assign({},headers,{ETag:etag,'Content-Length':out.length});
+  if (enc) { outHeaders['Content-Encoding']=enc === 'br' ? 'br' : 'gzip'; outHeaders['Vary']='Accept-Encoding'; }
   res.writeHead(200,outHeaders);
-  res.end(req.method==='HEAD'?undefined:(useGz?entry.gz:buf));
+  res.end(req.method==='HEAD'?undefined:out);
 }
 // Security headers on EVERY response (set at handler entry, below).
 // CSP is compatible with the consent flow: GTM/AdSense hosts are allowlisted
 // but those scripts still only load after consent (zx-consent.js); allowing
 // a host in CSP does not load it. 'unsafe-inline'/'unsafe-eval' remain
-// because pages use inline scripts/styles and the Tailwind Play CDN + AI
+// because pages use inline scripts/styles and AI
 // tools need eval/wasm — removing them needs a nonce/hash refactor of the
 // design files, tracked as remaining work, so this CSP mainly blocks
 // framing, plugins, base/form hijack and unknown script/connect origins.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://esm.run https://cdnjs.cloudflare.com https://www.googletagmanager.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googleadservices.com https://adservice.google.com https://www.google.com https://www.gstatic.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://esm.run https://cdnjs.cloudflare.com https://www.googletagmanager.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googleadservices.com https://adservice.google.com https://www.google.com https://www.gstatic.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
@@ -3432,6 +3505,9 @@ const server = http.createServer((req, res) => {
       waiting: queue.length,
       rooms: (() => { const counts = Object.fromEntries(ROOMS.map((r) => [r, 0])); for (const c of clients) if (c.room in counts) counts[c.room] += 1; return counts; })(),
       publicRooms: publicRoomsList(), safetyFlags: safety.FLAGS, telegramConfigured: Boolean(process.env.TELEGRAM_BOT_TOKEN), metrics: metricsSnapshot(),
+      // Aggregate process/cache numbers only (ZX3-023 live RSS verification); no IDs/IPs/users.
+      memory: (() => { const m = process.memoryUsage(); return { rssMB: Math.round(m.rss / 1048576), heapUsedMB: Math.round(m.heapUsed / 1048576), heapTotalMB: Math.round(m.heapTotal / 1048576) }; })(),
+      bodyCache: bodyCacheSnapshot(),
     });
     res.writeHead(200, {
       'Content-Type': 'application/json',
@@ -3488,14 +3564,14 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === 'GET' && urlPath === '/admin/ui') {
     // Shell only: no data without ADMIN_TOKEN sent as header by the owner.
-    const ui='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin — ZEProX</title><style>body{font-family:system-ui;background:#14121D;color:#fff;padding:24px;max-width:760px;margin:auto}input{padding:12px;border-radius:10px;width:100%;box-sizing:border-box}button{padding:12px 20px;border-radius:999px;background:#F0C419;border:0;font-weight:700;margin-top:10px}pre{background:#2E258E;padding:16px;border-radius:12px;overflow:auto}</style></head><body><h1>🔐 Admin Command Center</h1><p>Owner only. Paste the ADMIN_TOKEN you set privately in Render. It is sent as a header, never in the URL, and not stored.</p><input id="t" type="password" autocomplete="off" placeholder="ADMIN_TOKEN"><button id="b">Load dashboard</button><pre id="o">Locked.</pre><script>document.getElementById("b").onclick=function(){var o=document.getElementById("o");o.textContent="Loading…";fetch("/admin",{headers:{"x-admin-token":document.getElementById("t").value}}).then(function(r){if(!r.ok)throw new Error("locked");return r.json()}).then(function(d){o.textContent=JSON.stringify(d,null,2)}).catch(function(){o.textContent="Locked: wrong token or ADMIN_TOKEN not set in Render."})};<\/script></body></html>';
+    const ui='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Admin — ZEProX</title><link rel="stylesheet" href="/zx-design.css?v=zxgrid4"><style>body.zx-seo main{max-width:760px}input{width:100%}button{margin-top:12px}pre{background:rgba(20,18,29,.55);border:1px solid rgba(255,255,255,.2);padding:16px;border-radius:14px;overflow:auto;color:#E6E9FF}</style></head><body class="zx-seo"><header class="site-head zx-head"><a class="brand" href="/" aria-label="ZEProX home"><span class="mark">Z</span><em>ZEProX</em></a><span class="zx-head-actions"><a class="zx-inbox" href="/my/">My ZEProX</a><a class="zx-start" href="/?start=1">⚡ <span data-zx-i18n="startRandomChat">Start Random Chat</span></a></span></header><main id="main"><section class="zx-hero"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔐 Owner only</span></div><h1>Admin Command Center</h1></section><div class="card"><p>Owner only. Paste the ADMIN_TOKEN you set privately in Render. It is sent as a header, never in the URL, and not stored.</p><input id="t" type="password" autocomplete="off" placeholder="ADMIN_TOKEN"><button id="b" class="u-btn">Load dashboard</button><pre id="o">Locked.</pre></div></main><script>document.getElementById("b").onclick=function(){var o=document.getElementById("o");o.textContent="Loading…";fetch("/admin",{headers:{"x-admin-token":document.getElementById("t").value}}).then(function(r){if(!r.ok)throw new Error("locked");return r.json()}).then(function(d){o.textContent=JSON.stringify(d,null,2)}).catch(function(){o.textContent="Locked: wrong token or ADMIN_TOKEN not set in Render."})};<\/script></body></html>';
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex'});res.end(req.method==='HEAD'?undefined:ui);return;
   }
   if (isRead && urlPath.startsWith('/world/') && urlPath.endsWith('/') && !SEO_PAGES[urlPath]) {
     const slug=urlPath.slice(7,-1); const c=DISCOVERY_HUBS[slug];
     if (c) {
       const chat='/?start=1'+(c[7]?'&country='+encodeURIComponent(c[7]):'');
-      const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://zeprox.cyou/world/"><title>Chat with people in '+seoEsc(c[0])+' | ZEProX</title><style>body{margin:0;font-family:system-ui;background:linear-gradient(160deg,#14121D,#2A34B8);color:#fff;line-height:1.65}main{max-width:820px;margin:auto;padding:28px 20px}a{color:#F0C419}.cta{display:inline-block;background:#F0C419;color:#14121D;font-weight:800;padding:14px 26px;border-radius:999px;text-decoration:none}.card{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px;margin:18px 0}</style></head><body><main><nav><a href="/">Home</a> &rsaquo; <a href="/world/">World Explorer</a> &rsaquo; '+seoEsc(c[0])+'</nav><h1>Chat with people in '+seoEsc(c[0])+' '+c[1]+'</h1><p>'+seoEsc(c[0])+' is in '+seoEsc(c[2])+'. Capital: '+seoEsc(c[3])+'. Main languages: '+seoEsc(c[4])+'. Time zone: '+seoEsc(c[5])+'.</p><p>Prefer '+seoEsc(c[0])+' in the free country filter and start anonymous one-to-one chat. Matching widens after about ten seconds if nobody suitable waits, so nobody from '+seoEsc(c[0])+' is promised online now. No fake users, no fake online counts, no precise location.</p><a class="cta" href="'+chat+'">Start Random Chat</a><div class="card"><h2>Conversation ideas</h2><p>Ask about food in '+seoEsc(c[3])+', local music, football, festivals, weather, or teach each other one word in '+seoEsc(c[4].split(',')[0])+'.</p></div><div class="card"><h2>Safety</h2><p>Adults 18+. Temporary chat name only. Never share address, phone, passwords, OTP or money. Use Next, Block or Report for abuse or scams. <a href="/safety/">Safety Center</a></p></div><p><a href="/world/">All 218 countries</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a> · <a href="/ai/">AI hub</a></p></main></body></html>';
+      const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><link rel="canonical" href="https://zeprox.cyou/world/"><title>Chat with people in '+seoEsc(c[0])+' | ZEProX</title><link rel="stylesheet" href="/zx-design.css?v=zxgrid4"><script src="/zx-design.js?v=zxgrid4" defer></script></head><body class="zx-seo"><header class="site-head zx-head"><a class="brand" href="/" data-zx-i18n-aria="brandHome" aria-label="ZEProX home"><span class="mark">Z</span><em>ZEProX</em></a><nav class="zx-nav" data-zx-i18n-aria="primaryNav" aria-label="Primary"><a href="/?start=1">💬 <span data-zx-i18n="connect">Connect</span></a><a href="/discover/">🧭 <span data-zx-i18n="explore">Explore</span></a><a href="/games/">🎮 <span data-zx-i18n="play">Play</span></a><a href="/learn/">🎓 <span data-zx-i18n="learn">Learn</span></a><a href="/create/">🎨 <span data-zx-i18n="create">Create</span></a><a href="/tools/">🛠️ <span data-zx-i18n="tools">Tools</span></a><a href="/my/"><span data-zx-i18n="myZeprox">My ZEProX</span></a></nav><span class="zx-head-actions"><a class="zx-inbox" href="/?inbox=1" data-zx-i18n="inbox">Inbox</a><a class="zx-start" href="/?start=1">⚡ Start Random Chat</a></span></header><main id="main"><nav class="zx-crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/world/">World Explorer</a> &rsaquo; '+seoEsc(c[0])+'</nav><section class="zx-hero"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">🌍 World Explorer</span></div><h1>Chat with people in '+seoEsc(c[0])+' '+c[1]+'</h1><p>'+seoEsc(c[0])+' is in '+seoEsc(c[2])+'. Capital: '+seoEsc(c[3])+'. Main languages: '+seoEsc(c[4])+'. Time zone: '+seoEsc(c[5])+'.</p><p>Prefer '+seoEsc(c[0])+' in the free country filter and start anonymous one-to-one chat. Matching widens after about ten seconds if nobody suitable waits, so nobody from '+seoEsc(c[0])+' is promised online now. No fake users, no fake online counts, no precise location.</p><a class="cta" href="'+chat+'">Start Random Chat</a> <span class="zx-hero-note">Adults <bdi>18+</bdi> only</span></section><div class="card"><h2>Conversation ideas</h2><p>Ask about food in '+seoEsc(c[3])+', local music, football, festivals, weather, or teach each other one word in '+seoEsc(c[4].split(',')[0])+'.</p></div><div class="card"><h2>Safety</h2><p>Adults 18+. Temporary chat name only. Never share address, phone, passwords, OTP or money. Use Next, Block or Report for abuse or scams. <a href="/safety/">Safety Center</a></p></div><p><a href="/world/">All 218 countries</a> · <a href="/communities/">Communities</a> · <a href="/games/">Games</a> · <a href="/ai/">AI hub</a></p></main><footer class="zx-footstrip"><nav aria-label="Explore"><a href="/anonymous-chat/">Free anonymous chat</a> · <a href="/discover/">Discover</a> · <a href="/tools/">Free tools</a> · <a href="/games/">Games</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a></nav><p>ZEProX · Free anonymous chat · <bdi>18+</bdi></p></footer></body></html>';
       res.writeHead(200,Object.assign({},SEC_HEADERS,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=3600','X-Robots-Tag':'noindex'}));res.end(req.method==='HEAD'?undefined:html);return;
     }
   }
@@ -3543,6 +3619,8 @@ const server = http.createServer((req, res) => {
     '/zx-consent.js': ['zx-consent.js', 'application/javascript; charset=utf-8'],
     '/zx-design.css': ['zx-design.css', 'text/css; charset=utf-8'],
     '/zx-design.js': ['zx-design.js', 'application/javascript; charset=utf-8'],
+    '/zx-home.css': ['zx-home.css', 'text/css; charset=utf-8'],
+    '/zx-app.js': ['zx-app.js', 'application/javascript; charset=utf-8'],
     '/sw.js': ['sw.js', 'application/javascript; charset=utf-8'],
     '/icon.svg': ['icon.svg', 'image/svg+xml'],
     '/assets/hero-lounge.jpg': ['assets/hero-lounge.jpg', 'image/jpeg'],
@@ -3552,7 +3630,9 @@ const server = http.createServer((req, res) => {
   };
   const entry = isRead ? staticFiles[urlPath] : null;
   if (entry) {
-    const cache = urlPath.startsWith('/assets/') ? 'public, max-age=604800' : urlPath === '/icon.svg' ? 'public, max-age=86400' : urlPath === '/ads.txt' ? 'public, max-age=3600' : 'no-cache';
+    const hashVersioned = /[?&]v=[0-9a-f]{8,}(?:&|$)/.test(req.url || '');
+    const cache = hashVersioned ? 'public, max-age=31536000, immutable'
+      : urlPath.startsWith('/assets/') ? 'public, max-age=604800' : urlPath === '/icon.svg' ? 'public, max-age=86400' : urlPath === '/ads.txt' ? 'public, max-age=3600' : 'no-cache';
     if (bodyCache.has('static:' + urlPath)) {
       sendCached(req, res, null, Object.assign({}, SEC_HEADERS, { 'Content-Type': entry[1], 'Cache-Control': cache }), 'static:' + urlPath);
       return;
@@ -3568,7 +3648,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   res.writeHead(404, Object.assign({}, SEC_HEADERS, { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, follow' }));
-  res.end(req.method === 'HEAD' ? undefined : '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Page Not Found | ZEProX</title><link rel="stylesheet" href="/zx-design.css?v=zxgrid3"></head><body class="zx-seo"><header class="site-head zx-head"><a class="brand" href="/" aria-label="ZEProX home"><span class="mark">Z</span><em>ZEProX</em></a><nav class="zx-nav" aria-label="Primary"><a href="/?start=1">💬 Connect</a><a href="/discover/">🧭 Explore</a><a href="/games/">🎮 Play</a><a href="/learn/">🎓 Learn</a><a href="/create/">🎨 Create</a><a href="/tools/">🛠️ Tools</a><a href="/my/">My ZEProX</a></nav><span class="zx-head-actions"><a class="zx-inbox" href="/?inbox=1">Inbox</a><a class="zx-start" href="/?start=1">⚡ Start Random Chat</a></span></header><main id="main"><section class="zx-hero"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">🛠️ 2900 Tools</span><span class="zx-chip">🎮 1550 Play</span><span class="zx-chip">🌐 60 Language</span></div><h1>Page not found</h1><p>This page does not exist. Start a free anonymous chat, or explore tools, games and learning instead.</p><a class="cta" href="/?start=1">Start Random Chat</a> <span class="zx-hero-note">Adults <bdi>18+</bdi> only</span></section><div class="card"><h2>Related pages</h2><ul><li><a href="/discover/">Discover ZEProX</a></li><li><a href="/tools/">Free tools</a></li><li><a href="/games/">Games</a></li><li><a href="/blog/">Blog</a></li></ul></div></main><footer><p>ZEProX · Free anonymous chat · <bdi>18+</bdi></p></footer></body></html>');
+  res.end(req.method === 'HEAD' ? undefined : '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Page Not Found | ZEProX</title><link rel="stylesheet" href="/zx-design.css?v=zxgrid4"><script src="/zx-i18n.js" defer></script></head><body class="zx-seo"><header class="site-head zx-head"><a class="brand" href="/" aria-label="ZEProX home"><span class="mark">Z</span><em>ZEProX</em></a><nav class="zx-nav" aria-label="Primary"><a href="/?start=1">💬 Connect</a><a href="/discover/">🧭 Explore</a><a href="/games/">🎮 Play</a><a href="/learn/">🎓 Learn</a><a href="/create/">🎨 Create</a><a href="/tools/">🛠️ Tools</a><a href="/my/">My ZEProX</a></nav><span class="zx-head-actions"><a class="zx-inbox" href="/?inbox=1">Inbox</a><a class="zx-start" href="/?start=1">⚡ Start Random Chat</a></span></header><main id="main"><section class="zx-hero"><div class="zx-chips"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">🛠️ 2900 Tools</span><span class="zx-chip">🎮 1550 Play</span><span class="zx-chip">🌐 60 Language</span></div><h1 data-zx-i18n="pageNotFound">Page not found</h1><p data-zx-i18n="pageNotFoundBody">This page does not exist. Start a free anonymous chat, or explore tools, games and learning instead.</p><a class="cta" href="/?start=1"><span data-zx-i18n="startRandomChat">Start Random Chat</span></a> <span class="zx-hero-note">Adults <bdi>18+</bdi> only</span></section><div class="card"><h2 data-zx-i18n="relatedPages">Related pages</h2><ul><li><a href="/discover/" data-zx-i18n="discover">Discover ZEProX</a></li><li><a href="/tools/" data-zx-i18n="tools">Free tools</a></li><li><a href="/games/" data-zx-i18n="games">Games</a></li><li><a href="/blog/" data-zx-i18n="blog">Blog</a></li></ul></div></main><footer class="zx-footstrip"><nav data-zx-i18n-aria="explore" aria-label="Explore"><a href="/anonymous-chat/" data-zx-i18n="freeAnonymousChat">Free anonymous chat</a> · <a href="/discover/" data-zx-i18n="discover">Discover</a> · <a href="/tools/" data-zx-i18n="tools">Free tools</a> · <a href="/games/" data-zx-i18n="games">Games</a> · <a href="/safety/" data-zx-i18n="safety">Safety</a> · <a href="/privacy/" data-zx-i18n="privacy">Privacy</a></nav><p>ZEProX · <span data-zx-i18n="freeAnonymousChat">Free anonymous chat</span> · <bdi>18+</bdi></p></footer></body></html>');
 });
 
 const wss = new WebSocketServer({ server, maxPayload: 600000,

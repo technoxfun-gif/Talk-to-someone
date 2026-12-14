@@ -11,7 +11,9 @@ const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8') +
+  (fs.existsSync(path.join(root, 'zx-app.js')) ? fs.readFileSync(path.join(root, 'zx-app.js'), 'utf8') : '');
+const appJs = fs.readFileSync(path.join(root, 'zx-app.js'), 'utf8');
 const i18n = require('../zx-i18n');
 
 /* 60 languages from the seoPage LANGS switcher list. */
@@ -33,13 +35,12 @@ for (const m of navLine.matchAll(/(\w+):\[([^\]]*)\]/g)) {
 }
 const navFull = c => NAVL[c] && NAVL[c].filter((v, i) => v !== NAVL.en[i]).length >= 6;
 
-/* Existing 10-key chat dictionary in index.html (zx-chat-l10n). */
-const chatDict = new Set([...index.matchAll(/^([a-z]{2,3}):\{start:/gm)].map(m => m[1]));
+/* Existing 10-key chat dictionary in zx-app.js (zx-chat-l10n, extracted from index.html). */
+const chatDict = new Set([...appJs.matchAll(/^([a-z]{2,3}):\{start:/gm)].map(m => m[1]));
 
 /* Footer link labels in the SEO template (English for every language). */
-const footerStart = server.indexOf("+'<footer><nav aria-label=");
-const footerSeg = server.slice(footerStart, server.indexOf('</nav><p>ZEProX', footerStart));
-const footerLinks = (footerSeg.match(/<a href=/g) || []).length;
+/* Footer is now a central-dictionary key map in seoPage (15 keys + AI). */
+const footerLinks = (server.match(/'\/(?:anonymous-chat|random-chat|chat-without-login|discover|world|communities|games|tools|learn|safety|privacy|terms|contact|about|blog)\/','\w+'/g) || []).length + 1;
 
 const CHROME = ['skip', 'brandHome', 'primaryNav', 'chooseLanguage', 'language',
   'themeToggle', 'home', 'howItWorks', 'faq', 'relatedPages', 'explore',
@@ -60,6 +61,16 @@ const SAFETY_DICT = ['whyReport', 'reasonSpam', 'reasonAbuse', 'reasonFake',
 const CONSENT_KEYS = ['privacyTitle', 'privacyBody', 'acceptAll', 'rejectAll',
   'customize', 'saveChoices', 'privacyPolicy', 'privacyChoices'];
 const CONSENT_LOCAL = { hi: 6, ur: 6, ar: 6, my: 6 }; // pre-wave zx-consent.js (privacy/settings were English)
+const FOOTER_KEYS = ['freeAnonymousChat','randomChat','chatWithoutLogin','discover',
+  'worldExplorer','communities','games','tools','learn','safety','privacy',
+  'terms','contact','about','blog']; // + 'AI' label = 16 footer links
+const CONTROL_KEYS = ['startRandomChat','next','stop','block','report','send','messagePlaceholder'];
+const SETTINGS_KEYS = ['privacyTitle','privacyBody','acceptAll','rejectAll','customize',
+  'saveChoices','privacyPolicy','privacyChoices','settings','theme','themeToggle',
+  'autoTranslate','language','chooseLanguage'];
+const ERROR_KEYS = ['errCameraDenied','errMicDenied','errImageTooLarge',
+  'errTranslationFailed','linkCopied','errEnterRoomName','errJoinRoomFirst',
+  'errVoiceUnsupported','errVideoUnsupported','pageNotFound','pageNotFoundBody'];
 
 const translated = (code, keys) => keys.filter(k =>
   i18n.STR[code] && i18n.STR[code][k] && i18n.STR[code][k] !== i18n.STR.en[k]).length;
@@ -77,15 +88,17 @@ const translated = (code, keys) => keys.filter(k =>
 const DEN = {
   home: 18 + CHROME.length + footerLinks + 4,
   nav: 17,
-  chat: 10 + CHAT_KEYS.length + 7,
+  chat: 10 + CHAT_KEYS.length + CONTROL_KEYS.length + 7,
   tools: 1, games: 1, learn: 1, ai: 1,
   safety: 24
 };
 function coverage(code) {
-  if (code === 'en') return { home: 100, nav: 100, chat: 100, tools: 100, games: 100, learn: 100, ai: 100, safety: 100 };
-  const home = (landing.has(code) ? 18 : 0) + translated(code, CHROME);
+  if (code === 'en') return { home: 100, nav: 100, chat: 100, tools: 100, games: 100, learn: 100, ai: 100, safety: 100, footer: 100, settings: 100, errors: 100 };
+  const home = (landing.has(code) ? 18 : 0) + translated(code, CHROME) +
+    Math.min(footerLinks, translated(code, FOOTER_KEYS) + (i18n.STR[code] ? 1 : 0));
   const nav = (navFull(code) ? 7 : (NAVL[code] ? 1 : 0)) + translated(code, SUBMENU);
-  const chat = (chatDict.has(code) ? 10 : 0) + translated(code, CHAT_KEYS);
+  const chat = (chatDict.has(code) ? 10 : 0) + translated(code, CHAT_KEYS) +
+    translated(code, CONTROL_KEYS);
   const consent = i18n.STR[code] ? translated(code, CONSENT_KEYS) : (CONSENT_LOCAL[code] || 0);
   const safety = (chatDict.has(code) ? 2 : 0) + translated(code, SAFETY_DICT) +
     (landing.has(code) ? 1 : 0) + consent;
@@ -93,16 +106,19 @@ function coverage(code) {
   return {
     home: pct(home, DEN.home), nav: pct(nav, DEN.nav), chat: pct(chat, DEN.chat),
     tools: 0, games: 0, learn: 0, ai: 0, safety: pct(safety, DEN.safety),
+    footer: pct(Math.min(16, translated(code, FOOTER_KEYS) + (i18n.STR[code] ? 1 : 0)), 16),
+    settings: pct(translated(code, SETTINGS_KEYS), SETTINGS_KEYS.length),
+    errors: pct(translated(code, ERROR_KEYS), ERROR_KEYS.length),
     _raw: { home, nav, chat, safety, consent }
   };
 }
 const rows = LANGS.map(l => ({ ...l, ...coverage(l.code) }));
 if (process.argv.includes('--md')) {
-  console.log('| Code | Language | Path | Home | Nav | Chat | Tools | Games | Learn | AI | Safety | Avg |');
-  console.log('|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+  console.log('| Code | Language | Path | Home | Nav | Chat | Tools | Games | Learn | AI | Safety | Footer | Settings | Errors | Avg |');
+  console.log('|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
   for (const r of rows) {
     const avg = Math.round((r.home + r.nav + r.chat + r.tools + r.games + r.learn + r.ai + r.safety) / 8);
-    console.log(`| ${r.code} | ${r.name} | ${r.path} | ${r.home}% | ${r.nav}% | ${r.chat}% | ${r.tools}% | ${r.games}% | ${r.learn}% | ${r.ai}% | ${r.safety}% | ${avg}% |`);
+    console.log(`| ${r.code} | ${r.name} | ${r.path} | ${r.home}% | ${r.nav}% | ${r.chat}% | ${r.tools}% | ${r.games}% | ${r.learn}% | ${r.ai}% | ${r.safety}% | ${r.footer}% | ${r.settings}% | ${r.errors}% | ${avg}% |`);
   }
 } else {
   console.log(JSON.stringify({

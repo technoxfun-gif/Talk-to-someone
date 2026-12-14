@@ -22,6 +22,18 @@
  * verification, and a cookie ban can be evaded by clearing cookies / using
  * another browser. It raises the bar and survives refresh/restart; it is
  * not proof of age or identity.
+ *
+ * Retention (ZX3-003/004/022 hardening, 14 Dec 2026): records expire and
+ * the store is size-capped so safety-state.json cannot grow without bound
+ * (every write rewrites the file, so unbounded growth is also a write-cost
+ * DoS). Age flags live as long as the session cookie (180d), blocks 180d,
+ * strikes 24h, report-reporter history 30d (only reporters inside that
+ * window count toward the ban threshold), report queue 90d / 1000 rows,
+ * bans until their expiry. Each state map is capped (default 50,000
+ * sessions, SAFETY_MAX_STATE_ENTRIES) evicting expired/oldest first;
+ * evicting an age flag only forces a fresh declaration. Serving a ban
+ * clears that session's reporter history, so one new report after the ban
+ * expires cannot instantly re-ban from stale reports.
  */
 
 const fs = require('fs');
@@ -49,7 +61,15 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/; // 32 random bytes, base64url
 const BAN_MS = Number(process.env.SAFETY_BAN_MS) || 7 * 24 * 3600_000;
 const MAX_BLOCKS_PER_SESSION = 500;
 const MAX_REPORT_QUEUE = 1000;
-const REPORT_BAN_THRESHOLD = 3; // distinct reporters
+const REPORT_BAN_THRESHOLD = 3; // distinct reporters inside the window below
+const DAY_MS = 24 * 3600_000;
+const AGE_FLAG_TTL_MS = 180 * DAY_MS; // matches cookie Max-Age
+const BLOCK_TTL_MS = 180 * DAY_MS;
+const STRIKE_TTL_MS = DAY_MS;
+const REPORTER_WINDOW_MS = 30 * DAY_MS;
+const REPORT_TTL_MS = 90 * DAY_MS;
+const MAX_STATE_ENTRIES = Math.max(100, Number(process.env.SAFETY_MAX_STATE_ENTRIES) || 50_000);
+const PRUNE_INTERVAL_MS = 3600_000; // opportunistic prune at most hourly
 
 const DATA_DIR = process.env.SAFETY_DATA_DIR
   ? path.resolve(process.env.SAFETY_DATA_DIR)
@@ -88,8 +108,82 @@ function writeAtomic(file, value) {
     console.error('safety: failed to persist', path.basename(file), err.message);
   }
 }
-function saveState() { writeAtomic(STATE_FILE, state); }
+let lastPruneAt = 0;
+let pruning = false;
+function saveState() {
+  if (!pruning && Date.now() - lastPruneAt >= PRUNE_INTERVAL_MS) pruneState();
+  writeAtomic(STATE_FILE, state);
+}
 function saveReports() { writeAtomic(REPORTS_FILE, reports); }
+
+/* Block / reporter entries are { h: sessionHash, at: ms }. Legacy plain
+ * string entries (pre-retention files) are migrated with at=now on the
+ * first prune, so they expire one TTL after migration instead of never. */
+function entryHash(e) { return typeof e === 'string' ? e : (e && typeof e.h === 'string' ? e.h : null); }
+function entryAt(e) { return e && typeof e === 'object' && Number.isFinite(e.at) ? e.at : null; }
+
+function capMap(map, atOf) {
+  const keys = Object.keys(map);
+  if (keys.length <= MAX_STATE_ENTRIES) return false;
+  keys.sort((a, b) => (atOf(map[a]) || 0) - (atOf(map[b]) || 0));
+  for (const k of keys.slice(0, keys.length - MAX_STATE_ENTRIES)) delete map[k];
+  return true;
+}
+
+/* Expire + cap every map and the report queue. Mutates in place, returns
+ * true if anything changed. Exported for tests; normally run on load and
+ * opportunistically (hourly) from saveState. */
+function pruneState(now = Date.now()) {
+  if (pruning) return false;
+  pruning = true;
+  lastPruneAt = now;
+  let changed = false;
+  try {
+    for (const [k, v] of Object.entries(state.ageVerified)) {
+      if (!v || !Number.isFinite(v.at) || now - v.at > AGE_FLAG_TTL_MS) { delete state.ageVerified[k]; changed = true; }
+    }
+    for (const [k, v] of Object.entries(state.bans)) {
+      const exp = v && Number.isFinite(v.expiresAt) ? v.expiresAt
+        : (v && Number.isFinite(v.at) ? v.at + BAN_MS : 0);
+      if (!exp || exp <= now) { delete state.bans[k]; changed = true; }
+    }
+    for (const [k, v] of Object.entries(state.strikes)) {
+      if (!v || !Number.isFinite(v.at) || now - v.at > STRIKE_TTL_MS) { delete state.strikes[k]; changed = true; }
+    }
+    for (const [map, ttl] of [[state.blocks, BLOCK_TTL_MS], [state.reportReporters, REPORTER_WINDOW_MS]]) {
+      for (const [k, v] of Object.entries(map)) {
+        if (!Array.isArray(v)) { delete map[k]; changed = true; continue; }
+        const kept = [];
+        for (const e of v) {
+          const h = entryHash(e);
+          if (!h) { changed = true; continue; }
+          const at = entryAt(e);
+          if (at === null) { kept.push({ h, at: now }); changed = true; } // legacy migration
+          else if (now - at <= ttl) kept.push(e);
+          else changed = true;
+        }
+        if (kept.length) map[k] = kept.slice(-MAX_BLOCKS_PER_SESSION);
+        else { delete map[k]; changed = true; }
+      }
+    }
+    const newestAt = (list) => (Array.isArray(list) ? Math.max(0, ...list.map((e) => entryAt(e) || 0)) : 0);
+    changed = capMap(state.ageVerified, (v) => v && v.at) || changed;
+    changed = capMap(state.bans, (v) => v && v.at) || changed;
+    changed = capMap(state.strikes, (v) => v && v.at) || changed;
+    changed = capMap(state.blocks, newestAt) || changed;
+    changed = capMap(state.reportReporters, newestAt) || changed;
+    const before = reports.length;
+    reports = reports.filter((r) => {
+      const t = r && Date.parse(r.at);
+      return Number.isFinite(t) && now - t <= REPORT_TTL_MS;
+    }).slice(-MAX_REPORT_QUEUE);
+    if (reports.length !== before) { changed = true; saveReports(); }
+  } finally {
+    pruning = false;
+  }
+  return changed;
+}
+if (pruneState()) saveState();
 
 function hashToken(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
@@ -131,10 +225,11 @@ function checkBirthYear(birthYear, now = new Date()) {
   return age >= 18 && age <= 120;
 }
 function isAgeVerified(sessionHash) {
-  return Boolean(sessionHash && state.ageVerified[sessionHash]);
+  const v = sessionHash && state.ageVerified[sessionHash];
+  return Boolean(v && Number.isFinite(v.at) && Date.now() - v.at <= AGE_FLAG_TTL_MS);
 }
 function markAgeVerified(sessionHash, method) {
-  if (!sessionHash || state.ageVerified[sessionHash]) return;
+  if (!sessionHash || isAgeVerified(sessionHash)) return;
   state.ageVerified[sessionHash] = { at: Date.now(), method: method || 'birth_year' };
   saveState();
 }
@@ -154,18 +249,34 @@ function banSession(sessionHash, reason) {
   if (!sessionHash) return;
   const now = Date.now();
   state.bans[sessionHash] = { reason: String(reason || 'safety').slice(0, 200), at: now, expiresAt: now + BAN_MS };
+  // Fresh start after the ban is served: stale reporter history must not
+  // make the next single report an instant re-ban.
+  delete state.reportReporters[sessionHash];
   saveState();
 }
 
 function blockedSessions(sessionHash) {
   const list = (sessionHash && state.blocks[sessionHash]) || [];
-  return new Set(Array.isArray(list) ? list : []);
+  const now = Date.now();
+  const out = new Set();
+  if (Array.isArray(list)) {
+    for (const e of list) {
+      const h = entryHash(e);
+      const at = entryAt(e);
+      if (h && (at === null || now - at <= BLOCK_TTL_MS)) out.add(h);
+    }
+  }
+  return out;
 }
 function recordBlock(aHash, bHash) {
   if (!aHash || !bHash || aHash === bHash) return;
+  const now = Date.now();
   for (const [from, to] of [[aHash, bHash], [bHash, aHash]]) {
-    const list = Array.isArray(state.blocks[from]) ? state.blocks[from] : [];
-    if (!list.includes(to)) list.push(to);
+    const list = (Array.isArray(state.blocks[from]) ? state.blocks[from] : [])
+      .filter((e) => entryHash(e) && entryHash(e) !== to &&
+        (entryAt(e) === null || now - entryAt(e) <= BLOCK_TTL_MS))
+      .map((e) => (entryAt(e) === null ? { h: entryHash(e), at: now } : e));
+    list.push({ h: to, at: now });
     state.blocks[from] = list.slice(-MAX_BLOCKS_PER_SESSION);
   }
   saveState();
@@ -206,14 +317,21 @@ function recordReport({ reporterHash, reportedHash, reason, reporterName, report
     record.excerpt = excerpt.trim().slice(0, 280);
   }
   reports.push(record);
-  if (reports.length > MAX_REPORT_QUEUE) reports = reports.slice(-MAX_REPORT_QUEUE);
+  const cutoff = Date.now() - REPORT_TTL_MS;
+  reports = reports.filter((r) => Date.parse(r.at) >= cutoff).slice(-MAX_REPORT_QUEUE);
   saveReports();
 
   let distinct = 0;
   if (reportedHash && reporterHash) {
-    const list = Array.isArray(state.reportReporters[reportedHash])
-      ? state.reportReporters[reportedHash] : [];
-    if (!list.includes(reporterHash)) list.push(reporterHash);
+    const now = Date.now();
+    // Only distinct reporters inside the 30-day window count toward a ban;
+    // a repeat report from the same person refreshes their timestamp.
+    const list = (Array.isArray(state.reportReporters[reportedHash])
+      ? state.reportReporters[reportedHash] : [])
+      .filter((e) => entryHash(e) && entryHash(e) !== reporterHash &&
+        (entryAt(e) === null || now - entryAt(e) <= REPORTER_WINDOW_MS))
+      .map((e) => (entryAt(e) === null ? { h: entryHash(e), at: now } : e));
+    list.push({ h: reporterHash, at: now });
     state.reportReporters[reportedHash] = list.slice(-100);
     distinct = state.reportReporters[reportedHash].length;
     saveState();
@@ -241,4 +359,9 @@ module.exports = {
   recordStrike,
   strikeCount,
   recordReport,
+  pruneState,
+  RETENTION: Object.freeze({
+    AGE_FLAG_TTL_MS, BLOCK_TTL_MS, STRIKE_TTL_MS,
+    REPORTER_WINDOW_MS, REPORT_TTL_MS, MAX_STATE_ENTRIES, MAX_REPORT_QUEUE,
+  }),
 };

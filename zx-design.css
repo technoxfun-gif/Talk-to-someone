@@ -583,17 +583,183 @@ body.zx-seo .card p[aria-live]:empty{display:none!important}
 body.zx-seo .u-grid{align-items:stretch!important}
 body.zx-seo .u-card{height:100%}
 
+/* ---------- Round 3: app views == homepage (14 Dec audit) ----------
+   Chat setup / conversation / inbox / rooms / feed / AI views in
+   index.html still carried the pre-unification cobalt design: solid
+   #3D4BFF shell + arch grid, circle-outline logo, plain text nav,
+   white Start pill, solid #3340E8 cards, #5C68FF borders. They now
+   render the homepage system: navy gradient, dark blur header,
+   square-Z gold mark, emoji pill nav, yellow Start, translucent
+   22px cards. CSS-only: no ids, handlers, safety gating or copy
+   change. Accent colours stay only where they carry meaning
+   (Next=coral, Milo/voice=mint, karma/gift=gold, avatar=chosen). */
+#setupView>div,#inboxView>div,#roomsView>div,#feedView>div,
+#aiView>div,#chatView>div{background:transparent!important;background-image:none!important}
+body.zx-home .bg-violet-stage{background:transparent!important}
+body.zx-home .zx-mobile-cta{background:rgba(20,18,29,.88)!important;
+  backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.16)!important}
+body.zx-home .zx-mobile-cta button{background:linear-gradient(135deg,var(--zx-gold),#FFB703)!important;
+  color:var(--zx-ink)!important;font-weight:900;box-shadow:0 10px 28px rgba(240,196,25,.35)}
 
-/* Next-generation hub presentation: lightweight, responsive, no external assets. */
-body.zx-seo{background:#10121d;background-image:radial-gradient(ellipse at 85% 0%,#28345d 0,transparent 48%),radial-gradient(ellipse at 0% 35%,#183b42 0,transparent 40%);background-attachment:scroll}
-body.zx-seo header.site-head{background:#151925f5;border-bottom:1px solid #ffffff20}
-body.zx-seo main>h1{letter-spacing:-.045em;line-height:1.1}
-body.zx-seo .u-card,body.zx-seo .tile{border-radius:20px;border:1px solid #ffffff24;box-shadow:0 8px 24px #0002;min-width:0;transition:border-color .18s,box-shadow .18s}
-@media(hover:hover){body.zx-seo .u-card:hover,body.zx-seo .tile:hover{border-color:#7de2d6;box-shadow:0 10px 28px #0004}}
-body.zx-seo :is(input,select,textarea){max-width:100%;min-width:0}
-body.zx-seo :is(button,summary){touch-action:manipulation}
-body.zx-seo :is(button,summary,a):focus-visible{outline:3px solid #f0c419;outline-offset:3px}
-body.zx-seo .u-card :is(button,input,select){min-height:44px}
-body.zx-seo .u-card :is(h2,h3),body.zx-seo .tile :is(h2,h3){overflow-wrap:anywhere}
-@media(max-width:480px){body.zx-seo main{padding-inline:14px}body.zx-seo .u-grid{gap:12px}body.zx-seo header.site-head{padding:10px 14px}}
-@media(prefers-reduced-motion:reduce){body.zx-seo .u-card,body.zx-seo .tile{transition:none}}
+/* App header = .zx-head (same height, blur, border, max-width) */
+header.sticky{background:rgba(20,18,29,.82)!important;backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(255,255,255,.14)!important;z-index:60}
+header.sticky>div{max-width:var(--zx-max);padding:12px 22px}
+header.sticky button[data-nav="home"]{gap:9px;font-size:22px;font-weight:900}
+header.sticky button[data-nav="home"]>span:first-child{width:34px;height:34px;
+  border:0;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--zx-gold),#FF6B35);color:var(--zx-ink);
+  box-shadow:0 6px 18px rgba(240,196,25,.35)}
+header.sticky button[data-nav="home"]>span:first-child::after{content:"Z";
+  font-size:19px;font-weight:900;line-height:1}
+header.sticky button[data-nav="home"]>span:last-child{font-size:22px;font-weight:900;
+  letter-spacing:.01em;color:#fff}
+header.sticky nav.zx-app-nav,header.sticky nav[aria-label="Primary"]{gap:4px}
+header.sticky nav button{color:#fff!important;font-weight:700;font-size:15px;
+  padding:8px 13px;border-radius:var(--zx-pill);white-space:nowrap;line-height:1.35}
+header.sticky nav button:hover{background:rgba(255,255,255,.16)}
+header.sticky nav button[class~="underline"]{text-decoration:none;
+  background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+header.sticky nav button[data-nav="random"]::before{content:"💬 "}
+header.sticky nav button[data-nav="rooms"]::before{content:"🚪 "}
+header.sticky nav button[data-nav="confess"]::before{content:"🤫 "}
+header.sticky nav button[data-nav="scrollx"]::before{content:"📱 "}
+header.sticky nav button[data-nav="ai"]::before{content:"🤖 "}
+header.sticky>div>div:last-child>span[class~="tabular-nums"]{
+  border:1px solid rgba(255,255,255,.35);background:rgba(20,18,29,.45);
+  border-radius:var(--zx-pill);padding:6px 12px;color:var(--zx-text-soft)}
+header.sticky button[data-nav="inbox"]{border:1px solid rgba(255,255,255,.5)!important;
+  background:rgba(255,255,255,.08);color:#fff!important;font-weight:700;
+  padding:8px 18px;min-height:44px}
+header.sticky button[data-nav="inbox"]:hover{background:rgba(255,255,255,.16)}
+header.sticky button[class~="bg-on-cobalt-stage"]{
+  background:linear-gradient(135deg,var(--zx-gold),#FFB703)!important;
+  color:var(--zx-ink)!important;font-weight:900;padding:10px 22px;min-height:44px;
+  box-shadow:0 10px 28px rgba(240,196,25,.35)}
+
+/* Cards, bars, borders: translucent homepage surface everywhere */
+body.zx-home [class~="bg-light-surface-container-low"]{
+  background:var(--zx-card)!important;border-color:rgba(255,255,255,.2)!important;
+  backdrop-filter:blur(8px)}
+body.zx-home [class~="rounded-lg"][class~="bg-light-surface-container-low"],
+body.zx-home .list-item,body.zx-home .feed-post,body.zx-home .empty{
+  border-radius:22px!important}
+body.zx-home [class~="bg-light-surface-container"]{
+  background:rgba(20,18,29,.45)!important}
+body.zx-home [class~="border-light-outline-variant"]{border-color:rgba(255,255,255,.2)!important}
+body.zx-home .list-item,body.zx-home .feed-post,body.zx-home .empty{
+  background:var(--zx-card);border:1px solid rgba(255,255,255,.2);color:#fff}
+body.zx-home .list-item:hover{border-color:var(--zx-gold)}
+body.zx-home .hint{color:var(--zx-text-soft)}
+/* Setup privacy card + AI character banner: card, not solid coral/mint */
+#setupView [class~="bg-coral-hero"]:not(#startBtn){
+  background:var(--zx-card)!important;border:1px solid rgba(255,255,255,.2)!important;
+  border-radius:22px!important;backdrop-filter:blur(8px)}
+#setupView [class~="bg-coral-hero"]:not(#startBtn) [class~="text-on-coral-hero"]{color:#fff}
+#aiView [class~="bg-mint-accent"]{background:var(--zx-card)!important;
+  border:1px solid rgba(255,255,255,.2);border-radius:22px!important;color:#fff!important;
+  backdrop-filter:blur(8px)}
+#feedView span[class~="bg-coral-hero"]{background:rgba(20,18,29,.45)!important;
+  border:1px solid rgba(255,255,255,.45);color:#fff!important}
+#createRoomBtn{background:linear-gradient(135deg,var(--zx-gold),#FFB703)!important;
+  color:var(--zx-ink)!important;font-weight:900}
+
+/* Inputs, pills, chips, tabs: seoPage/homepage tokens */
+body.zx-home input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.zx-home select,body.zx-home textarea{
+  background:rgba(255,255,255,.95);color:var(--zx-ink);border-radius:14px;
+  font-size:16px;min-height:44px}
+body.zx-home #msgInput,body.zx-home #aiInput,body.zx-home #quickName{border-radius:var(--zx-pill)}
+body.zx-home .pill{border-radius:var(--zx-pill);font-family:inherit;
+  font-size:14px;font-weight:800;color:#fff}
+body.zx-home .chip{background:rgba(20,18,29,.45);border:1px solid rgba(255,255,255,.45);
+  color:#fff;font-family:inherit;font-size:14px;font-weight:800;padding:7px 14px}
+body.zx-home .chip[aria-pressed="true"]{background:var(--zx-gold);color:var(--zx-ink);
+  border-color:var(--zx-gold)}
+body.zx-home .moodBtn{background:rgba(20,18,29,.45);color:#fff;
+  border:1px solid rgba(255,255,255,.45);font-family:inherit;font-size:14px;font-weight:800}
+body.zx-home .feed-tabs button{background:rgba(20,18,29,.45);
+  border:1px solid rgba(255,255,255,.45);color:#fff;font-family:inherit;
+  font-size:14px;font-weight:800}
+body.zx-home .feed-tabs button[aria-pressed="true"]{background:var(--zx-gold);
+  border-color:var(--zx-gold);color:var(--zx-ink)}
+body.zx-home .feed-post button,body.zx-home .gift-row button{
+  background:rgba(20,18,29,.45);border:1px solid rgba(255,255,255,.35);color:#fff;
+  font-family:inherit;font-size:14px;font-weight:700}
+body.zx-home .gift-row{background:rgba(20,18,29,.45);
+  border-top:1px solid rgba(255,255,255,.2)}
+body.zx-home .sys,body.zx-home .typing{background:rgba(20,18,29,.55);
+  border:1px solid rgba(255,255,255,.3);color:var(--zx-text-soft);
+  font-family:inherit;font-size:13px;font-weight:700}
+body.zx-home .search-progress{background:rgba(255,255,255,.18)}
+body.zx-home .toast{border:1px solid rgba(255,255,255,.35);box-shadow:var(--zx-shadow);
+  font-family:var(--zx-font);font-weight:700}
+body.zx-home .seo-wrap .nav-btn{background:rgba(20,18,29,.45);
+  border:1px solid rgba(255,255,255,.35)}
+@media(max-width:1023px){
+  header.sticky>div{padding:10px 14px}
+  header.zx-nav-open nav.zx-app-nav>button{justify-content:flex-start}
+}
+@media(max-width:640px){
+  header.sticky button[class~="bg-on-cobalt-stage"]{padding-inline:14px}
+  header.sticky button[data-nav="inbox"]{padding-inline:12px}
+}
+
+/* Light theme on homepage + app views (was: white text on light bg;
+   seoPage light theme already existed). Same pairs as body.zx-seo.light. */
+body.zx-home.light{color:var(--zx-ink)}
+body.zx-home.light [class~="text-on-cobalt-stage"]:not([class~="bg-ink-dark"]):not([class~="bg-coral-hero"]):not([class~="bg-cobalt-deep"]),
+body.zx-home.light [class~="text-on-violet-stage"]:not([class~="bg-ink-dark"]),
+body.zx-home.light [class~="text-on-coral-hero"]:not([class~="bg-coral-hero"]){color:var(--zx-ink)!important}
+body.zx-home.light [class~="bg-ink-dark/75"] [class~="text-on-cobalt-stage"],
+body.zx-home.light [class~="bg-cobalt-deep"] [class~="text-on-cobalt-stage"]{color:#fff!important}
+body.zx-home.light [class~="text-light-on-surface-variant"],
+body.zx-home.light .hint,body.zx-home.light .seo-wrap p,
+body.zx-home.light .seo-wrap details p{color:#2B2B4A!important}
+body.zx-home.light header.sticky{background:rgba(255,255,255,.9)!important;
+  border-bottom-color:rgba(42,52,184,.16)!important}
+body.zx-home.light header.sticky button[data-nav="home"]>span:last-child{color:var(--zx-ink)}
+body.zx-home.light header.sticky nav button{color:var(--zx-ink)!important}
+body.zx-home.light header.sticky nav button:hover,
+body.zx-home.light header.sticky nav button[class~="underline"]{background:rgba(42,52,184,.12)}
+body.zx-home.light header.sticky button[data-nav="inbox"]{color:var(--zx-ink)!important;
+  border-color:rgba(42,52,184,.45)!important;background:rgba(255,255,255,.7)}
+body.zx-home.light header.sticky>div>div:last-child>span[class~="tabular-nums"]{
+  background:rgba(255,255,255,.85);border-color:rgba(42,52,184,.35);color:#2B2B4A}
+body.zx-home.light [class~="bg-light-surface-container-low"],
+body.zx-home.light .list-item,body.zx-home.light .feed-post,
+body.zx-home.light .empty,body.zx-home.light .seo-wrap .section,
+body.zx-home.light .seo-wrap .cards{background:rgba(255,255,255,.88)!important;
+  border-color:rgba(42,52,184,.2)!important;color:var(--zx-ink)}
+body.zx-home.light [class~="bg-light-surface-container"],
+body.zx-home.light .chip,body.zx-home.light .moodBtn,
+body.zx-home.light .feed-tabs button,body.zx-home.light .feed-post button,
+body.zx-home.light .gift-row,body.zx-home.light .gift-row button,
+body.zx-home.light .seo-wrap .nav-btn{background:rgba(255,255,255,.9)!important;
+  border-color:rgba(42,52,184,.35)!important;color:var(--zx-ink)}
+body.zx-home.light [class~="border-light-outline-variant"]{border-color:rgba(42,52,184,.2)!important}
+body.zx-home.light .chip[aria-pressed="true"],
+body.zx-home.light .feed-tabs button[aria-pressed="true"]{
+  background:var(--zx-gold)!important;color:var(--zx-ink)}
+body.zx-home.light #setupView [class~="bg-coral-hero"]:not(#startBtn),
+body.zx-home.light #aiView [class~="bg-mint-accent"]{
+  background:rgba(255,255,255,.88)!important;border-color:rgba(42,52,184,.2)!important;
+  color:var(--zx-ink)!important}
+body.zx-home.light .msg{background:rgba(255,255,255,.92);border-color:rgba(42,52,184,.25);
+  color:var(--zx-ink)}
+body.zx-home.light .msg.me{background:var(--zx-deep);color:#fff}
+body.zx-home.light .sys,body.zx-home.light .typing{background:rgba(255,255,255,.9);
+  border-color:rgba(42,52,184,.3);color:#2B2B4A}
+body.zx-home.light footer{background:rgba(255,255,255,.65)}
+body.zx-home.light footer a{color:var(--zx-deep)!important}
+body.zx-home.light .zx-mobile-cta{background:rgba(255,255,255,.92)!important;
+  border-top-color:rgba(42,52,184,.16)!important}
+
+/* RTL (ur/ar/ps): logical properties do most work; these fix the
+   remaining physical assumptions. Code-level check only — visual
+   verification still required before claiming RTL polish. */
+[dir="rtl"] body{text-align:start}
+[dir="rtl"] .home-header .lang-menu{left:auto;right:auto;inset-inline-start:0}
+[dir="rtl"] .zx-nav .zx-menu a,[dir="rtl"] .lang-menu a{text-align:start}
+[dir="rtl"] input[type="search"],[dir="rtl"] input[type="text"]{direction:inherit}
+[dir="rtl"] .zx-crumb{direction:rtl}

@@ -39,7 +39,8 @@ check('LTR hi/es/ku (Latin Kurmanji)', i18n.dir('hi') === 'ltr' && i18n.dir('es'
 check('ur/ar 18+ bidi-isolated',
   i18n.STR.ur.adultsOnly.includes('⁦18+⁩') && i18n.STR.ar.adultsOnly.includes('⁦18+⁩'));
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8') +
+  (fs.existsSync(path.join(root, 'zx-app.js')) ? fs.readFileSync(path.join(root, 'zx-app.js'), 'utf8') : '');
 const consent = fs.readFileSync(path.join(root, 'zx-consent.js'), 'utf8');
 check('server requires dictionary', server.includes("require('./zx-i18n')"));
 check('server serves /zx-i18n.js', server.includes("'/zx-i18n.js': ['zx-i18n.js'"));
@@ -47,9 +48,46 @@ check('seo template loads dictionary before consent',
   server.indexOf('<script src="/zx-i18n.js"') > 0 && server.indexOf('<script src="/zx-i18n.js"') < server.indexOf('<script src="/zx-consent.js"'));
 check('index loads dictionary before consent',
   index.indexOf('<script src="/zx-i18n.js"') > 0 && index.indexOf('<script src="/zx-i18n.js"') < index.indexOf('<script src="/zx-consent.js"'));
-check('index chat system messages wired', (index.match(/zxT\(/g) || []).length >= 20,
-  (index.match(/zxT\(/g) || []).length + ' zxT sites');
+const appJs = fs.readFileSync(path.join(root, 'zx-app.js'), 'utf8');
+check('index loads app script', /<script src="\/zx-app\.js\?v=[0-9a-f]+"><\/script>/.test(index));
+check('app chat system messages wired', (appJs.match(/zxT\(/g) || []).length >= 20,
+  (appJs.match(/zxT\(/g) || []).length + ' zxT sites');
 check('consent merges central strings', consent.includes('window.ZXI18N'));
 check('homepage title untouched marker', index.includes('<title>'));
+/* Persistence: resolution + link decoration (pure functions). */
+const R = (env) => i18n.resolveLang(env).lang;
+check('persist ?lang wins over stored', R({ search: '?lang=ur', pathname: '/tools/', stored: 'hi', htmlLang: 'en' }) === 'ur');
+check('persist landing path wins', R({ search: '', pathname: '/hi/', stored: 'es', htmlLang: 'hi' }) === 'hi');
+check('persist stored on tools/games', R({ search: '', pathname: '/tools/', stored: 'hi', htmlLang: 'en' }) === 'hi' &&
+  R({ search: '', pathname: '/games/', stored: 'ar', htmlLang: 'en' }) === 'ar');
+check('persist bare homepage stays English (SEO freeze)', R({ search: '', pathname: '/', stored: 'hi', htmlLang: 'en' }) === 'en');
+check('persist /my/ is not Burmese', R({ search: '', pathname: '/my/', stored: null, htmlLang: 'en' }) === 'en');
+check('persist /lang/my/ is Burmese', R({ search: '', pathname: '/lang/my/', stored: null, htmlLang: 'en' }) === 'my');
+check('decorate tools/games/home', i18n.decorateHref('/tools/', 'hi') === '/tools/?lang=hi' &&
+  i18n.decorateHref('/games/?full=1#top', 'ar') === '/games/?full=1&lang=ar#top' &&
+  i18n.decorateHref('/?start=1', 'ur') === '/?start=1&lang=ur');
+check('decorate skips landing/api/assets/external/en',
+  i18n.decorateHref('/hi/', 'ur') === '/hi/' && i18n.decorateHref('/api/x', 'hi') === '/api/x' &&
+  i18n.decorateHref('/zx-i18n.js', 'hi') === '/zx-i18n.js' &&
+  i18n.decorateHref('https://example.com/', 'hi') === 'https://example.com/' &&
+  i18n.decorateHref('/tools/', 'en') === '/tools/');
+check('decorate /my/ and /ai/ get lang', i18n.decorateHref('/my/', 'hi') === '/my/?lang=hi' &&
+  i18n.decorateHref('/ai/', 'hi') === '/ai/?lang=hi');
+/* New chrome groups wired, not just present in dictionary. */
+const design = fs.readFileSync(path.join(root, 'zx-design.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'zx-design.css'), 'utf8');
+check('server chrome tagged data-zx-i18n', (server.match(/data-zx-i18n/g) || []).length >= 25,
+  (server.match(/data-zx-i18n/g) || []).length + ' tags');
+check('footer from central dictionary', server.includes("'/chat-without-login/','chatWithoutLogin'") &&
+  !server.includes("hi:'मुफ़्त गुमनाम चैट',ur:"));
+check('404 tagged + loads dictionary', server.includes('data-zx-i18n="pageNotFound"'));
+check('index chat controls tagged', ['next', 'stop', 'block', 'report', 'send'].every(k =>
+  index.includes('data-zx-i18n="' + k + '"')));
+check('index errors wired to dictionary', (index.match(/ZXI18N\.tt\('err/g) || []).length >= 8,
+  (index.match(/ZXI18N\.tt\('err/g) || []).length + ' error sites');
+check('burger/lang-search translated', design.includes("tt('openMenu')") && design.includes("tt('searchLanguage')"));
+check('RTL css block present', css.includes('[dir="rtl"]'));
+check('persistence engine in dictionary file',
+  fs.readFileSync(path.join(root, 'zx-i18n.js'), 'utf8').includes('initPersistence'));
 console.log(failures ? ('\n' + failures + ' FAILURE(S)') : '\nALL PASS');
 process.exit(failures ? 1 : 0);

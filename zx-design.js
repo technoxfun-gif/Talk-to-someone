@@ -15,15 +15,15 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'zx-burger';
-    btn.setAttribute('aria-label', 'Open menu');
+    btn.setAttribute('aria-label', window.ZXI18N ? ZXI18N.tt('openMenu') : 'Open menu');
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', nav.id);
     btn.innerHTML = '<span aria-hidden="true">☰</span>' +
-      '<span class="zx-burger-label" aria-hidden="true">Menu</span>';
+      '<span class="zx-burger-label" aria-hidden="true" data-zx-i18n="menu">' + (window.ZXI18N ? ZXI18N.tt('menu') : 'Menu') + '</span>';
     function setOpen(open) {
       header.classList.toggle('zx-nav-open', open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      btn.setAttribute('aria-label', window.ZXI18N ? ZXI18N.tt(open ? 'closeMenu' : 'openMenu') : (open ? 'Close menu' : 'Open menu'));
     }
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -115,8 +115,8 @@
       if (menu.querySelector('.zx-lang-search')) return;
       var input = document.createElement('input');
       input.type = 'search'; input.className = 'zx-lang-search';
-      input.placeholder = 'Search language…';
-      input.setAttribute('aria-label', 'Search language');
+      input.placeholder = (window.ZXI18N ? ZXI18N.tt('searchLanguage') : 'Search language') + '…';
+      input.setAttribute('aria-label', window.ZXI18N ? ZXI18N.tt('searchLanguage') : 'Search language');
       input.addEventListener('input', function () {
         var q = input.value.trim().toLowerCase();
         menu.querySelectorAll('a').forEach(function (a) {

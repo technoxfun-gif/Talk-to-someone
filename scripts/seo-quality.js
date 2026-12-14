@@ -16,7 +16,8 @@ const ORIGIN = 'https://zeprox.cyou';
   const titles = new Map(), descs = new Map();
   const pages = new Map();
   for (const u of urls) {
-    const parsed = new URL(u);
+    let parsed;
+    try { parsed = new URL(u); } catch { problems.push('Invalid sitemap URL ' + u); continue; }
     if (parsed.origin !== ORIGIN || parsed.search || parsed.hash) { problems.push('Invalid sitemap URL ' + u); continue; }
     const path = parsed.pathname;
     const r = await fetch(base + path, { redirect: 'manual' });

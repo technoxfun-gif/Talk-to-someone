@@ -1,8 +1,8 @@
 'use strict';
 /* Flagship pages check: node scripts/flagship-check.js [baseUrl]
- * For each of the 50 flagship routes: 200, unique title/description,
+ * For each of the 80 flagship routes: 200, unique title/description,
  * self-canonical, viewport, single H1, instructions + example present,
- * related links resolve, in sitemap (exactly 50 flagship URLs), and the
+ * related links resolve, in sitemap (exactly 80 flagship URLs), and the
  * extracted hub JS actually runs: page script executed in a DOM stub
  * (getElementById only returns ids present on the page) and every
  * onclick handler in the card invoked. Exit 1 on any problem. */
@@ -11,6 +11,7 @@ const { webcrypto } = require('crypto');
 const flagship = require('../flagship');
 const base = (process.argv[2] || 'http://127.0.0.1:3212').replace(/\/$/, '');
 
+const paintLog = { ops: 0, speaks: 0 };
 function makeEl(id, value) {
   const el = {
     id, value: value || '', textContent: '', innerHTML: '', style: {}, dataset: {},
@@ -19,14 +20,19 @@ function makeEl(id, value) {
     appendChild(c) { return c; }, removeChild() {}, focus() {}, click() { if (el.onclick) el.onclick(); },
     querySelectorAll() { return []; }, querySelector() { return null; },
     getBoundingClientRect() { return { left: 0, top: 0, width: 300, height: 200 }; },
+    toDataURL() { return 'data:image/png;base64,stub'; },
     getContext() {
-      return new Proxy({}, { get: (t, p) => (p in t ? t[p] : () => {}), set: (t, p, v) => { t[p] = v; return true; } });
+      return new Proxy({}, { get: (t, p) => (p in t ? t[p]
+        : /Gradient/.test(String(p)) ? () => ({ addColorStop() {} })
+        : p === 'measureText' ? () => ({ width: 10 }) : () => { paintLog.ops++; }),
+        set: (t, p, v) => { t[p] = v; return true; } });
     },
   };
   return el;
 }
 
 async function runPageJs(html) {
+  paintLog.ops = 0; paintLog.speaks = 0;
   const ids = new Map();
   for (const m of html.matchAll(/<(?:input|textarea|select|button|div|p|span|canvas|iframe|ul|ol|h3)[^>]*\bid="([^"]+)"([^>]*)>/g)) {
     let v = (m[0].match(/\bvalue="([^"]*)"/) || [])[1];
@@ -47,7 +53,7 @@ async function runPageJs(html) {
     Uint8Array, Uint32Array, TextEncoder, parseInt, parseFloat, isNaN, encodeURIComponent, decodeURIComponent,
     crypto: webcrypto, navigator: { vibrate() {}, userAgent: 'flagship-check' },
     localStorage: { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } },
-    speechSynthesis: { speak() {} }, SpeechSynthesisUtterance: function (t) { this.text = t; },
+    speechSynthesis: { speak() { paintLog.speaks++; }, cancel() {}, getVoices() { return []; } }, SpeechSynthesisUtterance: function (t) { this.text = t; },
     setInterval(fn) { timers.push(fn); return timers.length; }, clearInterval() {},
     setTimeout(fn) { timers.push(fn); return timers.length; }, clearTimeout() {},
     requestAnimationFrame() { return 1; }, cancelAnimationFrame() {},
@@ -88,12 +94,17 @@ async function runPageJs(html) {
       if (r && r.catch) r.catch((e) => errors.push(call + ' -> ' + e.message));
     } catch (e) { errors.push(call + ' -> ' + e.message); }
   }
+  for (const el of ids.values()) {
+    if (typeof el.onclick === 'function') { try { el.onclick.call(el); } catch (e) { errors.push('click#' + el.id + ' -> ' + e.message); } }
+    if (typeof el.onchange === 'function') { try { el.onchange.call(el); } catch (e) { errors.push('change#' + el.id + ' -> ' + e.message); } }
+  }
   for (const fn of timers.splice(0)) { try { fn(); } catch (e) {} }
   await new Promise((res) => setTimeout(res, 80)); // async handlers (SHA-256)
   for (const el of ids.values()) {
     if (typeof el.oninput === 'function') { try { el.oninput.call(el); } catch (e) { errors.push('oninput#' + el.id + ' -> ' + e.message); } }
   }
-  const rendered = [...ids.values()].filter((el) => (el.innerHTML && el.innerHTML.length > 3) || (el.textContent && el.textContent.length > 1) || el.srcdoc).length;
+  const rendered = [...ids.values()].filter((el) => (el.innerHTML && el.innerHTML.length > 3) || (el.textContent && el.textContent.length > 1) || el.srcdoc).length
+    + (paintLog.ops > 0 ? 1 : 0) + (paintLog.speaks > 0 ? 1 : 0); // canvas/speech output counts as rendered
   return { jsBytes: js.length, calls: [...calls], errors, rendered };
 }
 
@@ -102,12 +113,12 @@ async function runPageJs(html) {
   const titles = new Map(), descs = new Map();
   const routes = [];
   for (const hub of flagship.HUBS) for (const item of hub.items) routes.push(hub.path + item.slug + '/');
-  if (routes.length !== 50) problems.push('expected 50 routes, got ' + routes.length);
+  if (routes.length !== 80) problems.push('expected 80 routes, got ' + routes.length);
 
   const sm = await (await fetch(base + '/sitemap.xml')).text();
   const smUrls = [...sm.matchAll(/<loc>https:\/\/zeprox\.cyou([^<]*)<\/loc>/g)].map((m) => m[1]);
   const smFlagship = smUrls.filter((u) => routes.includes(u));
-  if (smFlagship.length !== 50) problems.push('sitemap flagship URLs = ' + smFlagship.length + ' (expected 50)');
+  if (smFlagship.length !== 80) problems.push('sitemap flagship URLs = ' + smFlagship.length + ' (expected 80)');
   console.log('sitemap total', smUrls.length, '| flagship in sitemap', smFlagship.length);
 
   const linkCache = new Map();
@@ -136,7 +147,7 @@ async function runPageJs(html) {
     if (!html.includes('How it works')) fail('no instructions');
     if (!html.includes('Example')) fail('no example');
     if (!/class="(u-card|card)"/.test(html)) fail('no working card embedded');
-    const rel = [...html.matchAll(/<li><a href="(\/(?:tools|games|learn)\/[^"]*)">/g)].map((m) => m[1]);
+    const rel = [...html.matchAll(/<li><a href="(\/(?:tools|games|learn|create|ai)\/[^"]*)">/g)].map((m) => m[1]);
     if (rel.length < 4) fail('related links < 4: ' + rel.length);
     for (const link of rel) if ((await status(link)) !== 200) fail('related link ' + link + ' not 200');
     try {
@@ -149,10 +160,10 @@ async function runPageJs(html) {
       fail('page JS threw: ' + e.message);
     }
   }
-  for (const hub of ['/tools/', '/games/', '/learn/']) {
+  for (const hub of ['/tools/', '/games/', '/learn/', '/create/', '/ai/']) {
     if ((await status(hub)) !== 200) problems.push(hub + ' hub not 200');
   }
   await new Promise((res) => setTimeout(res, 600)); // let async handler errors land
   if (problems.length) { console.log('\nPROBLEMS (' + problems.length + '):'); problems.forEach((p) => console.log(' -', p)); process.exit(1); }
-  console.log('\nAll 50 flagship pages OK');
+  console.log('\nAll 80 flagship pages OK');
 })().catch((e) => { console.error(e); process.exit(1); });
