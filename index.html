@@ -228,7 +228,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .lang-switch summary::-webkit-details-marker{display:none}
 .lang-switch summary:hover{background:rgba(255,255,255,.15)}
 .lang-switch summary:focus-visible,.lang-menu a:focus-visible{outline:3px solid #F0C419;outline-offset:2px}
-.lang-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:200px;background:#fff;color:#14121D;border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.35);text-align:left}
+.lang-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:200px;max-height:min(70vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;color:#14121D;border-radius:16px;padding:8px;box-shadow:0 16px 40px rgba(0,0,0,.35);text-align:left}
 body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}:lang(hi),:lang(mr),:lang(ne){font-family:"Noto Sans Devanagari","Nirmala UI",Mangal,Kokila,system-ui,sans-serif}bdi{unicode-bidi:isolate}.lang-menu a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;color:#14121D;text-decoration:none;font-weight:600;font-size:15px}
 .lang-menu a:hover{background:#EEF1FF}
 .lang-menu a[aria-current="true"]{background:#F0C419}
@@ -239,6 +239,8 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 @media(max-width:767px){.home-header{flex-wrap:wrap}.home-header-actions{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
+<link rel="stylesheet" href="/zx-design.css?v=infinity3" />
+<script src="/zx-design.js?v=infinity3" defer></script>
 </head>
 <body class="bg-cobalt-stage text-on-cobalt-stage font-body antialiased selection:bg-solar-amber selection:text-on-solar-amber">
 
@@ -250,22 +252,20 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
     <div class="absolute inset-0 bg-ink-dark/60"></div>
     <header class="home-header relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-xl">
-        <a href="#" data-nav="home" class="flex items-center gap-gutter-xs shrink-0">
+        <a href="#" data-nav="home" class="zx-logo flex items-center gap-gutter-xs shrink-0" aria-label="ZEProX home">
           <span class="w-4 h-4 rounded-full border-2 border-on-coral-hero inline-block"></span>
-          <span class="font-display text-headline-md text-on-coral-hero tracking-tight">ZEProX</span>
+          <span class="zx-logo-text font-display text-headline-md tracking-tight">ZEProX</span>
         </a>
-        <nav aria-label="Primary" class="hidden lg:flex items-center gap-gutter-lg">
-          <button type="button" data-nav="random" class="font-body text-body-md text-on-coral-hero hover:opacity-80">Random Chat</button>
-          <button type="button" data-nav="rooms" class="font-body text-body-md text-on-coral-hero hover:opacity-80">Group Rooms</button>
-          <button type="button" data-nav="confess" class="font-body text-body-md text-on-coral-hero hover:opacity-80">Confessions</button>
-          <button type="button" data-nav="scrollx" class="font-body text-body-md text-on-coral-hero hover:opacity-80">ScrollX</button>
-          <button type="button" data-nav="ai" class="font-body text-body-md text-on-coral-hero hover:opacity-80">AI Friend</button>
+        <nav aria-label="Primary" class="zx-nav">
+          <details><summary>Connect</summary><div class="zx-menu"><button type="button" data-nav="random">💬 Random Chat</button><button type="button" data-nav="rooms">🚪 Group Rooms</button><button type="button" data-nav="confess">💭 Confessions</button><button type="button" data-nav="scrollx">📜 ScrollX</button><button type="button" data-nav="ai">🤖 AI Friend</button></div></details>
+          <details><summary>Explore</summary><div class="zx-menu"><a href="/discover/">🧭 Discover</a><a href="/world/">🌍 World Explorer</a><a href="/communities/">🏘️ Communities</a><a href="/daily/">📅 Daily</a><a href="/search/">🔎 Search</a></div></details>
+          <a href="/games/">Play</a><a href="/learn/">Learn</a><a href="/create/">Create</a><a href="/tools/">Tools</a><a href="/my/">My ZEProX</a>
         </nav>
       </div>
       <div class="home-header-actions flex items-center gap-gutter-sm shrink-0">
         <details class="lang-switch" id="langSwitch"><summary aria-label="Choose language / भाषा चुनें"><span aria-hidden="true">🌐</span><span>EN</span><span aria-hidden="true">▾</span></summary><nav class="lang-menu" aria-label="Language"><a href="/" hreflang="en" lang="en" data-lang="en" aria-current="true"><span>English</span><span aria-hidden="true">✓</span></a><a href="/hi/" hreflang="hi" lang="hi" data-lang="hi"><span>हिन्दी</span></a><a href="/es/" hreflang="es" lang="es" data-lang="es"><span>Español</span></a><a href="/pt/" hreflang="pt" lang="pt" data-lang="pt"><span>Português</span></a><a href="/id/" hreflang="id" lang="id" data-lang="id"><span>Bahasa Indonesia</span></a><a href="/ms/" hreflang="ms-MY" lang="ms-MY" data-lang="ms-MY"><span>Bahasa Melayu</span></a><a href="/fil/" hreflang="fil" lang="fil" data-lang="fil"><span>Filipino</span></a><a href="/bn/" hreflang="bn" lang="bn" data-lang="bn"><span>বাংলা</span></a><a href="/ur/" hreflang="ur" lang="ur" data-lang="ur"><span>اردو</span></a><a href="/ar/" hreflang="ar" lang="ar" data-lang="ar"><span>العربية</span></a><a href="/fr/" hreflang="fr" lang="fr" data-lang="fr"><span>Français</span></a><a href="/de/" hreflang="de" lang="de" data-lang="de"><span>Deutsch</span></a><a href="/ja/" hreflang="ja" lang="ja" data-lang="ja"><span>日本語</span></a><a href="/ko/" hreflang="ko" lang="ko" data-lang="ko"><span>한국어</span></a><a href="/ta/" hreflang="ta" lang="ta" data-lang="ta"><span>தமிழ்</span></a><a href="/tr/" hreflang="tr" lang="tr" data-lang="tr"><span>Türkçe</span></a><a href="/vi/" hreflang="vi" lang="vi" data-lang="vi"><span>Tiếng Việt</span></a><a href="/zh/" hreflang="zh" lang="zh" data-lang="zh"><span>中文</span></a><a href="/ru/" hreflang="ru" lang="ru" data-lang="ru"><span>Русский</span></a><a href="/it/" hreflang="it" lang="it" data-lang="it"><span>Italiano</span></a><a href="/te/" hreflang="te" lang="te" data-lang="te"><span>తెలుగు</span></a><a href="/gu/" hreflang="gu" lang="gu" data-lang="gu"><span>ગુજરાતી</span></a><a href="/pa/" hreflang="pa" lang="pa" data-lang="pa"><span>ਪੰਜਾਬੀ</span></a><a href="/mr/" hreflang="mr" lang="mr" data-lang="mr"><span>मराठी</span></a><a href="/kn/" hreflang="kn" lang="kn" data-lang="kn"><span>ಕನ್ನಡ</span></a><a href="/ml/" hreflang="ml" lang="ml" data-lang="ml"><span>മലയാളം</span></a><a href="/th/" hreflang="th" lang="th" data-lang="th"><span>ไทย</span></a><a href="/nl/" hreflang="nl" lang="nl" data-lang="nl"><span>Nederlands</span></a><a href="/pl/" hreflang="pl" lang="pl" data-lang="pl"><span>Polski</span></a><a href="/or/" hreflang="or" lang="or" data-lang="or"><span>ଓଡ଼ିଆ</span></a><a href="/as/" hreflang="as" lang="as" data-lang="as"><span>অসমীয়া</span></a><a href="/ne/" hreflang="ne" lang="ne" data-lang="ne"><span>नेपाली</span></a><a href="/si/" hreflang="si" lang="si" data-lang="si"><span>සිංහල</span></a><a href="/km/" hreflang="km" lang="km" data-lang="km"><span>ខ្មែរ</span></a><a href="/lo/" hreflang="lo" lang="lo" data-lang="lo"><span>ລາວ</span></a><a href="/lang/my/" hreflang="my" lang="my" data-lang="my"><span>မြန်မာ</span></a><a href="/sw/" hreflang="sw" lang="sw" data-lang="sw"><span>Kiswahili</span></a><a href="/ha/" hreflang="ha" lang="ha" data-lang="ha"><span>Hausa</span></a><a href="/yo/" hreflang="yo" lang="yo" data-lang="yo"><span>Yorùbá</span></a><a href="/am/" hreflang="am" lang="am" data-lang="am"><span>አማርኛ</span></a><a href="/so/" hreflang="so" lang="so" data-lang="so"><span>Soomaali</span></a><a href="/ps/" hreflang="ps" lang="ps" data-lang="ps"><span>پښتو</span></a><a href="/ku/" hreflang="ku" lang="ku" data-lang="ku"><span>Kurdî</span></a><a href="/az/" hreflang="az" lang="az" data-lang="az"><span>Azərbaycan</span></a><a href="/kk/" hreflang="kk" lang="kk" data-lang="kk"><span>Қазақша</span></a><a href="/uz/" hreflang="uz" lang="uz" data-lang="uz"><span>O‘zbek</span></a><a href="/ka/" hreflang="ka" lang="ka" data-lang="ka"><span>ქართული</span></a><a href="/hy/" hreflang="hy" lang="hy" data-lang="hy"><span>Հայերեն</span></a><a href="/el/" hreflang="el" lang="el" data-lang="el"><span>Ελληνικά</span></a><a href="/cs/" hreflang="cs" lang="cs" data-lang="cs"><span>Čeština</span></a><a href="/da/" hreflang="da" lang="da" data-lang="da"><span>Dansk</span></a><a href="/fi/" hreflang="fi" lang="fi" data-lang="fi"><span>Suomi</span></a><a href="/hu/" hreflang="hu" lang="hu" data-lang="hu"><span>Magyar</span></a><a href="/ro/" hreflang="ro" lang="ro" data-lang="ro"><span>Română</span></a><a href="/sk/" hreflang="sk" lang="sk" data-lang="sk"><span>Slovenčina</span></a><a href="/hr/" hreflang="hr" lang="hr" data-lang="hr"><span>Hrvatski</span></a><a href="/sr/" hreflang="sr" lang="sr" data-lang="sr"><span>Српски</span></a><a href="/bg/" hreflang="bg" lang="bg" data-lang="bg"><span>Български</span></a><a href="/uk/" hreflang="uk" lang="uk" data-lang="uk"><span>Українська</span></a><a href="/lt/" hreflang="lt" lang="lt" data-lang="lt"><span>Lietuvių</span></a></nav></details>
         <button type="button" id="inboxBtn" class="px-gutter-md py-gutter-xs rounded-full border border-on-coral-hero/60 text-on-coral-hero font-label text-label-lg hover:bg-on-coral-hero/15 transition-colors duration-state-change">Inbox <span class="badge hidden" id="inboxBadge">0</span></button>
-        <button type="button" data-nav="random" class="inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-on-coral-hero text-ink-dark font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
+        <button type="button" data-nav="random" class="zx-start inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-xs rounded-full bg-on-coral-hero text-ink-dark font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
           <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bolt</span><span>Start Chatting</span>
         </button>
       </div>
@@ -1104,7 +1104,7 @@ function startSearch(){
   socket.addEventListener('error',function(){});
 }
 function handle(msg){
-  if(msg.type==='waiting'){if(state==='connected')searchingUI('Looking for someone new…');if(typeof msg.online==='number')sysMsg('🌍 '+msg.online+' people online now · '+msg.waiting+' waiting (including you). Filters widen after 10s; Milo AI joins at 60s if nobody is free.');return}
+  if(msg.type==='waiting'){if(state==='connected')searchingUI('Looking for someone new…');if(typeof msg.online==='number')sysMsg('🌍 '+msg.online+(msg.online===1?' person online now':' people online now')+' · '+msg.waiting+' waiting (including you). Filters widen after 10s; Milo AI joins at 60s if nobody is free.');return}
   if(msg.type==='paired'&&msg.peer&&state==='searching'){ttsTrack('match_found');
     clearTimeout(miloFallbackTimer);state='connected';currentRoom=null;clearMsgs();var radarEl2=$('searchRadar');if(radarEl2)radarEl2.style.display='none';var fb2=$('miloFallbackBtn');if(fb2)fb2.style.display='none';var hb2=$('miloChatBtn');if(hb2)hb2.style.display='none';currentPeer=msg.peer.username;inbox.unshift({name:msg.peer.username,gender:msg.peer.gender,msgs:[],time:Date.now()});updateBadge();
     $('peerAvatar').textContent=msg.peer.avatar||msg.peer.username.charAt(0).toUpperCase();$('peerAvatar').style.background=msg.peer.avatarColor||'#D9342E';
@@ -1122,9 +1122,9 @@ function handle(msg){
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
   if(msg.type==='partner_left'){if(state==='connected'||state==='searching'){searchingUI('Stranger left the chat. Looking for someone new…');if(msg.canReconnect)showReconnectButton()}return}
   if(msg.type==='gift'){var icons={Rose:'🌹',Coffee:'☕',Star:'⭐',Heart:'❤️'};sysMsg((icons[msg.gift]||'🎁')+' Stranger sent you a '+msg.gift+'!');karma+=5;$('karma').textContent=karma;recordMsg('them','🎁 '+msg.gift);return}
-  if(msg.type==='room_joined'){state='room';var radarEl3=$('searchRadar');if(radarEl3)radarEl3.style.display='none';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+' people here';if(msg.members<=1)sysMsg('You are first here. Say hello to start the room, invite a friend with the room link, or try Random Chat for a one-to-one match while you wait.');$('voiceRoomBtn').classList.remove('hidden');if(privateInviteCode)$('privateInviteBtn').classList.remove('hidden');$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=safetyFlags.photoDisabled;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=safetyFlags.voiceDisabled;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
+  if(msg.type==='room_joined'){state='room';var radarEl3=$('searchRadar');if(radarEl3)radarEl3.style.display='none';currentRoom=msg.room;$('peerAvatar').textContent='👥';$('peerName').textContent=(msg.name||msg.room)+' room';$('peerStatus').textContent=msg.members+(msg.members===1?' person here':' people here');if(msg.members<=1)sysMsg('You are first here. Say hello to start the room, invite a friend with the room link, or try Random Chat for a one-to-one match while you wait.');$('voiceRoomBtn').classList.remove('hidden');if(privateInviteCode)$('privateInviteBtn').classList.remove('hidden');$('msgInput').disabled=false;$('sendBtn').disabled=false;$('msgInput').placeholder='Message the room…';$('imageBtn').disabled=safetyFlags.photoDisabled;$('gifBtn').disabled=false;$('emojiBtn').disabled=false;$('voiceBtn').disabled=safetyFlags.voiceDisabled;$('nextBtn').classList.add('hidden');$('stopBtn').textContent='Leave room';sysMsg('You joined the '+(msg.name||msg.room)+' room. Be kind! Safety filter is on.');return}
   if(msg.type==='room_message'&&state==='room'){addRoomMsg((msg.avatar?msg.avatar+' ':'')+msg.from,msg.text,msg.id,msg.replyTo);return}
-  if(msg.type==='room_system'&&state==='room'){sysMsg(msg.text);$('peerStatus').textContent=msg.members+' people here';return}
+  if(msg.type==='room_system'&&state==='room'){sysMsg(msg.text);$('peerStatus').textContent=msg.members+(msg.members===1?' person here':' people here');return}
   if(msg.type==='image'&&(state==='connected'||state==='room')){addImageMsg(msg.data,'them',msg.from);return}
   if(msg.type==='sticker'&&(state==='connected'||state==='room')){addStickerMsg(msg.sticker,'them',msg.from);return}
   if(msg.type==='voice'&&(state==='connected'||state==='room')){addVoiceMsg(msg.data,'them',msg.from);return}
@@ -1229,7 +1229,7 @@ function renderRooms(){
     var av=document.createElement('div');av.className='avatar';av.textContent=room==='Global'?'🌍':room.charAt(0);
     var grow=document.createElement('div');grow.className='grow';
     var nm=document.createElement('div');nm.className='nm';nm.textContent=room==='Global'?'🌍 Global Chat — everyone':room+' room';
-    var pv=document.createElement('div');pv.className='pv';pv.textContent=(roomCounts[room]||0)+' people here now';
+    var pv=document.createElement('div');pv.className='pv';pv.textContent=(roomCounts[room]||0)+((roomCounts[room]||0)===1?' person here now':' people here now');
     grow.appendChild(nm);grow.appendChild(pv);b.appendChild(av);b.appendChild(grow);
     b.addEventListener('click',function(){
       if(!profile){pendingRoom={room:room};show(setupView);$('username').focus();toast('Create your chat name first')}
@@ -1242,7 +1242,7 @@ function renderRooms(){
     var av=document.createElement('div');av.className='avatar';av.textContent='💬';
     var grow=document.createElement('div');grow.className='grow';
     var nm=document.createElement('div');nm.className='nm';nm.textContent=room.name+' room';
-    var pv=document.createElement('div');pv.className='pv';pv.textContent=(room.members||0)+' people here now · created by a user';
+    var pv=document.createElement('div');pv.className='pv';pv.textContent=(room.members||0)+((room.members||0)===1?' person here now':' people here now')+' · created by a user';
     grow.appendChild(nm);grow.appendChild(pv);b.appendChild(av);b.appendChild(grow);
     b.addEventListener('click',function(){requireProfile(function(){show(chatView);joinRoom(room.id,'',room.name)})});
     box.appendChild(b);

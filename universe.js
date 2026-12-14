@@ -2,7 +2,7 @@
 /* ZEProX Project Infinity 2.0 Wave 1: Tools, Learn, Games+, Search, My ZEProX.
    Everything runs on-device; notes/todos/favorites stay in localStorage. */
 const CSS = `<style>
-.u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.u-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
 .u-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px}
 .u-card h3{margin:0 0 8px}.u-card input,.u-card select,.u-card textarea{width:100%;box-sizing:border-box;margin:4px 0;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:inherit}
 .u-btn{background:linear-gradient(90deg,#F0C419,#ff9d5c);color:#14121D;border:0;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;margin:4px 4px 4px 0}

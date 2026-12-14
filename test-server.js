@@ -228,7 +228,7 @@ async function main() {
     await Promise.all([j.waitFor('paired'), k.waitFor('paired')]);
     outsider.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Omar_3', gender: 'male', wantGender: 'female', interests: [], language: '', country: '' });
     await outsider.waitFor('waiting');
-    const img = 'data:image/jpeg;base64,' + Buffer.from('fakejpeg').toString('base64');
+    const img = 'data:image/jpeg;base64,' + Buffer.from([0xff,0xd8,0xff,0xe0,0,0x10,0x4a,0x46,0x49,0x46,0]).toString('base64');
     j.send({ type: 'image', data: img });
     assert.strictEqual((await k.waitFor('image')).data, img);
     j.send({ type: 'sticker', sticker: '😂' });
@@ -302,7 +302,7 @@ async function main() {
     await v.waitFor('waiting');
     w.send({ type: 'join', ageDeclaration: true, birthYear: 1990, username: 'Wasim_2', gender: 'male', wantGender: 'anyone', interests: ['Anime'], language: 'Hindi', country: 'India' });
     await Promise.all([v.waitFor('paired'), w.waitFor('paired')]);
-    const voice = 'data:audio/webm;codecs=opus;base64,' + Buffer.from('fakevoice').toString('base64');
+    const voice = 'data:audio/webm;codecs=opus;base64,' + Buffer.from([0x1a,0x45,0xdf,0xa3,0x93,0x42,0x82,0x88]).toString('base64');
     v.send({ type: 'voice', data: voice, duration: 5 });
     const gotVoice = await w.waitFor('voice');
     assert.strictEqual(gotVoice.data, voice);

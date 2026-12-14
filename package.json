@@ -11,7 +11,9 @@
   "private": true,
   "scripts": {
     "test": "node test-server.js",
-    "test:safety": "node scripts/test-safety.js"
+    "test:safety": "node scripts/test-safety.js",
+    "test:security": "node scripts/security-smoke.js",
+    "scan:secrets": "node scripts/secret-scan.js"
   },
   "version": "1.0.0"
 }
