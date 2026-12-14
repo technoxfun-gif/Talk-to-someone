@@ -20,7 +20,7 @@ async function hook(update, secret = 'testsecret') {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'x-telegram-bot-api-secret-token': secret },
     body: JSON.stringify(update),
   });
-  await sleep(120); return r.status;
+  await sleep(300); return r.status;
 }
 const msg = (uid, text, extra = {}) => ({ message: { message_id: 1, from: { id: uid, language_code: 'en' }, chat: { id: uid, type: 'private' }, text, ...extra } });
 const cb = (uid, data) => ({ callback_query: { id: 'c' + uid + data, from: { id: uid }, data, message: { chat: { id: uid, type: 'private' } } } });
@@ -31,7 +31,7 @@ const textsTo = (uid) => sentTo(uid).map((c) => c.body.text || '').join('\n---\n
   await new Promise((r) => tg.listen(TG_PORT, r));
   const srv = spawn('node', ['server.js'], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, PORT: String(SRV_PORT), TELEGRAM_BOT_TOKEN: 'testtoken', TELEGRAM_WEBHOOK_SECRET: 'testsecret', TELEGRAM_API_BASE: `http://127.0.0.1:${TG_PORT}`, TELEGRAM_DAILY_LIMIT: '3', TELEGRAM_PROMO_INTERVAL_MS: '0', PUBLIC_BASE_URL: 'https://zeprox.cyou' },
+    env: { ...process.env, PORT: String(SRV_PORT), TELEGRAM_BOT_TOKEN: 'testtoken', TELEGRAM_WEBHOOK_SECRET: 'testsecret', TELEGRAM_API_BASE: `http://127.0.0.1:${TG_PORT}`, TELEGRAM_DAILY_LIMIT: '3', TELEGRAM_PROMO_INTERVAL_MS: '0', PUBLIC_BASE_URL: 'https://zeprox.cyou', SAFETY_DATA_DIR: require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'zx-tg-test-')) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   try {
@@ -70,6 +70,11 @@ const textsTo = (uid) => sentTo(uid).map((c) => c.body.text || '').join('\n---\n
       await hook(msg(111, cmd));
       assert.ok(textsTo(111).includes(needle), cmd + ' works');
     }
+    // invite share buttons
+    await hook(msg(111, '/invite'));
+    assert.ok(textsTo(111).includes('Invite friends to @ZEProXChatBot'), 'invite msg');
+    assert.ok(sentTo(111).some((c) => JSON.stringify(c.body.reply_markup || {}).includes('t.me/share/url')), 'invite telegram share button');
+    assert.ok(sentTo(111).some((c) => JSON.stringify(c.body.reply_markup || {}).includes('wa.me')), 'invite whatsapp share button');
     // settings + language Hindi
     await hook(msg(111, '/settings'));
     assert.ok(textsTo(111).includes('Settings'), 'settings shown');
