@@ -103,7 +103,7 @@ const HUBS = {
     title: (n) => 'ZEProX Communities — ' + n + ' Topic Pages',
     h1: (n) => '🏘️ Communities — ' + n + ' topic pages',
     desc: (n) => n + ' interest topic pages for cricket, gaming, music, anime, study and more. Topic pages '
-      + 'link to shared rooms; activity depends on who is online.',
+      + 'link to interest-matched chat; public rooms are paused for safety.',
     categories: [
       ['places', /\b(dam|bridge|gardens?|lake|fort|palace|temple|beach|hills?|valley|falls|park|city|town|village|library|lighthouse|museum|market|station|stadium|monument|memorial|tomb|mosque|church|gurudwara|waterfall|cave|island|harbour|complex|vav|stepwell|observatory|zoo|aquarium|theatre|cinema|mall|airport|university|hospital)\b/],
       ['languages', /\blanguage\b/],
