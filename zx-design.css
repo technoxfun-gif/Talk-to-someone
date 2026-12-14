@@ -545,3 +545,31 @@ body.zx-seo .u-out{overflow-wrap:break-word;word-break:normal}
 body.zx-seo main,body.zx-seo section,body.zx-seo .card{width:auto;max-width:1200px}
 body.zx-seo .tile{min-width:0;overflow-wrap:break-word}
 body.zx-seo canvas{max-width:100%;height:auto}
+
+/* ---------- Games section panels + empty feedback pill (14 Dec) ----------
+   First 12 section games are .card panels direct children of <main>:
+   full-width with content hugging the left ~350px and ~700px empty.
+   Scope to the games hub via its unique #aimBox game, turn <main> into
+   a card grid: everything spans full width except .card panels, which
+   become 3-column cards like the u-card grid below. */
+body.zx-seo main:has(#aimBox){display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));
+  gap:20px;align-items:stretch}
+body.zx-seo main:has(#aimBox)>*{grid-column:1/-1;min-width:0}
+body.zx-seo main:has(#aimBox)>.card{grid-column:auto;margin-top:0;height:100%;
+  overflow:hidden;overflow-wrap:break-word}
+body.zx-seo main:has(#aimBox)>.card:has(>ul){grid-column:1/-1;height:auto}
+body.zx-seo main:has(#aimBox)>.card canvas,
+body.zx-seo main:has(#aimBox)>.card input,
+body.zx-seo main:has(#aimBox)>.card select,
+body.zx-seo main:has(#aimBox)>.card textarea{max-width:100%;box-sizing:border-box}
+body.zx-seo main:has(#aimBox)>.card h2{margin-top:0;font-size:clamp(20px,2.4vw,26px)}
+/* Empty feedback/status pill: hide until JS puts text in it (all hubs).
+   :empty matches only truly empty; whitespace-only handled by JS text
+   assignment replacing content, so no layout jump beyond the pill. */
+body.zx-seo .u-out:empty{display:none!important}
+body.zx-seo .u-card p[aria-live]:empty,
+body.zx-seo .card p[aria-live]:empty{display:none!important}
+/* Equal card heights per row where easy */
+body.zx-seo .u-grid{align-items:stretch!important}
+body.zx-seo .u-card{height:100%}
