@@ -15,8 +15,8 @@
  *
  * Differences from /tools/:
  *  - Item shapes differ: u-cards everywhere, plus <article class="tile">
- *    link tiles on /communities/ (642 tiles + 20 u-cards = 662 listed
- *    topic pages; the 670 headline is not matched by hub links).
+ *    link tiles on /communities/ (650 tiles + 20 u-cards = 670 listed
+ *    topic pages, after addCoreCommunities adds the 8 core tiles).
  *  - Block sizes vary (mostly 10, some 12/16/20/40), so page boundaries
  *    are aligned to block starts (a head containing <h2>/<style>) at or
  *    after the target size instead of a fixed count. Sequential
@@ -97,9 +97,8 @@ const HUBS = {
     path: '/communities/', itemTags: ['div', 'article'], noun: 'listed topic pages',
     searchPlaceholder: (n) => 'Search ' + n + ' topic pages…',
     note: (n) => 'Honest label: these are topic pages, not active communities — a page existing does not mean '
-      + 'people are active in it right now. This directory lists ' + n.toLocaleString('en-IN') + ' topic pages '
-      + '(the 670 headline is not matched by the links here). Pages load in batches; search covers all '
-      + n.toLocaleString('en-IN') + '.',
+      + 'people are active in it right now. This directory lists all ' + n.toLocaleString('en-IN') + ' topic pages. '
+      + 'Pages load in batches; search covers all ' + n.toLocaleString('en-IN') + '.',
     title: (n) => 'ZEProX Communities — ' + n + ' Topic Pages',
     h1: (n) => '🏘️ Communities — ' + n + ' topic pages',
     desc: (n) => n + ' interest topic pages for cricket, gaming, music, anime, study and more. Topic pages '
@@ -505,6 +504,33 @@ function wrapGamesSection(extra) {
     + extra.slice(end);
 }
 
+// Communities core pages: football/movies/technology/education/travel/
+// food/books/fitness existed as topic pages and in the "All pages in this
+// section" list, but had no tile, so the directory/search listed 662 of
+// 670. Add their tiles inside the first tile grid so paginated, search
+// and ?full=1 all list every topic page exactly once.
+const CORE_COMMUNITIES = [
+  ['football', '⚽', 'Football', 'Match talk, favourite teams and players, tactics and friendly rivalry. Keep banter kind.'],
+  ['movies', '🎬', 'Movies', 'Films, actors, recommendations and spoiler-safe discussion. Mark spoilers clearly.'],
+  ['technology', '💻', 'Technology', 'Phones, apps, AI and gadgets — practical tips, no scams or fake giveaways.'],
+  ['education', '🎓', 'Education', 'Study help, exams, courses and career questions. Share methods, not leaked papers.'],
+  ['travel', '✈️', 'Travel', 'Places, routes, budgets and travel stories. Never share live location or documents.'],
+  ['food', '🍲', 'Food', 'Recipes, street food, restaurants and home cooking from every region.'],
+  ['books', '📚', 'Books', 'Novels, study books, authors and reading recommendations. Mark spoilers.'],
+  ['fitness', '🏋️', 'Fitness', 'Workouts, habits and motivation. General wellness only — not medical advice.'],
+];
+function addCoreCommunities(extra) {
+  const firstTile = extra.indexOf('<article class="tile"');
+  if (firstTile === -1) return extra;
+  const tiles = CORE_COMMUNITIES
+    .filter(([slug, , name]) => !extra.includes('href="/communities/' + slug + '/">Open ' + name))
+    .map(([slug, icon, name, text]) => '<article class="tile"><h3>' + icon + ' ' + name + '</h3><p>'
+      + text + '</p><a href="/communities/' + slug + '/">Open ' + name + ' →</a></article>')
+    .join('');
+  if (!tiles) return extra;
+  return extra.slice(0, firstTile) + tiles + extra.slice(firstTile);
+}
+
 // Called once from server.js after universe.register() has built all pages.
 function init(SEO_PAGES) {
   const results = {};
@@ -514,6 +540,7 @@ function init(SEO_PAGES) {
     if (!page || !page.extra) { results[key] = false; continue; }
     try {
       if (key === 'games') page.extra = wrapGamesSection(page.extra);
+      if (key === 'communities') page.extra = addCoreCommunities(page.extra);
       const parsed = parseExtra(cfg, page.extra);
       if (!parsed) { results[key] = false; continue; }
       const counts = {};

@@ -25,7 +25,7 @@ const HUBS = {
   games: { total: 1538, search: 'chess', note: /1,538 game cards.*12 section games.*1,550/s },
   learn: { total: 759, search: 'vocabulary', note: /759 practice activities/ },
   assistants: { total: 470, search: 'birthday', note: /rule-based message templates.*not AI models/s },
-  communities: { total: 662, search: 'cricket', note: /topic pages, not active communities.*662 topic pages/s },
+  communities: { total: 670, search: 'football', note: /topic pages, not active communities.*670 topic pages/s },
 };
 
 function get(p, method) {
