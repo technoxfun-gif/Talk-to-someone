@@ -21,7 +21,8 @@ function show(view){[homeView,setupView,chatView,inboxView,roomsView,feedView,ai
 function toast(text){var t=$('toast');t.textContent=text;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3200)}
 
 /* real online count */
-function refreshOnline(){fetch('/health').then(function(r){return r.json()}).then(function(d){var n=Number(d.online)||0;$('onlineCount').textContent=n>0?n:'Live';var suf=$('onlineSuffix');if(suf)suf.textContent=n>0?'Online':'now — be first to chat';var lab=$('onlineStatLabel');if(lab)lab.textContent=n>0?'Strangers Online':'Be First Online';document.querySelectorAll('.onlineMirrorSuffix').forEach(function(e){e.textContent=n>0?'ONLINE':'NOW'});roomCounts=d.rooms||{};dynamicRooms=d.publicRooms||dynamicRooms;renderRooms()}).catch(function(){$('onlineCount').textContent='Live'})}
+var _onlineInit=null;function refreshOnline(){if(!_onlineInit){var oc=$('onlineCount'),sf=$('onlineSuffix'),lb=$('onlineStatLabel');_onlineInit={live:oc?oc.textContent:'Live',suffix:sf?sf.textContent:'now — be first to chat',label:lb?lb.textContent:'Be First Online',online:(window.ZX_HOME_ONLINE||'Online'),strangers:(window.ZX_HOME_STRANGERS||'Strangers Online')}}
+fetch('/health').then(function(r){return r.json()}).then(function(d){var n=Number(d.online)||0;$('onlineCount').textContent=n>0?n:_onlineInit.live;var suf=$('onlineSuffix');if(suf)suf.textContent=n>0?_onlineInit.online:_onlineInit.suffix;var lab=$('onlineStatLabel');if(lab)lab.textContent=n>0?_onlineInit.strangers:_onlineInit.label;document.querySelectorAll('.onlineMirror').forEach(function(e){e.textContent=n>0?n:_onlineInit.live});roomCounts=d.rooms||{};dynamicRooms=d.publicRooms||dynamicRooms;renderRooms()}).catch(function(){var oc=$('onlineCount');if(oc&&_onlineInit)oc.textContent=_onlineInit.live})}
 refreshOnline();setInterval(refreshOnline,15000);
 
 /* P0 safety containment: fail-closed until the server flags load. The
@@ -1393,7 +1394,7 @@ bg:{start:'Започни случаен чат',next:'Следващ',stop:'С�
 lt:{start:'Pradėti atsitiktinį pokalbį',next:'Kitas',stop:'Sustabdyti',block:'Blokuoti',report:'Pranešti',send:'Siųsti',male:'Vyras',female:'Moteris',priv:'Privatu',ph:'Rašykite žinutę…'},
 sw:{start:'Anza gumzo la nasibu',next:'Inayofuata',stop:'Simamisha',block:'Zuia',report:'Ripoti',send:'Tuma',male:'Mwanaume',female:'Mwanamke',priv:'Faragha',ph:'Andika ujumbe…'}};
 var d=D[L];document.documentElement.lang=L;document.documentElement.dir=(L==='ur'||L==='ar'||L==='ps')?'rtl':'ltr';if(!d)return;
-function setText(el,t){if(!el)return;var spans=el.querySelectorAll('span');for(var i=0;i<spans.length;i++){if(spans[i].textContent.trim()&&!spans[i].classList.contains('material-symbols-outlined')){spans[i].textContent=t;return}}el.textContent=t}
+function setText(el,t){if(!el)return;var spans=el.querySelectorAll('span');for(var i=0;i<spans.length;i++){if(spans[i].textContent.trim()&&!spans[i].classList.contains('zx-ico')){spans[i].textContent=t;return}}el.textContent=t}
 document.querySelectorAll('button').forEach(function(b){var tx=b.textContent.trim();if(tx.indexOf('Start Random Chat')>=0)setText(b,d.start)});
 setText(document.getElementById('nextBtn'),d.next);setText(document.getElementById('stopBtn'),d.stop);
 setText(document.getElementById('blockBtn'),d.block);setText(document.getElementById('reportBtn'),d.report);

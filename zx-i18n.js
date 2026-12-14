@@ -1134,6 +1134,18 @@
     }
     applyTo(document, lang);
     decorateLinks(document, lang);
+    /* Selector must show the SELECTED language, not the page's server
+       default: chrome may be Hindi (stored/?lang=) on an English-served
+       hub, and the pill used to keep saying EN. */
+    var LABEL={en:'EN',hi:'हिन्दी',es:'ES',pt:'PT',id:'ID',ms:'MS',fil:'FIL',bn:'বাংলা',ur:'اردو',ar:'العربية',fr:'FR',de:'DE',ja:'日本語',ko:'한국어',ta:'தமிழ்',tr:'TR',vi:'VI',zh:'中文',ru:'RU',it:'IT',te:'తెలుగు',gu:'ગુજરાતી',pa:'ਪੰਜਾਬੀ',mr:'मराठी',kn:'ಕನ್ನಡ',ml:'മലയാളം',th:'ไทย',nl:'NL',pl:'PL',or:'ଓଡ଼ିଆ',as:'অসমীয়া',ne:'नेपाली',si:'සිංහල',km:'ខ្មែរ',lo:'ລາວ',my:'မြန်မာ',sw:'SW',ha:'HA',yo:'YO',am:'አማርኛ',so:'SO',ps:'پښتو',ku:'KU',az:'AZ',kk:'Қазақша',uz:'O‘zbek',ka:'ქართული',hy:'Հայերեն',el:'Ελληνικά',cs:'CS',da:'DA',fi:'FI',hu:'HU',ro:'RO',sk:'SK',hr:'HR',sr:'Српски',bg:'BG',uk:'UK',lt:'LT'};
+    document.querySelectorAll('.lang-switch summary').forEach(function(sum){
+      var spans=sum.querySelectorAll('span');
+      if(spans.length>=2)spans[1].textContent=LABEL[lang]||lang.toUpperCase();
+    });
+    document.querySelectorAll('.lang-menu a').forEach(function(a){
+      var c=norm(a.getAttribute('data-lang')||a.getAttribute('hreflang')||'');
+      if(c===lang)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+    });
     /* Language switcher: record choice (navigation itself is by path). */
     document.querySelectorAll('.lang-menu a').forEach(function (a) {
       a.addEventListener('click', function () {

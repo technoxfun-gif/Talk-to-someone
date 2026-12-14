@@ -763,3 +763,9 @@ body.zx-home.light .zx-mobile-cta{background:rgba(255,255,255,.92)!important;
 [dir="rtl"] .zx-nav .zx-menu a,[dir="rtl"] .lang-menu a{text-align:start}
 [dir="rtl"] input[type="search"],[dir="rtl"] input[type="text"]{direction:inherit}
 [dir="rtl"] .zx-crumb{direction:rtl}
+
+/* Flagship single-feature pages: one card, centered and wide — the hub
+   3-column !important grid must not squeeze it into the left column. */
+body.zx-seo .u-grid.fx-grid{grid-template-columns:minmax(0,720px)!important;justify-content:center;margin-inline:auto}
+body.zx-seo .u-grid.fx-grid>*{min-width:0}
+@media(max-width:560px){body.zx-seo .u-grid.fx-grid{grid-template-columns:minmax(0,1fr)!important}}
