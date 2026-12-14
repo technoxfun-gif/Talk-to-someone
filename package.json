@@ -15,7 +15,10 @@
     "test:security": "node scripts/security-smoke.js",
     "scan:secrets": "node scripts/secret-scan.js",
     "test:i18n": "node scripts/test-i18n.js",
-    "audit:i18n": "node scripts/i18n-audit.js --md"
+    "audit:i18n": "node scripts/i18n-audit.js --md",
+    "audit:seo": "node scripts/seo-quality.js",
+    "audit:features": "node scripts/feature-registry.js",
+    "test:quality": "npm test && npm run test:safety && npm run test:security && npm run test:i18n && npm run scan:secrets"
   },
   "version": "1.0.0"
 }
