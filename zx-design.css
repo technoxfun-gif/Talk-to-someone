@@ -1181,3 +1181,55 @@ body.zx-seo .u-card p[aria-live]:empty,
 body.zx-seo .card p[aria-live]:empty{display:none!important}
 header.zx-head{position:sticky!important}
 [dir="rtl"] .zx-nav .zx-menu a,[dir="rtl"] .lang-menu a{text-align:start}
+
+/* =====================================================================
+   OLD-DESIGN POLISH (zxold2, 14 Dec 2026) — browser check: coral hero
+   sirf home/hi par tha, tools/games cobalt-only lage. Shivam: same
+   design all sections. Hub/section hero ab coral-dominant hai (home
+   jaisa), sticky header content nahi dhakega, toolkit buttons yellow
+   pill, mode cards ke beech gutter.
+   ===================================================================== */
+/* Coral hero treatment har hub/section page par (home jaisa) */
+body.zx-seo .zx-hero{
+  background:
+    linear-gradient(100deg,rgba(217,52,46,.94) 0%,rgba(196,38,34,.88) 52%,rgba(20,18,29,.55) 100%),
+    url("/assets/hero-lounge.jpg") center 38%/cover no-repeat,
+    linear-gradient(135deg,var(--zx-coral),#B8241F)}
+body.zx-seo.light .zx-hero{
+  background:
+    linear-gradient(100deg,rgba(217,52,46,.94) 0%,rgba(196,38,34,.88) 52%,rgba(20,18,29,.55) 100%),
+    url("/assets/hero-lounge.jpg") center 38%/cover no-repeat,
+    linear-gradient(135deg,var(--zx-coral),#B8241F)}
+body.zx-seo .zx-hero .zx-chip{background:rgba(20,18,29,.42);color:#fff;
+  border-color:rgba(255,255,255,.5)}
+body.zx-seo .zx-hero .zx-chip:first-child{background:var(--zx-amber);color:var(--zx-ink);
+  border-color:var(--zx-amber)}
+body.zx-seo .zx-hero .cta{background:linear-gradient(135deg,var(--zx-amber),#FFB703)!important;
+  color:var(--zx-ink)!important}
+.zx-hero-note{color:#fff}
+
+/* Sticky header content na dhake: asal header height + top offset */
+:root{--zx-head-h:112px}
+html{scroll-padding-top:calc(var(--zx-head-h) + 24px)}
+[id],.card,.tile,section,article,h1,h2,h3{scroll-margin-top:calc(var(--zx-head-h) + 24px)}
+body.zx-seo main{padding-top:8px}
+@media(max-width:1023px){:root{--zx-head-h:104px}}
+@media(max-width:640px){:root{--zx-head-h:176px}}
+
+/* Toolkit buttons: saaf yellow pill, plain low-contrast text nahi */
+#generateNameBtn,#starterBtn,#copyStarterBtn,
+.zx-violet-band article button,.zx-violet-band .moodBtn{
+  background:linear-gradient(135deg,var(--zx-amber),#FFB703)!important;
+  color:var(--zx-ink)!important;border:0!important;border-radius:999px!important;
+  padding:10px 18px!important;font-weight:800;min-height:44px;
+  box-shadow:0 8px 22px rgba(240,196,25,.35);cursor:pointer}
+#generateNameBtn:hover,#starterBtn:hover,#copyStarterBtn:hover,
+.zx-violet-band article button:hover,.zx-violet-band .moodBtn:hover{
+  filter:brightness(1.06);transform:translateY(-1px)}
+.zx-violet-band .moodBtn[aria-pressed="true"]{
+  background:linear-gradient(135deg,var(--zx-mint),#2BC48F)!important;color:var(--zx-ink)!important}
+
+/* Mode cards gutter: chipke hue nahi, beech me gap + gol kone */
+#modes .grid{border:0!important;overflow:visible!important;gap:20px}
+#modes article{border:1px solid var(--zx-glass-border)!important;border-radius:20px!important;
+  overflow:hidden}
