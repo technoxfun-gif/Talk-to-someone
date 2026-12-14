@@ -1190,16 +1190,16 @@ header.zx-head{position:sticky!important}
    pill, mode cards ke beech gutter.
    ===================================================================== */
 /* Coral hero treatment har hub/section page par (home jaisa) */
-body.zx-seo .zx-hero{
+body.zx-seo section.zx-hero{
   background:
     linear-gradient(100deg,rgba(217,52,46,.94) 0%,rgba(196,38,34,.88) 52%,rgba(20,18,29,.55) 100%),
     url("/assets/hero-lounge.jpg") center 38%/cover no-repeat,
-    linear-gradient(135deg,var(--zx-coral),#B8241F)}
-body.zx-seo.light .zx-hero{
+    linear-gradient(135deg,var(--zx-coral),#B8241F)!important}
+body.zx-seo.light section.zx-hero{
   background:
     linear-gradient(100deg,rgba(217,52,46,.94) 0%,rgba(196,38,34,.88) 52%,rgba(20,18,29,.55) 100%),
     url("/assets/hero-lounge.jpg") center 38%/cover no-repeat,
-    linear-gradient(135deg,var(--zx-coral),#B8241F)}
+    linear-gradient(135deg,var(--zx-coral),#B8241F)!important}
 body.zx-seo .zx-hero .zx-chip{background:rgba(20,18,29,.42);color:#fff;
   border-color:rgba(255,255,255,.5)}
 body.zx-seo .zx-hero .zx-chip:first-child{background:var(--zx-amber);color:var(--zx-ink);
