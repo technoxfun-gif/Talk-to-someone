@@ -582,3 +582,18 @@ body.zx-seo .card p[aria-live]:empty{display:none!important}
 /* Equal card heights per row where easy */
 body.zx-seo .u-grid{align-items:stretch!important}
 body.zx-seo .u-card{height:100%}
+
+
+/* Next-generation hub presentation: lightweight, responsive, no external assets. */
+body.zx-seo{background:#10121d;background-image:radial-gradient(ellipse at 85% 0%,#28345d 0,transparent 48%),radial-gradient(ellipse at 0% 35%,#183b42 0,transparent 40%);background-attachment:scroll}
+body.zx-seo header.site-head{background:#151925f5;border-bottom:1px solid #ffffff20}
+body.zx-seo main>h1{letter-spacing:-.045em;line-height:1.1}
+body.zx-seo .u-card,body.zx-seo .tile{border-radius:20px;border:1px solid #ffffff24;box-shadow:0 8px 24px #0002;min-width:0;transition:border-color .18s,box-shadow .18s}
+@media(hover:hover){body.zx-seo .u-card:hover,body.zx-seo .tile:hover{border-color:#7de2d6;box-shadow:0 10px 28px #0004}}
+body.zx-seo :is(input,select,textarea){max-width:100%;min-width:0}
+body.zx-seo :is(button,summary){touch-action:manipulation}
+body.zx-seo :is(button,summary,a):focus-visible{outline:3px solid #f0c419;outline-offset:3px}
+body.zx-seo .u-card :is(button,input,select){min-height:44px}
+body.zx-seo .u-card :is(h2,h3),body.zx-seo .tile :is(h2,h3){overflow-wrap:anywhere}
+@media(max-width:480px){body.zx-seo main{padding-inline:14px}body.zx-seo .u-grid{gap:12px}body.zx-seo header.site-head{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){body.zx-seo .u-card,body.zx-seo .tile{transition:none}}
