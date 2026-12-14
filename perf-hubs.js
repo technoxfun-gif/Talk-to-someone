@@ -487,6 +487,24 @@ function hubExtra(key, state) {
     + clientJs(key, cfg, total, firstTo);
 }
 
+// Games section games: the first 12 games + "One connected universe" are
+// plain .card panels (not .u-card items), so they rendered full-width
+// single-column with ~700px empty. Wrap them in the same .u-grid as the
+// cards below, server-side, so paginated and ?full=1 both get the grid.
+// Scripts stay inside the wrapper (display:none, no grid item box).
+function wrapGamesSection(extra) {
+  const start = extra.indexOf('<div class="card"><h2>\u{1F30D} Geography quiz</h2>');
+  const endMark = '<div class="card"><h2>\u{1F3AE} 10 new games';
+  const end = extra.indexOf(endMark);
+  if (start === -1 || end === -1 || end <= start) return extra;
+  const seg = extra.slice(start, end)
+    .replace(/<div class="card">/g, '<div class="card zx-section-game">');
+  if ((seg.match(/zx-section-game/g) || []).length !== 13) return extra;
+  return extra.slice(0, start)
+    + '<div class="u-grid zx-section-games">' + seg + '</div>'
+    + extra.slice(end);
+}
+
 // Called once from server.js after universe.register() has built all pages.
 function init(SEO_PAGES) {
   const results = {};
@@ -495,6 +513,7 @@ function init(SEO_PAGES) {
     const page = SEO_PAGES[cfg.path];
     if (!page || !page.extra) { results[key] = false; continue; }
     try {
+      if (key === 'games') page.extra = wrapGamesSection(page.extra);
       const parsed = parseExtra(cfg, page.extra);
       if (!parsed) { results[key] = false; continue; }
       const counts = {};

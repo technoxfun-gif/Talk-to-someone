@@ -546,24 +546,33 @@ body.zx-seo main,body.zx-seo section,body.zx-seo .card{width:auto;max-width:1200
 body.zx-seo .tile{min-width:0;overflow-wrap:break-word}
 body.zx-seo canvas{max-width:100%;height:auto}
 
-/* ---------- Games section panels + empty feedback pill (14 Dec) ----------
-   First 12 section games are .card panels direct children of <main>:
-   full-width with content hugging the left ~350px and ~700px empty.
-   Scope to the games hub via its unique #aimBox game, turn <main> into
-   a card grid: everything spans full width except .card panels, which
-   become 3-column cards like the u-card grid below. */
-body.zx-seo main:has(#aimBox){display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));
-  gap:20px;align-items:stretch}
-body.zx-seo main:has(#aimBox)>*{grid-column:1/-1;min-width:0}
-body.zx-seo main:has(#aimBox)>.card{grid-column:auto;margin-top:0;height:100%;
-  overflow:hidden;overflow-wrap:break-word}
-body.zx-seo main:has(#aimBox)>.card:has(>ul){grid-column:1/-1;height:auto}
-body.zx-seo main:has(#aimBox)>.card canvas,
-body.zx-seo main:has(#aimBox)>.card input,
-body.zx-seo main:has(#aimBox)>.card select,
-body.zx-seo main:has(#aimBox)>.card textarea{max-width:100%;box-sizing:border-box}
-body.zx-seo main:has(#aimBox)>.card h2{margin-top:0;font-size:clamp(20px,2.4vw,26px)}
+/* ---------- Games section games in u-grid (14 Dec, round 2) ----------
+   Server wraps the 12 section games + One connected universe in
+   .u-grid.zx-section-games (perf-hubs.js wrapGamesSection). Previous
+   main:has(#aimBox) approach never reached live CSS (stale zxgrid2
+   cache) and is removed. Board widths: chess/checkers 334px,
+   Connect Four 332px, Sudoku 322px, drawing canvas 340px (max-100%).
+   3-col at 1200px main = ~373px card, 18px padding = ~337px content,
+   so boards fit one column; no span needed, no 700px empty. */
+body.zx-seo .zx-section-games{margin-top:28px;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:1099px){body.zx-seo .zx-section-games{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:699px){body.zx-seo .zx-section-games{
+  grid-template-columns:minmax(0,1fr)!important}}
+/* Fixed-px boards (chess/checkers 334, Connect Four 332, Sudoku 322)
+   exceed card content under ~860px viewport: scale down, never clip. */
+@media(max-width:860px){body.zx-seo .zx-section-game #chess,
+body.zx-seo .zx-section-game #chk,body.zx-seo .zx-section-game #c4,
+body.zx-seo .zx-section-game #sd{zoom:.9}}
+body.zx-seo .zx-section-games>.zx-section-game{margin-top:0;height:100%;
+  padding:18px;min-width:0;overflow:hidden;overflow-wrap:break-word}
+body.zx-seo .zx-section-games>.zx-section-game h2{margin-top:0;
+  font-size:clamp(20px,2.4vw,26px)}
+body.zx-seo .zx-section-games>.zx-section-game canvas,
+body.zx-seo .zx-section-games>.zx-section-game input,
+body.zx-seo .zx-section-games>.zx-section-game select,
+body.zx-seo .zx-section-games>.zx-section-game textarea{max-width:100%;box-sizing:border-box}
 /* Empty feedback/status pill: hide until JS puts text in it (all hubs).
    :empty matches only truly empty; whitespace-only handled by JS text
    assignment replacing content, so no layout jump beyond the pill. */
