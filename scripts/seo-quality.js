@@ -5,15 +5,21 @@
 const base = (process.argv[2] || 'https://zeprox.cyou').replace(/\/$/, '');
 const ORIGIN = 'https://zeprox.cyou';
 (async () => {
-  const sm = await (await fetch(base + '/sitemap.xml')).text();
+  const smResponse = await fetch(base + '/sitemap.xml', { redirect: 'manual' });
+  if (!smResponse.ok) throw new Error('Sitemap HTTP ' + smResponse.status);
+  const sm = await smResponse.text();
   const urls = [...sm.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
   console.log('Sitemap URLs:', urls.length);
   const problems = [];
+  if (!urls.length) problems.push('Empty sitemap');
+  if (new Set(urls).size !== urls.length) problems.push('Duplicate sitemap URLs');
   const titles = new Map(), descs = new Map();
   const pages = new Map();
   for (const u of urls) {
-    const path = u.replace(ORIGIN, '');
-    const r = await fetch(base + path);
+    const parsed = new URL(u);
+    if (parsed.origin !== ORIGIN || parsed.search || parsed.hash) { problems.push('Invalid sitemap URL ' + u); continue; }
+    const path = parsed.pathname;
+    const r = await fetch(base + path, { redirect: 'manual' });
     const h = await r.text();
     pages.set(path, h);
     if (r.status !== 200) problems.push(path + ' status ' + r.status);
@@ -22,12 +28,14 @@ const ORIGIN = 'https://zeprox.cyou';
     const title = (h.match(/<title>(.*?)<\/title>/) || [])[1] || '';
     const desc = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '';
     if (!title) problems.push(path + ' missing title');
+    if (!desc) problems.push(path + ' missing description');
+    if (/noindex/i.test(r.headers.get('x-robots-tag') || '')) problems.push(path + ' X-Robots-Tag noindex');
     if (titles.has(title)) problems.push(path + ' duplicate title with ' + titles.get(title));
     titles.set(title, path);
     if (desc && descs.has(desc)) problems.push(path + ' duplicate description with ' + descs.get(desc));
     if (desc) descs.set(desc, path);
     if (/name="robots" content="[^"]*noindex/.test(h)) problems.push(path + ' noindex but in sitemap');
-    if (path !== '/') {
+    {
       const canon = (h.match(/<link rel="canonical" href="([^"]*)"/) || [])[1] || '';
       if (canon !== u) problems.push(path + ' canonical ' + canon + ' != ' + u);
     }
