@@ -895,7 +895,7 @@ const telegramClients = new Map(); // Telegram user id -> shared chat client
 function telegramApi(method, payload) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token || typeof fetch !== 'function') return Promise.resolve(null);
-  return fetch(`https://api.telegram.org/bot${token}/${method}`, {
+  return fetch(`${process.env.TELEGRAM_API_BASE || 'https://api.telegram.org'}/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -911,10 +911,15 @@ function telegramSend(chatId, text, replyMarkup) {
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
 }
-const telegramMainKeyboard = () => telegramKeyboard([
-  [{ text: '🎲 Find a stranger', callback_data: 'find' }],
-  [{ text: '🌐 Open website', url: 'https://zeprox.cyou/' }],
-]);
+const TG_LANGS = { en:'English', hi:'हिन्दी', ur:'اردو', es:'Español', ar:'العربية', bn:'বাংলা', pt:'Português', id:'Bahasa Indonesia', fr:'Français', de:'Deutsch' };
+const TG_STR = {
+  en:{find:'🚀 Find a partner',gender:'👫 Search by gender',looking:'Looking for a partner…',found:'Partner found 🐱',send:'Send me text, stickers or GIFs and I will anonymously forward them to your partner. Photos, videos and voice are paused for safety.',langNote:(l)=>`We look for a partner with 🌐 ${l} language. You can change this in /settings.`,stopped:'⏹ Chat stopped.',left:'👋 Partner left the chat.',daily:'You have reached the daily search limit. Please try again tomorrow — ZEProX is free, there is no paid limit removal.'},
+  hi:{find:'🚀 पार्टनर खोजें',gender:'👫 लिंग से खोजें',looking:'पार्टनर खोज रहे हैं…',found:'पार्टनर मिल गया 🐱',send:'मुझे text, sticker या GIF भेजें, मैं गुमनाम रूप से पार्टनर को भेज दूँगा। Photo, video और voice सुरक्षा के लिए बंद हैं।',langNote:(l)=>`हम 🌐 ${l} भाषा वाला पार्टनर खोज रहे हैं। /settings में बदल सकते हैं।`,stopped:'⏹ चैट बंद हो गई।',left:'👋 पार्टनर चैट छोड़ गया।',daily:'आज की खोज सीमा पूरी हो गई। कल फिर कोशिश करें — ZEProX मुफ़्त है, पैसे से सीमा नहीं हटती।'},
+  ur:{find:'🚀 ساتھی تلاش کریں',gender:'👫 جنس سے تلاش',looking:'ساتھی تلاش کر رہے ہیں…',found:'ساتھی مل گیا 🐱',send:'مجھے text، sticker یا GIF بھیجیں، میں گمنام طور پر ساتھی کو بھیج دوں گا۔ Photo، video اور voice حفاظت کے لیے بند ہیں۔',langNote:(l)=>`ہم 🌐 ${l} زبان والا ساتھی تلاش کر رہے ہیں۔ /settings میں بدل سکتے ہیں۔`,stopped:'⏹ چیٹ بند ہو گئی۔',left:'👋 ساتھی چیٹ چھوڑ گیا۔',daily:'آج کی تلاش کی حد پوری ہو گئی۔ کل دوبارہ کوشش کریں — ZEProX مفت ہے۔'},
+  es:{find:'🚀 Buscar pareja',gender:'👫 Buscar por género',looking:'Buscando pareja…',found:'Pareja encontrada 🐱',send:'Envíame texto, stickers o GIF y los reenviaré anónimamente. Fotos, videos y voz están pausados por seguridad.',langNote:(l)=>`Buscamos pareja con idioma 🌐 ${l}. Puedes cambiarlo en /settings.`,stopped:'⏹ Chat detenido.',left:'👋 Tu pareja salió del chat.',daily:'Alcanzaste el límite diario de búsqueda. Inténtalo mañana — ZEProX es gratis.'},
+};
+const tgStr = (client) => TG_STR[client.telegramLanguage] || TG_STR.en;
+const telegramMainKeyboard = (client) => ({ keyboard: [[{ text: tgStr(client || {}).find }], [{ text: tgStr(client || {}).gender }]], resize_keyboard: true });
 const telegramChatKeyboard = () => telegramKeyboard([
   [{ text: '⏭ Next', callback_data: 'next' }, { text: '⏹ Stop', callback_data: 'stop' }],
   [{ text: '🚫 Block', callback_data: 'block' }, { text: '⚠ Report', callback_data: 'report' }],
@@ -930,7 +935,7 @@ function telegramClientFor(userId, chatId) {
     id: nextId++, profile: null, partner: null, blocked: new Set(), reports: 0,
     strikes: 0, banned: false, feedTimes: [], messageTimes: [], lastTypingAt: 0,
     alive: true, room: null, telegramUserId: userId, telegramChatId: chatId,
-    lastSeenAt: Date.now(), telegramAgeConfirmed: false, telegramGender: 'unspecified', telegramWantGender: 'anyone',
+    lastSeenAt: Date.now(), telegramAgeConfirmed: false, telegramGender: 'unspecified', telegramWantGender: 'anyone', telegramLanguage: 'en', telegramDailyDay: '', telegramDailyCount: 0,
     ws: null,
   };
   // Persisted safety identity for Telegram: hash of the telegram user id
@@ -944,11 +949,11 @@ function telegramClientFor(userId, chatId) {
     send(raw) {
       let payload; try { payload = JSON.parse(raw); } catch { return; }
       const id = client.telegramChatId;
-      if (payload.type === 'waiting') telegramSend(id, '🔎 Searching for a stranger…\nTap Stop anytime.', telegramKeyboard([[{ text: '⏹ Stop searching', callback_data: 'stop' }]]));
-      else if (payload.type === 'paired') telegramSend(id, '✅ Connected to a stranger!\nSay hello. Never share personal information.', telegramChatKeyboard());
-      else if (payload.type === 'message') telegramSend(id, `💬 ${payload.text}`, telegramChatKeyboard());
-      else if (payload.type === 'partner_left') telegramSend(id, '👋 Stranger left. Searching for someone new…');
-      else if (payload.type === 'stopped') telegramSend(id, '⏹ Chat stopped.', telegramMainKeyboard());
+      if (payload.type === 'waiting') telegramSend(id, tgStr(client).looking + '\n/stop — stop searching', telegramKeyboard([[{ text: '⏹ Stop searching', callback_data: 'stop' }]]));
+      else if (payload.type === 'paired') telegramSend(id, tgStr(client).found + '\n\n/next — find a new partner\n/stop — stop this chat\n\n' + tgStr(client).send + '\n\n' + tgStr(client).langNote(TG_LANGS[client.telegramLanguage] || 'English') + '\n\nNever share personal information.', telegramChatKeyboard());
+      else if (payload.type === 'message') telegramSend(id, payload.text);
+      else if (payload.type === 'partner_left') telegramSend(id, tgStr(client).left + '\n' + tgStr(client).looking);
+      else if (payload.type === 'stopped') telegramSend(id, tgStr(client).stopped, telegramMainKeyboard(client));
       else if (payload.type === 'warning' || payload.type === 'error') telegramSend(id, `⚠ ${payload.message}`);
       else if (payload.type === 'banned') telegramSend(id, `🚫 ${payload.message}`);
       else if (payload.type === 'gift') telegramSend(id, `🎁 Stranger sent you: ${payload.gift}`, telegramChatKeyboard());
@@ -962,13 +967,14 @@ function telegramClientFor(userId, chatId) {
   return client;
 }
 function telegramStart(client) {
-  removeFromQueue(client); unpair(client, 'stop', { requeuePartner: true });
+  if (!client.telegramAgeConfirmed) {
+    return telegramSend(client.telegramChatId,
+      '👋 Welcome to ZEProX Anonymous Chat!\n\nAnonymous one-on-one conversations with strangers.\n\nType /search to start a dialog with a random stranger.\n\n🔞 Adults 18+ only. Confirm your age to continue. This is a self-declaration, not ID verification.',
+      telegramKeyboard([[{ text: '✅ I am 18 or older', callback_data: 'age_yes' }], [{ text: '❌ I am under 18', callback_data: 'age_no' }]]));
+  }
   return telegramSend(client.telegramChatId,
-    '👋 Welcome to ZEProX!\n\nFree anonymous one-to-one chat with strangers. No personal information is shown to your partner and messages are not stored.\n\nAdults 18+ only. Confirm your age to continue.',
-    telegramKeyboard([
-      [{ text: '✅ I am 18 or older', callback_data: 'age_yes' }],
-      [{ text: '🌐 Open website', url: 'https://zeprox.cyou/' }],
-    ]));
+    '👋 ZEProX Anonymous Chat\n\nAnonymous one-on-one conversations.\n\n/search — find a partner\n/next — new partner\n/stop — stop this chat\n/settings — language and gender\n/rules — rules of the chat\n/help — how to use the bot',
+    telegramMainKeyboard(client));
 }
 function telegramAskGender(client) {
   return telegramSend(client.telegramChatId, 'Choose how you want to appear:', telegramKeyboard([
@@ -976,16 +982,41 @@ function telegramAskGender(client) {
   ]));
 }
 function telegramAskWant(client) {
-  return telegramSend(client.telegramChatId, 'Who do you want to meet?', telegramKeyboard([
+  return telegramSend(client.telegramChatId, 'Who do you want to meet? (Free for everyone — no VIP, no payment.)', telegramKeyboard([
     [{ text: 'Anyone', callback_data: 'want_anyone' }, { text: 'Male', callback_data: 'want_male' }, { text: 'Female', callback_data: 'want_female' }],
   ]));
 }
+function telegramSettings(client) {
+  const rows = Object.entries(TG_LANGS).map(([code, name]) => [{ text: (client.telegramLanguage === code ? '✅ ' : '') + name, callback_data: 'lang_' + code }]);
+  rows.push([{ text: '👫 Change gender search', callback_data: 'ask_want' }]);
+  return telegramSend(client.telegramChatId,
+    `⚙️ Settings\n\nLanguage: ${TG_LANGS[client.telegramLanguage] || 'English'}\nYou appear as: ${client.telegramGender}\nSearching for: ${client.telegramWantGender}\n\nChoose your chat language:`,
+    telegramKeyboard(rows));
+}
+function telegramInfo(client, kind) {
+  const texts = {
+    help: '🆘 How to use ZEProX bot\n\n/search — find a partner\n/next — stop current dialog and find a new partner\n/stop — stop current dialog\n/settings — change your gender, language and search\n/rules — rules of the chat\n/terms — terms and conditions\n/myid — view your Telegram account ID\n\nDuring a chat, send text, stickers or GIFs and the bot forwards them anonymously. Photos, videos and voice messages are paused for safety.',
+    rules: '📋 Rules of the chat\n\n• Adults 18+ only.\n• Be respectful. No abuse, spam, scams or sexual content.\n• Never share your name, address, phone, OTP, passwords or money details.\n• Do not ask partners for photos or personal contact.\n• Use Block / Report for bad behaviour. Repeat abuse = ban.\n• Messages are relayed live and not stored.',
+    terms: '📖 Terms\n\nZEProX anonymous chat is a free service for adults 18+. It is provided as-is; we cannot guarantee a partner will be online or behave well. You are responsible for what you send. We may block or ban accounts that break the rules. Full terms: https://zeprox.cyou/terms/ and privacy: https://zeprox.cyou/privacy/',
+    link: '🔗 Profile sharing is disabled for safety. Your partner cannot see your Telegram profile, and we will not send it. Please do not share personal contact details with strangers.',
+    pay: '💎 ZEProX is completely free. There is no VIP, no payment and no paid gender search — Search by gender is free for everyone.',
+  };
+  return telegramSend(client.telegramChatId, texts[kind] || texts.help, telegramMainKeyboard(client));
+}
 function telegramFind(client) {
   if (!client.telegramAgeConfirmed) return telegramStart(client);
-  if (client.banned) return telegramSend(client.telegramChatId, '🚫 You were removed for breaking the safety rules.');
+  if (client.banned || safety.activeBan(client.sessionHash)) { client.banned = true; return telegramSend(client.telegramChatId, '🚫 You were removed for breaking the safety rules.'); }
+  if (client.partner) return telegramSend(client.telegramChatId, 'You are already in a chat. /next for a new partner, /stop to end.', telegramChatKeyboard());
+  if (!queue.includes(client)) {
+    const today = new Date().toISOString().slice(0, 10);
+    if (client.telegramDailyDay !== today) { client.telegramDailyDay = today; client.telegramDailyCount = 0; }
+    const limit = Math.max(1, Number(process.env.TELEGRAM_DAILY_LIMIT) || 100);
+    if (client.telegramDailyCount >= limit) return telegramSend(client.telegramChatId, tgStr(client).daily, telegramMainKeyboard(client));
+    client.telegramDailyCount += 1;
+  }
   handleJoin(client, {
     username: 'Stranger', gender: client.telegramGender,
-    wantGender: client.telegramWantGender, interests: [], language: '', country: '',
+    wantGender: client.telegramWantGender, interests: [], language: TG_LANGS[client.telegramLanguage] || 'English', country: '',
   });
 }
 async function handleTelegramUpdate(update) {
@@ -994,12 +1025,16 @@ async function handleTelegramUpdate(update) {
   const from = callback ? callback.from : message && message.from;
   if (!message || !from || !message.chat || message.chat.type !== 'private') return;
   const client = telegramClientFor(from.id, message.chat.id);
+  if (from.language_code && TG_LANGS[from.language_code.slice(0,2)] && !client.telegramLangSet) client.telegramLanguage = from.language_code.slice(0,2);
   if (callback) {
     await telegramApi('answerCallbackQuery', { callback_query_id: callback.id });
-    const action = callback.data;
-    if (action === 'age_yes') { client.telegramAgeConfirmed = true; return telegramAskGender(client); }
+    const action = String(callback.data || '');
+    if (action === 'age_yes') { client.telegramAgeConfirmed = true; safety.markAgeVerified(client.sessionHash, 'telegram_declaration'); return telegramAskGender(client); }
+    if (action === 'age_no') return telegramSend(client.telegramChatId, '🔞 Sorry, ZEProX chat is for adults 18+ only. You cannot use this bot.');
     if (action.startsWith('gender_')) { client.telegramGender = action.slice(7); return telegramAskWant(client); }
     if (action.startsWith('want_')) { client.telegramWantGender = action.slice(5); return telegramFind(client); }
+    if (action.startsWith('lang_') && TG_LANGS[action.slice(5)]) { client.telegramLanguage = action.slice(5); client.telegramLangSet = true; return telegramSend(client.telegramChatId, '🌐 Language: ' + TG_LANGS[client.telegramLanguage], telegramMainKeyboard(client)); }
+    if (action === 'ask_want') return telegramAskWant(client);
     if (action === 'find') return telegramFind(client);
     if (['next', 'stop', 'block', 'report'].includes(action)) {
       if (!client.telegramAgeConfirmed) return telegramStart(client);
@@ -1009,22 +1044,43 @@ async function handleTelegramUpdate(update) {
   }
   const text = typeof message.text === 'string' ? message.text.trim() : '';
   const command = text.split(/\s+/)[0].split('@')[0].toLowerCase();
-  if (command === '/start' || command === '/help') return telegramStart(client);
-  if (command === '/find') return telegramFind(client);
+  // Reply-keyboard buttons (any language)
+  const findLabels = Object.values(TG_STR).map((v) => v.find);
+  const genderLabels = Object.values(TG_STR).map((v) => v.gender);
+  if (findLabels.includes(text)) return telegramFind(client);
+  if (genderLabels.includes(text)) { if (!client.telegramAgeConfirmed) return telegramStart(client); return telegramAskWant(client); }
+  if (command === '/start') return telegramStart(client);
+  if (command === '/help') return telegramInfo(client, 'help');
+  if (command === '/rules') return telegramInfo(client, 'rules');
+  if (command === '/terms') return telegramInfo(client, 'terms');
+  if (command === '/link') return telegramInfo(client, 'link');
+  if (['/pay', '/vip', '/paysupport'].includes(command)) return telegramInfo(client, 'pay');
+  if (command === '/myid') return telegramSend(client.telegramChatId, '🆔 Your Telegram account ID: ' + from.id + '\n(This is shown only to you. Your chat partner never sees it.)', telegramMainKeyboard(client));
+  if (command === '/settings') { if (!client.telegramAgeConfirmed) return telegramStart(client); return telegramSettings(client); }
+  if (command === '/search' || command === '/find') return telegramFind(client);
   if (['/next', '/stop', '/block', '/report'].includes(command)) {
     if (!client.telegramAgeConfirmed) return telegramStart(client);
+    if (!client.partner && !queue.includes(client) && command !== '/stop') return telegramSend(client.telegramChatId, 'You are not in a chat yet. Tap Find a partner or type /search.', telegramMainKeyboard(client));
     handleLeave(client, command.slice(1)); return;
   }
   if (!client.telegramAgeConfirmed) return telegramStart(client);
-  if (text) { handleMessage(client, { text }); return; }
-  if (message.sticker && client.partner) {
+  if (text) {
+    if (!client.partner) return telegramSend(client.telegramChatId, 'You are not connected yet. Tap Find a partner or type /search.', telegramMainKeyboard(client));
+    handleMessage(client, { text }); return;
+  }
+  if ((message.sticker || message.animation) && client.partner) {
     if (rateLimited(client)) return telegramSend(client.telegramChatId, '⚠ You are sending too fast. Please slow down.');
     const partner = client.partner;
-    if (partner.telegramChatId) telegramApi('sendSticker', { chat_id: partner.telegramChatId, sticker: message.sticker.file_id });
-    else send(partner, { type: 'sticker', sticker: '😂' });
+    if (partner.telegramChatId) {
+      if (message.sticker) telegramApi('sendSticker', { chat_id: partner.telegramChatId, sticker: message.sticker.file_id });
+      else telegramApi('sendAnimation', { chat_id: partner.telegramChatId, animation: message.animation.file_id });
+    } else send(partner, { type: 'sticker', sticker: message.sticker ? '😂' : '🎞️' });
     return;
   }
-  return telegramSend(client.telegramChatId, 'Please send a text message or sticker, or tap Find a stranger.', telegramMainKeyboard());
+  if (message.photo || message.video || message.voice || message.video_note || message.document || message.audio || message.location || message.contact) {
+    return telegramSend(client.telegramChatId, '🛡️ Photos, videos, voice, files, location and contacts are paused for safety. Please send text, a sticker or a GIF.');
+  }
+  return telegramSend(client.telegramChatId, 'Please send a text message, sticker or GIF, or tap Find a partner.', telegramMainKeyboard(client));
 }
 function setupTelegramWebhook() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -1037,16 +1093,20 @@ function setupTelegramWebhook() {
     drop_pending_updates: false,
   });
   telegramApi('setMyCommands', { commands: [
-    { command: 'start', description: 'Start anonymous chat' },
-    { command: 'find', description: 'Find a stranger' },
-    { command: 'next', description: 'Next stranger' },
-    { command: 'stop', description: 'Stop chatting' },
-    { command: 'block', description: 'Block and find another' },
-    { command: 'report', description: 'Report and find another' },
-    { command: 'help', description: 'Help and safety' },
+    { command: 'search', description: '🔎 Find a partner' },
+    { command: 'next', description: '🆕 Stop current dialog and find a new partner' },
+    { command: 'stop', description: '🔴 Stop current dialog' },
+    { command: 'help', description: '🆘 How to use the bot' },
+    { command: 'settings', description: '⚙️ Change your gender, language and search' },
+    { command: 'rules', description: '📋 Rules of the chat' },
+    { command: 'terms', description: '📖 Terms and Conditions' },
+    { command: 'myid', description: '🆔 View your Telegram account ID' },
+    { command: 'block', description: '🚫 Block partner and find another' },
+    { command: 'report', description: '⚠ Report partner and find another' },
   ] });
+  telegramApi('setMyDescription', { description: 'Anonymous one-on-one conversations with strangers. Type /search to start a dialog with a random stranger. Adults 18+ only. Free, no VIP.' });
+  telegramApi('setMyShortDescription', { short_description: 'Anonymous chat with strangers. /search to start. 18+ only.' });
 }
-
 // ---- SEO landing pages + blog (server-rendered) ----
 const SEO_PAGES = {"/anonymous-chat/": {"title": "Free Anonymous Chat Online \u2013 No Registration | ZEProX", "desc": "Start a free anonymous chat with a stranger in one click. No account, email or phone number needed. Private one-to-one conversations for adults 18+.", "h1": "Free Anonymous Chat Online", "intro": ["Anonymous chat means you talk to a new person without revealing who you are. On ZEProX you invent a chat name for the visit, choose who you would like to meet, and the matching system pairs you one-to-one with someone waiting. There is no profile to build and no account to create.", "Because nothing about your identity is required, a conversation can stay light and honest: talk about your day, a hobby, a film, or simply practise speaking with someone new. When the chat ends, it ends \u2014 messages are not stored on the server."], "how": ["Tap Start Random Chat on the homepage.", "Invent a chat name and pick Male, Female or Private, plus optional country, language and interests.", "You are paired with a waiting stranger. Say hello, and tap Next whenever you want someone new."], "fh": "Why people choose anonymous chat", "fp": ["Many people want company without the pressure of social media profiles, followers or real names. Anonymous one-to-one chat removes that pressure. Free filters still help you find a better match: choose a country or language, or add interests such as music, gaming or study so the system prefers someone who shares them.", "A safety filter masks abusive words, phone numbers, emails and links, and Block and Report are always one tap away. ZEProX is for adults aged 18 and over."], "faq": [["Is anonymous chat really free?", "Yes. Text matching and filters are free, with no registration. Video and public rooms are currently paused for safety."], ["Do I need an account?", "No. No login, email or phone number is required; your chat name lasts only for the visit."], ["Are my messages stored?", "No. Chat messages are relayed live and are not stored on the server."]], "rel": ["chat-with-strangers", "chat-without-login", "random-chat"], "crumb": "Free Anonymous Chat Online"}, "/chat-with-strangers/": {"title": "Chat With Strangers Online Free \u2013 Meet New People | ZEProX", "desc": "Chat with strangers online for free and meet new people one-to-one. Instant matching, free filters, no login or registration. Adults 18+.", "h1": "Chat With Strangers Online", "intro": ["Meeting strangers online used to mean signing up, verifying an email and filling in a profile. Here it takes one click: choose a chat name, say who you want to meet, and you are talking to a real person who is online right now.", "Every stranger is different. One conversation might be about cricket, the next about travel or learning a language. If a chat is not for you, Next connects you to someone else without any awkward goodbye."], "how": ["Open the homepage and tap Start Random Chat.", "Set a chat name and free filters for gender, country, language and interests.", "Chat one-to-one, send images or voice messages, or start a video call if you both agree."], "fh": "Making a good first impression", "fp": ["A friendly opening works best: ask about an interest you selected, or what the other person is doing today. Keep personal details private \u2014 never share your real name, address, phone number or passwords with a stranger.", "Filters are a preference, not a wall. If nobody matching is online within about ten seconds, you are connected with anyone waiting so you are never stuck on a searching screen."], "faq": [["How fast can I meet a stranger?", "Matching is instant when someone is waiting; filters relax after about ten seconds."], ["Can I choose who I meet?", "Yes, with free Male/Female, country, language and interest filters."], ["What if someone is rude?", "Tap Block or Report, or press Next to leave immediately."]], "rel": ["anonymous-chat", "random-chat", "india-chat"], "crumb": "Chat With Strangers Online"}, "/random-chat/": {"title": "Random Chat Online Free \u2013 Instant Stranger Matching | ZEProX", "desc": "Try free random chat online with instant one-to-one matching. No registration, free filters and a Next button for a new stranger anytime. Adults 18+.", "h1": "Random Chat Online, Free", "intro": ["Random chat pairs you with whoever is waiting, which is exactly what makes it fun: you never know who you will meet or what you will talk about. ZEProX keeps that surprise while letting you guide it with optional filters.", "Add interests and the system prefers a stranger who shares them; leave everything open and meet anyone in the world. Either way, starting takes seconds and costs nothing."], "how": ["Tap Start Random Chat.", "Choose a chat name; add interests if you want a closer match.", "Chat, and use Next for a fresh random stranger whenever you like."], "fh": "Random, but not careless", "fp": ["Random does not mean unsafe. A built-in filter hides abusive language, phone numbers, emails and links, repeated abuse or reports can remove a user from the session, and you can block anyone instantly.", "Your conversation is private between you and your partner and is not stored. Adults 18+ only."], "faq": [["What is random chat?", "A system that instantly pairs you one-to-one with a randomly chosen person who is online."], ["Can I skip to a new person?", "Yes. Next ends the chat and searches for someone new."], ["Does random chat cost anything?", "No, it is completely free and needs no account."]], "rel": ["chat-with-strangers", "video-chat", "anonymous-chat"], "crumb": "Random Chat Online, Free"}, "/chat-without-login/": {"title": "Chat Without Login or Registration \u2013 Free | ZEProX", "desc": "Chat online without login, registration, email or phone number. Pick a chat name and talk to a stranger instantly and anonymously. Adults 18+.", "h1": "Chat Without Login", "intro": ["Most chat sites ask for an email, a password and personal details before you can say hello. ZEProX asks for none of that. You choose a temporary chat name, and that is your whole identity for the visit.", "No account also means no password to forget, no inbox filling with notifications, and no profile following you around the internet. Close the tab and the visit is over."], "how": ["Tap Start Random Chat on the homepage.", "Invent any chat name \u2014 it does not need to be your real name.", "Pick your filters and start talking in seconds."], "fh": "What you still get without an account", "fp": ["Skipping registration does not mean skipping features. Free gender, country, language and interest filters, private invite rooms and a labelled AI Friend are available without signing up. Video, voice, photo sharing and public rooms are currently paused for safety.", "Because there is no account, chats from your visit live only in your browser tab. Messages are not stored on the server, which protects your privacy. Adults 18+ only."], "faq": [["Do I need an email to chat?", "No email, phone number or registration is needed."], ["Is my chat name permanent?", "No, it lasts only for your visit."], ["Are features limited without login?", "No. Filters, rooms, voice, images and video are free without an account."]], "rel": ["anonymous-chat", "chat-with-strangers", "ai-friend"], "crumb": "Chat Without Login"}, "/video-chat/": {"title": "Free Random Video Chat With Strangers | ZEProX", "desc": "Start a free random video chat with a stranger. Match anonymously first, then both allow camera for a peer-to-peer video call. No login. Adults 18+.", "h1": "Random Video Chat With Strangers", "intro": ["Text is a good start, but sometimes seeing a face makes a conversation real. On ZEProX you first match anonymously in random chat, get comfortable, and only then tap Video. The call starts only if the other person accepts and both of you allow camera and microphone.", "Video is peer-to-peer between your browsers and is never recorded by the site. You can end the video at any time and continue by text, or tap Next for a new stranger."], "how": ["Match with a stranger in random chat first.", "Tap Video and allow camera and microphone.", "Your partner accepts, and the free video call begins."], "fh": "Video chat safety", "fp": ["Never feel pressured to turn your camera on. If someone asks for personal details or behaves badly, end the call, block and report them. Keep your background free of anything that identifies where you live.", "Video quality depends on both connections, and some strict networks may block peer-to-peer calls; text chat always remains available. Adults 18+ only."], "faq": [["Is video chat free?", "Yes, with no login or registration."], ["Is video recorded?", "No. Calls are peer-to-peer and not recorded by the site."], ["Must I use my camera?", "No. Video only starts if both people agree and allow camera."]], "rel": ["random-chat", "chat-with-strangers", "group-chat"], "crumb": "Random Video Chat With Strangers"}, "/india-chat/": {"title": "Anonymous Chat India \u2013 Talk to Strangers in India | ZEProX", "desc": "Anonymous chat for India: meet Indian strangers online free with country and language filters, Hindi chat and no login. Adults 18+.", "h1": "Anonymous Chat India", "intro": ["India is full of people who love a good conversation, from cricket and Bollywood to studies, startups and travel. ZEProX lets you meet strangers in India anonymously, or open your filters and talk to the whole world.", "Choose India as your country and Hindi, English or another language you prefer. Matching prefers people who fit your filters, and relaxes after about ten seconds so you still connect quickly."], "how": ["Tap Start Random Chat.", "Choose India as country and your preferred language.", "Chat one-to-one, or join a group room like Cricket, Movies or Study."], "fh": "Made for Indian conversations", "fp": ["Group rooms for cricket, movies, gaming and study give you an easy way to join a crowd, while one-to-one chat is there when you want a private conversation. Voice messages and message translation help when languages differ.", "As always, keep personal details private and use Block and Report for anyone rude. Adults 18+ only."], "faq": [["Can I chat only with people in India?", "Set the country filter to India; matching prefers Indian users and relaxes if none are waiting."], ["Can I chat in Hindi?", "Yes, choose Hindi as your language filter."], ["Is it free in India?", "Yes, completely free with no login."]], "rel": ["hindi-chat", "chat-with-strangers", "group-chat"], "crumb": "Anonymous Chat India"}, "/hindi-chat/": {"title": "Hindi Chat Online Free \u2013 Chat in Hindi With Strangers | ZEProX", "desc": "Hindi chat online for free: talk to strangers in Hindi with language filters, voice messages and translation. No login needed. Adults 18+.", "h1": "Hindi Chat Online", "intro": ["Apni bhasha mein baat karna sabse aasan hota hai. ZEProX par aap Hindi language filter chun kar un strangers se mil sakte hain jo Hindi mein chat karna chahte hain \u2014 bina login, bina email, bilkul free.", "Whether you write Hindi in Devanagari or in Hinglish, a shared language makes conversation flow. Add interests like Bollywood, cricket or music to find someone with common ground."], "how": ["Homepage par Start Random Chat dabayein.", "Chat name chunein aur language mein Hindi select karein.", "Stranger se chat karein, voice message bhejein, ya Next dabakar naye dost se milein."], "fh": "Hindi chat ke fayde", "fp": ["Voice messages let you speak instead of type, and the translate button under received messages helps if your partner switches to English. Group rooms are a friendly place to practise and meet many people at once.", "Apni personal jaankari kabhi share na karein. Rude logo ko Block aur Report karein. Yeh site sirf 18+ adults ke liye hai."], "faq": [["Kya Hindi chat free hai?", "Haan, bilkul free hai aur login bhi nahi chahiye."], ["Hinglish mein chat kar sakte hain?", "Haan, Devanagari ya Hinglish dono chalega."], ["Voice message bhej sakte hain?", "Haan, mic button se voice message bhej sakte hain."]], "rel": ["india-chat", "chat-with-strangers", "anonymous-chat"], "crumb": "Hindi Chat Online"}, "/group-chat/": {"title": "Free Group Chat Rooms Online \u2013 No Login | ZEProX", "desc": "Join free group chat rooms online: Global, Music, Movies, Gaming, Study, Travel, Cricket, Tech and Books. Create public or private rooms. Adults 18+.", "h1": "Free Group Chat Rooms", "intro": ["Sometimes a crowd is better than a pair. Group rooms on ZEProX bring many strangers together around a topic \u2014 music, movies, gaming, study, travel, cricket, tech or books \u2014 plus a Global room for everyone.", "You can also create your own room. Public rooms appear in the list for anyone to join; private rooms are joined only with a code you share with friends."], "how": ["Pick a chat name on the setup screen.", "Open Group Rooms and choose a topic, or create your own room.", "Join the conversation; room messages show your chat name."], "fh": "Group chat that stays friendly", "fp": ["The same safety filter masks abusive words, phone numbers, emails and links in rooms, and repeated abuse can remove a user from the session. Room messages are not stored.", "Private room codes should only be shared with people you trust. Adults 18+ only."], "faq": [["Which group rooms are available?", "Global, Music, Movies, Gaming, Study, Travel, Cricket, Tech and Books, plus user-created rooms."], ["Can I create a private room?", "Yes. Private rooms are joined only with a code."], ["Do I need an account for group chat?", "No login or registration is needed."]], "rel": ["chat-with-strangers", "india-chat", "ai-friend"], "crumb": "Free Group Chat Rooms"}, "/ai-friend/": {"title": "AI Friend Chat \u2013 Talk to a Friendly AI Bot | ZEProX", "desc": "Chat with a friendly AI Friend bot when no stranger is online. Free, anonymous, no login. A non-romantic companion for conversation. Adults 18+.", "h1": "AI Friend Chat", "intro": ["Waiting for a stranger to come online? The AI Friend is a friendly bot you can talk to anytime. It is clearly labelled as a bot \u2014 it never pretends to be a human \u2014 and it is a companion for light conversation, jokes and ideas.", "The AI Friend is non-romantic and keeps conversation friendly and safe. For a real human conversation, random chat is always one tap away."], "how": ["Open AI Friend from the homepage.", "Say hello or tap a quick prompt.", "Chat as long as you like, then try random chat for a real stranger."], "fh": "An honest bot", "fp": ["The AI Friend is a simple rule-based bot, not a person and not a substitute for professional help. Do not share personal or sensitive information with it.", "When you are ready for a real conversation, anonymous random chat connects you with people worldwide. Adults 18+ only."], "faq": [["Is the AI Friend a real person?", "No, it is a clearly labelled friendly bot."], ["Is AI Friend chat free?", "Yes, and no login is needed."], ["Can it replace human chat?", "It is for light conversation; random chat connects you with real people."]], "rel": ["anonymous-chat", "chat-without-login", "group-chat"], "crumb": "AI Friend Chat"}, "/blog/what-is-anonymous-chat/": {"title": "What Is Anonymous Chat and How Does It Work? | ZEProX Blog", "desc": "Learn what anonymous chat means, how random matching works, and how to start a private conversation without an account.", "h1": "What Is Anonymous Chat and How Does It Work?", "intro": ["Anonymous chat is a conversation where neither person knows the other's real identity. Instead of a profile with your name and photo, you use a temporary chat name. On ZEProX there is no registration at all: the name you invent exists only for your visit.", "Matching is simple. When you press Start, you join a queue with your preferences \u2014 who you want to meet, country, language and interests. The system looks for someone waiting whose preferences also fit you, preferring shared interests. If nobody matching is online within about ten seconds, filters relax so you connect with anyone waiting rather than staring at a searching screen."], "how": [], "fh": "Keep reading", "fp": ["Once paired, messages travel directly between you and your partner through the server, which relays them live without storing them. Typing indicators, images, voice messages and even peer-to-peer video are available, and Next or Stop ends the conversation instantly.", "Anonymity is not the same as invisibility. Anything you type, you choose to share \u2014 so keep real names, addresses, phone numbers and passwords to yourself, and use Block and Report whenever someone crosses a line."], "faq": [], "rel": ["anonymous-chat", "chat-without-login", "blog/chat-with-strangers-safely"], "crumb": "What Is Anonymous Chat and How Does It Work?", "blog": true}, "/blog/chat-with-strangers-safely/": {"title": "How to Chat With Strangers Online Safely | ZEProX Blog", "desc": "Practical safety tips for chatting with strangers online: protect personal information, use block and report, and spot red flags.", "h1": "How to Chat With Strangers Online Safely", "intro": ["Chatting with strangers can be fun and genuinely social, but it deserves the same common sense as meeting someone in a public place. The first rule is simple: never share information that identifies you. That means your real full name, home address, school or workplace, phone number, email, passwords and financial details stay private, no matter how friendly someone seems.", "Second, control the conversation. You never owe a stranger a photo, a video call or a move to another app. Pressure to share images or contact details is a red flag \u2014 end the chat. On ZEProX, Next leaves instantly, Block prevents rematching in your session, and Report helps remove abusive users."], "how": [], "fh": "Keep reading", "fp": ["Third, be sceptical. People can claim to be anyone. Treat stories, offers of money and links with suspicion; a built-in filter masks links, emails and phone numbers, but your judgement is the real protection. Never send money or codes to someone you met in chat.", "Finally, remember the site is for adults 18+. If a conversation makes you uncomfortable, leave \u2014 there is always another stranger, and no conversation is worth feeling unsafe."], "faq": [], "rel": ["chat-with-strangers", "blog/protect-privacy-chatting-online", "anonymous-chat"], "crumb": "How to Chat With Strangers Online Safely", "blog": true}, "/blog/meet-people-without-account/": {"title": "How to Meet New People Without Creating an Account | ZEProX Blog", "desc": "Meet new people online without signing up: how no-registration chat works and how to start good conversations.", "h1": "How to Meet New People Without Creating an Account", "intro": ["Creating accounts everywhere is tiring, and every profile is another copy of your personal data. Meeting people without an account flips that around: you arrive, choose a temporary name, and start talking. No email verification, no password, no profile photo required.", "On ZEProX the whole setup is a chat name plus optional filters. Interests are the secret weapon for good conversations \u2014 pick music, gaming, books or travel and you are more likely to meet someone who shares them, which gives you an instant topic."], "how": [], "fh": "Keep reading", "fp": ["Good openers are specific and kind. Instead of a bare hello, ask what song they have on repeat, or what they are studying or watching. Questions invite answers; answers become conversations.", "When a chat clicks, you can add the person as a friend for your visit or send a gift. When it does not, Next is always there. Meeting people this way is low-pressure by design \u2014 that is the point."], "faq": [], "rel": ["chat-without-login", "random-chat", "group-chat"], "crumb": "How to Meet New People Without Creating an Account", "blog": true}, "/blog/protect-privacy-chatting-online/": {"title": "How to Protect Your Privacy While Chatting Online | ZEProX Blog", "desc": "Protect your privacy in online chat: what not to share, how anonymous chat helps, and simple habits that keep you safe.", "h1": "How to Protect Your Privacy While Chatting Online", "intro": ["Privacy in chat starts with choosing services that ask for less. A platform with no registration cannot leak an email or password it never collected. ZEProX needs no login, email or phone number, and chat messages are relayed live rather than stored.", "Your own habits matter just as much. Use a chat name that is not your real name or a username you use elsewhere. Avoid details that narrow down where you live, and be careful with photos: backgrounds, uniforms and landmarks can reveal more than you intend. Video is optional and only starts when both people agree."], "how": [], "fh": "Keep reading", "fp": ["Watch for social engineering. Anyone asking for verification codes, money, gift cards or to move quickly to another platform should be blocked and reported. Legitimate strangers do not need your personal data to have a conversation.", "Finally, close the tab when you are done. With no account and no stored messages, the visit ends when you leave \u2014 a clean, private way to meet new people. Adults 18+ only."], "faq": [], "rel": ["anonymous-chat", "blog/chat-with-strangers-safely", "ai-friend"], "crumb": "How to Protect Your Privacy While Chatting Online", "blog": true}, "/blog/": {"title": "Anonymous Chat Blog \u2013 Tips and Guides | ZEProX", "desc": "Guides about anonymous chat, meeting strangers safely, privacy and starting conversations. From ZEProX.", "h1": "ZEProX Blog", "intro": ["Useful, honest guides about anonymous chatting: how it works, how to stay safe, and how to have better conversations with new people."], "how": [], "fh": "Latest articles", "fp": [], "faq": [], "rel": ["blog/what-is-anonymous-chat", "blog/chat-with-strangers-safely", "blog/meet-people-without-account", "blog/protect-privacy-chatting-online", "blog/best-anonymous-chat-sites", "blog/conversation-starters-with-strangers", "blog/online-chat-etiquette", "blog/hindi-chat-conversation-guide"], "crumb": "Blog", "blogindex": true}};
 const SEO_LABELS = {"anonymous-chat": "Free Anonymous Chat Online", "chat-with-strangers": "Chat With Strangers Online", "random-chat": "Random Chat Online, Free", "chat-without-login": "Chat Without Login", "video-chat": "Random Video Chat With Strangers", "india-chat": "Anonymous Chat India", "hindi-chat": "Hindi Chat Online", "group-chat": "Free Group Chat Rooms", "ai-friend": "AI Friend Chat", "blog/what-is-anonymous-chat": "What Is Anonymous Chat and How Does It Work?", "blog/chat-with-strangers-safely": "How to Chat With Strangers Online Safely", "blog/meet-people-without-account": "How to Meet New People Without Creating an Account", "blog/protect-privacy-chatting-online": "How to Protect Your Privacy While Chatting Online", "blog": "Blog"};

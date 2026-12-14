@@ -23,7 +23,8 @@
     "audit:seo": "node scripts/seo-quality.js",
     "audit:features": "node scripts/feature-registry.js",
     "test:quality": "npm test && npm run test:safety && npm run test:safety:retention && npm run test:body-cache && npm run test:security && npm run test:i18n && npm run test:honesty && npm run scan:secrets",
-    "test:honesty": "node scripts/honesty-check.js"
+    "test:honesty": "node scripts/honesty-check.js",
+    "test:telegram": "node scripts/test-telegram-bot.js"
   },
   "version": "1.0.0"
 }
