@@ -1128,9 +1128,17 @@
       try { localStorage.setItem('tts-lang', lang); } catch (e) {}
     }
     /* Bare "/" resolved to en by design: leave homepage untouched. */
+    var serverLang = document.documentElement.lang || 'en';
     if (!(location.pathname === '/' && r.source !== 'query')) {
       document.documentElement.lang = lang;
       document.documentElement.dir = dir(lang);
+      /* Stored RTL language on an English-served hub: chrome translates,
+         but the English body must stay LTR or punctuation/FAQ layout
+         breaks (visual check 14 Dec). Keep main content en/ltr. */
+      if (serverLang === 'en' && lang !== 'en' && isRTL(lang)) {
+        var main = document.querySelector('main');
+        if (main) { main.setAttribute('lang', 'en'); main.setAttribute('dir', 'ltr'); }
+      }
     }
     applyTo(document, lang);
     decorateLinks(document, lang);

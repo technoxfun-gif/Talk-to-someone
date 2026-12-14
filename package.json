@@ -22,7 +22,8 @@
     "build:home-css": "node scripts/build-home-css.js",
     "audit:seo": "node scripts/seo-quality.js",
     "audit:features": "node scripts/feature-registry.js",
-    "test:quality": "npm test && npm run test:safety && npm run test:safety:retention && npm run test:body-cache && npm run test:security && npm run test:i18n && npm run scan:secrets"
+    "test:quality": "npm test && npm run test:safety && npm run test:safety:retention && npm run test:body-cache && npm run test:security && npm run test:i18n && npm run test:honesty && npm run scan:secrets",
+    "test:honesty": "node scripts/honesty-check.js"
   },
   "version": "1.0.0"
 }

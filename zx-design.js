@@ -137,7 +137,10 @@
     if (!isVisible(el)) return false;
     if ((el.textContent || '').trim()) return true;
     // Element with no text still counts if it shows media/controls.
-    return !!el.querySelector('img,video,canvas,input,select,textarea,button,a[href]');
+    // (Self-match matters: a card heading followed by a bare empty
+    // textarea/input — Notepad, To-Do — must not be auto-hidden.)
+    return el.matches('img,video,canvas,input,select,textarea,button,a[href]')
+      || !!el.querySelector('img,video,canvas,input,select,textarea,button,a[href]');
   }
   function refreshHeadings() {
     var heads = document.querySelectorAll('main h2, main h3');
