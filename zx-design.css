@@ -451,3 +451,52 @@ body.light .zx-chip{background:rgba(255,255,255,.9);color:var(--zx-ink);
 header.zx-head .zx-start,header.zx-head .zx-inbox{white-space:normal;text-align:center;line-height:1.25}
 header.zx-head .zx-nav>a,header.zx-head .zx-nav>details>summary{white-space:normal;text-align:center}
 #randomBtn,.zx-start{overflow-wrap:break-word}
+
+/* ---------- ALL PAGES SAME AS HOMEPAGE (Shivam 14 Dec) ----------
+   Every seoPage type (hubs, world, country, community, blog, legal,
+   contact, flagship, AI lab, stories, search, my...) now renders the
+   homepage hero: badge chips + wide left H1 + intro + yellow CTA.
+   Card/button/input styles from wave extras are normalised to the
+   homepage tokens with higher specificity so inline <style> blocks in
+   extra HTML cannot drift. */
+body.zx-seo main{padding:28px 22px 64px}
+body.zx-seo .zx-crumb{font-size:14px;font-weight:700;color:var(--zx-text-soft);
+  margin:4px 0 6px}
+body.zx-seo .zx-crumb a{color:var(--zx-gold);text-decoration:none}
+body.zx-seo .zx-hero{padding-top:18px}
+body.zx-seo .zx-hero h1{font-size:clamp(38px,6vw,64px)}
+body.zx-seo h2{font-size:clamp(24px,3.6vw,36px);font-weight:900;line-height:1.2}
+body.zx-seo .u-grid,body.zx-seo #zxHubCards,body.zx-seo #zxPerfCards{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));
+  gap:16px;align-items:start}
+body.zx-seo .u-card,body.zx-seo .tile,body.zx-seo .card{
+  background:var(--zx-surface);border:1px solid rgba(255,255,255,.16);
+  border-radius:22px;padding:20px;backdrop-filter:blur(8px);min-width:0;
+  box-shadow:none;color:var(--zx-text)}
+body.zx-seo .u-card h3,body.zx-seo .tile h3{margin-top:0;font-size:19px}
+body.zx-seo .u-btn,body.zx-seo .zx-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(135deg,var(--zx-gold),#FFB703);color:var(--zx-ink);
+  border:0;border-radius:var(--zx-pill);padding:11px 20px;min-height:44px;
+  font-weight:900;font-family:inherit;font-size:15px;cursor:pointer;
+  margin:4px 6px 4px 0;text-decoration:none;white-space:normal;line-height:1.3}
+body.zx-seo .u-btn:hover,body.zx-seo .zx-btn:hover{transform:translateY(-1px)}
+body.zx-seo .u-out{background:rgba(20,18,29,.45);border:1px solid rgba(255,255,255,.22);
+  border-radius:14px;padding:12px 14px;color:var(--zx-text-soft);overflow-wrap:anywhere}
+body.zx-seo .u-big{font-size:clamp(26px,4vw,38px);font-weight:900;color:#fff;line-height:1.15}
+body.zx-seo input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.zx-seo select,body.zx-seo textarea{
+  background:rgba(255,255,255,.95);color:var(--zx-ink);border:1px solid rgba(255,255,255,.35);
+  border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;min-height:44px;
+  max-width:100%;box-sizing:border-box}
+body.zx-seo .search{border-radius:var(--zx-pill);padding:14px 20px}
+body.zx-seo label{font-weight:700}
+body.zx-seo footer{font-size:14px}
+body.zx-seo footer nav a{color:var(--zx-gold);font-weight:700;text-decoration:none}
+body.zx-seo.light .u-card,body.zx-seo.light .tile,body.zx-seo.light .card{
+  background:rgba(255,255,255,.88);color:var(--zx-ink);border-color:rgba(42,52,184,.2)}
+body.zx-seo.light .u-out{background:#fff;color:#2B2B4A;border-color:rgba(42,52,184,.25)}
+body.zx-seo.light .u-big{color:var(--zx-ink)}
+body.zx-seo.light .zx-crumb{color:#2B2B4A}
+body.zx-seo.light footer nav a{color:var(--zx-deep)}
+@media(max-width:640px){body.zx-seo main{padding:20px 16px 48px}}
