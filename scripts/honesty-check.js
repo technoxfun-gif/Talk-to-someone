@@ -23,6 +23,9 @@ async function get(p) { const r = await fetch(base + p); return { status: r.stat
       'video starts only when both people allow',
       'join any public topic room free',
       'Yes, public or private with an invite code',
+      'optional peer-to-peer video call',
+      'Yes, only if both agree',
+      'Yes, plus create your own',
     ];
     for (const p of ['/omegle-alternative/', '/meet-new-people-online/', '/communities/', '/group-chat/', '/blog/best-anonymous-chat-sites/']) {
       const { status, body } = await get(p);
