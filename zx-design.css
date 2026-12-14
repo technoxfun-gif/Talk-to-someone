@@ -1233,3 +1233,30 @@ body.zx-seo main{padding-top:8px}
 #modes .grid{border:0!important;overflow:visible!important;gap:20px}
 #modes article{border:1px solid var(--zx-glass-border)!important;border-radius:20px!important;
   overflow:hidden}
+
+/* Nav dropdown fix (Shivam screenshot 14 Dec): menu transparent tha,
+   hero headline menu ke upar aa raha tha (dono z-20, baad wala jeeta),
+   rows me bade gap the. Solid panel, header sabse upar, compact rows. */
+header.zx-head,body.zx-home .hero>header,body.zx-seo header.site-head{z-index:200!important}
+.zx-nav .zx-menu,.lang-menu,body.zx-seo .lang-menu{
+  position:absolute;z-index:999!important;background:#14121D!important;
+  border:1px solid rgba(255,255,255,.35)!important;border-radius:16px;
+  box-shadow:0 24px 60px rgba(0,0,0,.55),0 4px 16px rgba(0,0,0,.4)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  display:flex;flex-direction:column;gap:2px;padding:8px;opacity:1}
+.zx-nav .zx-menu a,.zx-nav .zx-menu button,.lang-menu a,body.zx-seo .lang-menu a{
+  display:flex;align-items:center;min-height:44px;height:44px;padding:0 14px;
+  line-height:1.2;font-size:15px;color:#fff!important;border-radius:10px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zx-nav .zx-menu a:hover,.zx-nav .zx-menu button:hover,.lang-menu a:hover{
+  background:rgba(240,196,25,.18)!important;color:#F0C419!important}
+body.light .zx-nav .zx-menu,body.light .lang-menu{background:#fff!important;
+  border-color:rgba(20,18,29,.25)!important}
+body.light .zx-nav .zx-menu a,body.light .zx-nav .zx-menu button,
+body.light .lang-menu a{color:#14121D!important}
+body.light .zx-nav .zx-menu a:hover,body.light .lang-menu a:hover{
+  background:#FFF3C4!important;color:#14121D!important}
+@media(max-width:1023px){
+  .zx-nav .zx-menu{position:fixed;inset-inline:12px;width:auto;max-height:70vh;overflow-y:auto}
+  header.zx-nav-open .zx-nav .zx-menu{position:static;box-shadow:none!important}
+}

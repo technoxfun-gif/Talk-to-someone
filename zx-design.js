@@ -160,12 +160,29 @@
       else if (h.dataset.zxAutoHidden) { delete h.dataset.zxAutoHidden; h.style.display = ''; }
     });
   }
+  /* Nav dropdowns: ek time par ek hi khula, bahar click / Escape par band */
+  function initDropdowns() {
+    var groups = document.querySelectorAll('.zx-nav > details, .lang-switch');
+    groups.forEach(function (d) {
+      d.addEventListener('toggle', function () {
+        if (!d.open) return;
+        groups.forEach(function (o) { if (o !== d) o.open = false; });
+      });
+    });
+    document.addEventListener('click', function (e) {
+      groups.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      groups.forEach(function (d) { d.open = false; });
+    });
+  }
   var timer = null;
   function schedule() { clearTimeout(timer); timer = setTimeout(refreshHeadings, 60); }
   document.addEventListener('input', schedule, true);
   document.addEventListener('click', schedule, true);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); schedule(); });
-  } else { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); schedule(); }
+    document.addEventListener('DOMContentLoaded', function () { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); initDropdowns(); schedule(); });
+  } else { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); initDropdowns(); schedule(); }
   window.__zxRefreshHeadings = refreshHeadings;
 })();
