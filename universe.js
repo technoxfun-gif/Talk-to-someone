@@ -38,7 +38,6 @@ const TOOLS = CSS + `<div class="u-grid">` + [
   card('percent','％','Percentage',`<input id="pcA" type="number" placeholder="Part"><input id="pcB" type="number" placeholder="Whole"><button class="u-btn" onclick="pcGo()">%</button><p class="u-out" id="pcOut"></p>`),
   card('random','🎲','Random Number',`<input id="rnA" type="number" value="1"><input id="rnB" type="number" value="100"><button class="u-btn" onclick="rnGo()">Roll</button><p class="u-big" id="rnOut"></p>`),
 ].join('') + `</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 function $(i){return document.getElementById(i)}
 function calcGo(){var v=$('calcIn').value;if(!/^[0-9+\\-*/(). %]+$/.test(v)){$('calcOut').textContent='Numbers and + - * / ( ) only';return}try{$('calcOut').textContent='= '+Function('return('+v+')')()}catch(e){$('calcOut').textContent='Invalid expression'}}
@@ -49,7 +48,7 @@ var tmT=null;function count(el,sec,done){clearInterval(tmT);var end=Date.now()+s
 function tmGo(){count($('tmOut'),Math.max(1,parseFloat($('tmIn').value)||5)*60,'⏰ Time up!')}
 function poGo(){count($('poOut'),1500,'✅ Focus done — break!')}function poBreak(){count($('poOut'),300,'🍅 Back to focus')}
 function pwGo(){var n=Math.min(64,Math.max(8,parseInt($('pwLen').value)||16)),c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*',a=new Uint32Array(n);crypto.getRandomValues(a);$('pwOut').textContent=Array.from(a,function(x){return c[x%c.length]}).join('')}
-function qrGo(){$('qrOut').innerHTML='';if(window.QRCode&&$('qrIn').value)new QRCode($('qrOut'),{text:$('qrIn').value,width:160,height:160});else $('qrOut').textContent='Enter text (QR library needs internet once)'}
+function qrGo(){var v=$('qrIn').value;$('qrOut').innerHTML='';if(!v){$('qrOut').textContent='Enter text first';return}function draw(){new QRCode($('qrOut'),{text:v,width:160,height:160})}if(window.QRCode)draw();else{$('qrOut').textContent='Loading QR library…';var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=draw;sc.onerror=function(){$('qrOut').textContent='QR library needs internet once'};document.head.appendChild(sc)}}
 $('wcIn').oninput=function(){var v=this.value;$('wcOut2').textContent=(v.trim()?v.trim().split(/\\s+/).length:0)+' words · '+v.length+' characters · '+(v.trim()?Math.max(1,Math.round(v.trim().split(/\\s+/).length/200)):0)+' min read'};
 function tfGo(m){var v=$('tfIn').value;$('tfOut').textContent=m==='up'?v.toUpperCase():m==='low'?v.toLowerCase():v.replace(/\\b\\w/g,function(c){return c.toUpperCase()})}
 function palGo(){var h='';for(var i=0;i<5;i++){var c='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');h+='<div style="flex:1;height:64px;border-radius:10px;background:'+c+'" title="'+c+'"></div>'};$('palOut').innerHTML=h}
@@ -92,7 +91,7 @@ function spGo(){try{var u=new SpeechSynthesisUtterance(SP[spI]);u.lang='en-US';s
 
 const GAMES2 = CSS + `<div class="card"><h2>🎮 10 new games — play right here</h2><div class="u-grid">
 <div class="u-card"><h3>🔢 2048</h3><div class="u-cells" id="g2048" style="grid-template-columns:repeat(4,1fr)"></div><p class="u-out" id="g2048s"></p><button class="u-btn" onclick="init2048()">Restart</button><p>Arrow keys / swipe buttons:</p><button class="u-btn" onclick="move2048(0,-1)">↑</button><button class="u-btn" onclick="move2048(-1,0)">←</button><button class="u-btn" onclick="move2048(1,0)">→</button><button class="u-btn" onclick="move2048(0,1)">↓</button></div>
-<div class="u-card"><h3>🔴 Connect Four vs AI</h3><div class="u-cells" id="c4" style="grid-template-columns:repeat(7,1fr)"></div><p class="u-out" id="c4s">Tap a column. You are 🔴</p><button class="u-btn" onclick="initC4()">Restart</button></div>
+<div class="u-card"><h3>🔴 Connect Four vs AI</h3><div class="u-cells" id="uc4" style="grid-template-columns:repeat(7,1fr)"></div><p class="u-out" id="uc4s">Tap a column. You are 🔴</p><button class="u-btn" onclick="initC4()">Restart</button></div>
 <div class="u-card"><h3>🃏 Memory Match</h3><div class="u-cells" id="mem" style="grid-template-columns:repeat(4,1fr)"></div><p class="u-out" id="mems"></p><button class="u-btn" onclick="initMem()">Restart</button></div>
 <div class="u-card"><h3>🔤 Word Scramble</h3><p class="u-big" id="wsW"></p><input id="wsIn" placeholder="Unscramble it"><button class="u-btn" onclick="wsGo()">Check</button><p class="u-out" id="wss"></p></div>
 <div class="u-card"><h3>🧩 Sudoku Lite (4×4)</h3><div class="u-cells" id="sud" style="grid-template-columns:repeat(4,1fr)"></div><p class="u-out" id="suds">Tap a cell to cycle 1-4. Each row/column/box needs 1-4.</p><button class="u-btn" onclick="initSud()">New puzzle</button></div>
@@ -109,10 +108,10 @@ function init2048(){b48=Array.from({length:4},function(){return[0,0,0,0]});sc48=
 function slide48(r){r=r.filter(Boolean);for(var i=0;i<r.length-1;i++)if(r[i]===r[i+1]){r[i]*=2;sc48+=r[i];r.splice(i+1,1)}while(r.length<4)r.push(0);return r}
 function move2048(dx,dy){var old=JSON.stringify(b48);for(var i=0;i<4;i++){var line=[];for(var j=0;j<4;j++){var x=dx?j:i,y=dy?j:i;line.push(b48[y][x])}if(dx>0||dy>0)line.reverse();line=slide48(line);if(dx>0||dy>0)line.reverse();for(var k=0;k<4;k++){var x2=dx?k:i,y2=dy?k:i;b48[y2][x2]=line[k]}}if(JSON.stringify(b48)!==old){spawn48();draw48();if(b48.flat().includes(2048))$('g2048s').textContent='🎉 2048! Score '+sc48}}
 document.addEventListener('keydown',function(e){var m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m&&b48&&document.activeElement.tagName!=='INPUT'){e.preventDefault();move2048(m[0],m[1])}});init2048();
-var c4b,c4over;function initC4(){c4b=Array.from({length:6},function(){return Array(7).fill(0)});c4over=false;drawC4();$('c4s').textContent='Tap a column. You are 🔴'}
-function drawC4(){$('c4').innerHTML=c4b.flatMap(function(r,y){return r.map(function(v,x){return '<button class="u-cell" onclick="dropC4('+x+')">'+(v===1?'🔴':v===2?'🟡':'⚪')+'</button>'})}).join('')}
+var c4b,c4over;function initC4(){c4b=Array.from({length:6},function(){return Array(7).fill(0)});c4over=false;drawC4();$('uc4s').textContent='Tap a column. You are 🔴'}
+function drawC4(){$('uc4').innerHTML=c4b.flatMap(function(r,y){return r.map(function(v,x){return '<button class="u-cell" onclick="dropC4('+x+')">'+(v===1?'🔴':v===2?'🟡':'⚪')+'</button>'})}).join('')}
 function c4win(p){for(var y=0;y<6;y++)for(var x=0;x<7;x++)for(var d of[[1,0],[0,1],[1,1],[1,-1]]){var ok=true;for(var k=0;k<4;k++){var xx=x+d[0]*k,yy=y+d[1]*k;if(xx<0||xx>6||yy<0||yy>5||c4b[yy][xx]!==p)ok=false}if(ok)return true}return false}
-function dropC4(x,p){p=p||1;if(c4over)return;for(var y=5;y>=0;y--)if(!c4b[y][x]){c4b[y][x]=p;drawC4();if(c4win(p)){c4over=true;$('c4s').textContent=p===1?'🎉 You win!':'🤖 AI wins'}else if(p===1)setTimeout(function(){var cols=[0,1,2,3,4,5,6].filter(function(c){return!c4b[0][c]});if(cols.length)dropC4(cols[Math.floor(Math.random()*cols.length)],2)},350);return}}initC4();
+function dropC4(x,p){p=p||1;if(c4over)return;for(var y=5;y>=0;y--)if(!c4b[y][x]){c4b[y][x]=p;drawC4();if(c4win(p)){c4over=true;$('uc4s').textContent=p===1?'🎉 You win!':'🤖 AI wins'}else if(p===1)setTimeout(function(){var cols=[0,1,2,3,4,5,6].filter(function(c){return!c4b[0][c]});if(cols.length)dropC4(cols[Math.floor(Math.random()*cols.length)],2)},350);return}}initC4();
 var memOpen,memDone,memMoves;function initMem(){var icons=['🍎','🚀','🎸','⚽','🌙','🐶','🎨','✈️'];var deck=icons.concat(icons).sort(function(){return Math.random()-.5});memOpen=[];memDone=0;memMoves=0;$('mem').innerHTML=deck.map(function(v,i){return '<button class="u-cell" data-v="'+v+'" onclick="flipMem(this)">?</button>'}).join('');$('mems').textContent='Find all 8 pairs'}
 function flipMem(el){if(el.textContent!=='?'||memOpen.length===2)return;el.textContent=el.dataset.v;memOpen.push(el);if(memOpen.length===2){memMoves++;if(memOpen[0].dataset.v===memOpen[1].dataset.v){memDone++;memOpen=[];$('mems').textContent='Pairs '+memDone+'/8 · moves '+memMoves;if(memDone===8)$('mems').textContent='🎉 Finished in '+memMoves+' moves!'}else setTimeout(function(){memOpen.forEach(function(e){e.textContent='?'});memOpen=[]},650)}}initMem();
 var WS=['planet','guitar','ocean','bridge','window','garden','rocket','puzzle'],wsWord,wsScore=0;
@@ -161,7 +160,7 @@ function register(seoAdd, SEO_PAGES) {
     extra: LEARN,
   }), 'Learn');
   const index = Object.keys(SEO_PAGES).map((p) => ({ t: SEO_PAGES[p].h1 || SEO_PAGES[p].title || p, u: p }));
-  index.push({ t: 'Tools — 20 free tools', u: '/tools/' }, { t: 'Learn — flashcards and quizzes', u: '/learn/' }, { t: 'My ZEProX dashboard', u: '/my/' });
+  index.push({ t: 'Tools — 20 free tools', u: '/tools/' }, { t: 'Learn — flashcards and quizzes', u: '/learn/' }, { t: 'My ZEProX dashboard', u: '/my/' }, { t: 'Discover — 14 worlds', u: '/discover/' }, { t: 'Daily puzzle and quiz', u: '/daily/' }, { t: 'Create — draw posters stories', u: '/create/' }, { t: 'Planner — day plan goals budget lists', u: '/planner/' });
   const SEARCH = CSS + `<div class="u-card"><h3>🔎 Search ZEProX</h3><input id="uq" placeholder="Try: hindi, games, calculator, Japan, AI…" style="width:100%;padding:12px;border-radius:12px"><div id="uresults"></div></div>
 <script>var IDX=${JSON.stringify(index)};
 function render(q){q=(q||'').toLowerCase();var hits=IDX.filter(function(x){return !q||x.t.toLowerCase().includes(q)||x.u.includes(q)}).slice(0,40);
@@ -180,13 +179,13 @@ var inp=document.getElementById('uq');inp.oninput=function(){render(this.value)}
   const MY = CSS + `<div class="u-grid">
 <div class="u-card"><h3>⭐ My favourites</h3><div id="myFavs"></div></div>
 <div class="u-card"><h3>🎨 Theme</h3><button class="u-btn" onclick="myTheme()">Toggle light / dark</button><p class="u-out" id="myThemeOut"></p></div>
-<div class="u-card"><h3>🚀 Quick start</h3><p><a href="/?start=1">Random chat</a> · <a href="/games/">Games</a> · <a href="/tools/">Tools</a> · <a href="/learn/">Learn</a> · <a href="/ai/">AI</a> · <a href="/world/">World</a> · <a href="/search/">Search</a></p></div>
+<div class="u-card"><h3>🚀 Quick start</h3><p><a href="/?start=1">Random chat</a> · <a href="/games/">Games</a> · <a href="/tools/">Tools</a> · <a href="/learn/">Learn</a> · <a href="/ai/">AI</a> · <a href="/world/">World</a> · <a href="/search/">Search</a> · <a href="/planner/">Planner</a></p></div>
 <div class="u-card"><h3>🗑️ My data</h3><p>Favourites, notes, to-dos and theme live only on this device.</p><button class="u-btn" onclick="myClear()">Delete all my ZEProX data</button><p class="u-out" id="myClearOut"></p></div>
 </div><script>
 function myRender(){var f=[];try{f=JSON.parse(localStorage.getItem('zx-favs')||'[]')}catch(e){}
 document.getElementById('myFavs').innerHTML=f.length?f.map(function(x){return '<p>★ <a href="'+x.href+'">'+x.name.replace(/</g,'&lt;')+'</a></p>'}).join(''):'<p>No favourites yet — tap ☆ on any tool in <a href="/tools/">Tools</a>.</p>'}
 function myTheme(){var b=document.getElementById('themeBtn');if(b)b.click();document.getElementById('myThemeOut').textContent='Theme saved on this device ✓'}
-function myClear(){['zx-favs','zx-note','zx-todo','tts-theme'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});myRender();document.getElementById('myClearOut').textContent='Deleted ✓'}
+function myClear(){['zx-favs','zx-note','zx-todo','tts-theme','zx-habits','zx-story','zx-plan','zx-goals','zx-pack','zx-shop','zx-budget','zx-focus'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});myRender();document.getElementById('myClearOut').textContent='Deleted ✓'}
 myRender();</script>`;
   seoAdd('/my/', Object.assign({}, base, {
     title: 'My ZEProX — Favourites and Dashboard', desc: 'Your personal ZEProX dashboard: favourite tools, theme choice and quick links. Stored only on your device, no account needed.',
@@ -199,5 +198,120 @@ myRender();</script>`;
   }), 'My ZEProX');
   const g = SEO_PAGES['/games/'];
   if (g && !(g.extra || '').includes('10 new games')) g.extra = (g.extra || '') + GAMES2;
+  try { require('./mega').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('mega', e.message); }
+  try { require('./wave2').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave2', e.message); }
+  try { require('./wave3').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave3', e.message); }
+  try { require('./wave4').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave4', e.message); }
+  try { require('./wave5').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave5', e.message); }
+  try { require('./wave6').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave6', e.message); }
+  try { require('./wave7').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave7', e.message); }
+  try { require('./wave8').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave8', e.message); }
+  try { require('./wave9').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave9', e.message); }
+  try { require('./wave10').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave10', e.message); }
+  try { require('./wave11').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave11', e.message); }
+  try { require('./wave12').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave12', e.message); }
+  try { require('./wave13').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave13', e.message); }
+  try { require('./wave14').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave14', e.message); }
+  try { require('./wave15').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave15', e.message); }
+  try { require('./wave16').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave16', e.message); }
+  try { require('./wave17').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave17', e.message); }
+  try { require('./wave18').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave18', e.message); }
+  try { require('./wave19').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave19', e.message); }
+  try { require('./wave20').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave20', e.message); }
+  try { require('./wave21').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave21', e.message); }
+  try { require('./wave22').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave22', e.message); }
+  try { require('./wave23').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave23', e.message); }
+  try { require('./wave24').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave24', e.message); }
+  try { require('./wave25').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave25', e.message); }
+  try { require('./wave26').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave26', e.message); }
+  try { require('./wave27').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave27', e.message); }
+  try { require('./wave28').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave28', e.message); }
+  try { require('./wave29').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave29', e.message); }
+  try { require('./wave30').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave30', e.message); }
+  try { require('./wave31').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave31', e.message); }
+  try { require('./wave32').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave32', e.message); }
+  try { require('./wave33').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave33', e.message); }
+  try { require('./wave34').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave34', e.message); }
+  try { require('./wave35').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave35', e.message); }
+  try { require('./wave36').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave36', e.message); }
+  try { require('./wave37').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave37', e.message); }
+  try { require('./wave38').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave38', e.message); }
+  try { require('./wave39').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave39', e.message); }
+  try { require('./wave40').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave40', e.message); }
+  try { require('./wave41').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave41', e.message); }
+  try { require('./wave42').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave42', e.message); }
+  try { require('./wave43').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave43', e.message); }
+  try { require('./wave44').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave44', e.message); }
+  try { require('./wave45').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave45', e.message); }
+  try { require('./wave46').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave46', e.message); }
+  try { require('./wave47').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave47', e.message); }
+  try { require('./wave48').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave48', e.message); }
+  try { require('./wave49').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave49', e.message); }
+  try { require('./wave50').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave50', e.message); }
+  try { require('./wave51').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave51', e.message); }
+  try { require('./wave52').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave52', e.message); }
+  try { require('./wave53').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave53', e.message); }
+  try { require('./wave54').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave54', e.message); }
+  try { require('./wave55').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave55', e.message); }
+  try { require('./wave56').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave56', e.message); }
+  try { require('./wave57').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave57', e.message); }
+  try { require('./wave58').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave58', e.message); }
+  try { require('./wave59').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave59', e.message); }
+  try { require('./wave60').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave60', e.message); }
+  try { require('./wave61').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave61', e.message); }
+  try { require('./wave62').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave62', e.message); }
+  try { require('./wave63').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave63', e.message); }
+  try { require('./wave64').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave64', e.message); }
+  try { require('./wave65').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave65', e.message); }
+  try { require('./wave66').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave66', e.message); }
+  try { require('./wave67').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave67', e.message); }
+  try { require('./wave68').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave68', e.message); }
+  try { require('./wave69').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave69', e.message); }
+  try { require('./wave70').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave70', e.message); }
+  try { require('./wave71').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave71', e.message); }
+  try { require('./wave72').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave72', e.message); }
+  try { require('./wave73').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave73', e.message); }
+  try { require('./wave74').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave74', e.message); }
+  try { require('./wave75').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave75', e.message); }
+  try { require('./wave76').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave76', e.message); }
+  try { require('./wave77').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave77', e.message); }
+  try { require('./wave78').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave78', e.message); }
+  try { require('./wave79').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave79', e.message); }   try { require('./wave80').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave80', e.message); }   try { require('./wave81').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave81', e.message); }   try { require('./wave82').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave82', e.message); }   try { require('./wave83').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave83', e.message); }   try { require('./wave84').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave84', e.message); }   try { require('./wave85').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave85', e.message); }   try { require('./wave86').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave86', e.message); }   try { require('./wave87').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave87', e.message); }   try { require('./wave88').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave88', e.message); }   try { require('./wave89').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave89', e.message); }   try { require('./wave90').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave90', e.message); }   try { require('./wave91').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave91', e.message); }   try { require('./wave92').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave92', e.message); }   try { require('./wave93').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave93', e.message); }   try { require('./wave94').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave94', e.message); }   try { require('./wave95').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave95', e.message); }   try { require('./wave96').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave96', e.message); }   try { require('./wave97').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave97', e.message); }   try { require('./wave98').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave98', e.message); }   try { require('./wave99').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave99', e.message); }   try { require('./wave100').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave100', e.message); }   try { require('./wave101').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave101', e.message); }   try { require('./wave102').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave102', e.message); }   try { require('./wave103').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave103', e.message); }   try { require('./wave104').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave104', e.message); }   try { require('./wave105').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave105', e.message); }  try { require('./wave106').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave106', e.message); }  try { require('./wave107').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave107', e.message); }  try { require('./wave108').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave108', e.message); }  try { require('./wave109').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave109', e.message); }   try { require('./wave110').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave110', e.message); }  try { require('./wave111').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave111', e.message); }
+  try { require('./wave112').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave112', e.message); }
+  try { require('./wave113').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave113', e.message); }
+  try { require('./wave114').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave114', e.message); }
+  try { require('./wave115').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave115', e.message); }
+  try { require('./wave116').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave116', e.message); }
+  try { require('./wave117').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave117', e.message); }
+  try { require('./wave118').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave118', e.message); }
+  try { require('./wave119').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave119', e.message); }
+  try { require('./wave120').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave120', e.message); }
+  try { require('./wave121').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave121', e.message); }
+  try { require('./wave122').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave122', e.message); }
+  try { require('./wave123').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave123', e.message); }
+  try { require('./wave124').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave124', e.message); }
+  try { require('./wave125').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave125', e.message); }
+  try { require('./wave126').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave126', e.message); }
+  try { require('./wave127').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave127', e.message); }
+  try { require('./wave128').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave128', e.message); }
+  try { require('./wave129').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave129', e.message); }
+  try { require('./wave130').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave130', e.message); }
+  try { require('./wave131').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave131', e.message); }
+  try { require('./wave132').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave132', e.message); }
+  try { require('./wave133').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave133', e.message); }
+  try { require('./wave134').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave134', e.message); }
+  try { require('./wave135').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave135', e.message); }
+  try { require('./wave136').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave136', e.message); }
+  try { require('./wave137').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave137', e.message); }
+  try { require('./wave138').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave138', e.message); }
+  try { require('./wave139').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave139', e.message); }
+  try { require('./wave140').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave140', e.message); }
+  try { require('./wave141').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave141', e.message); }
+  try { require('./wave142').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave142', e.message); }
+  try { require('./wave143').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave143', e.message); }
+  try { require('./wave144').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave144', e.message); }
+  try { require('./wave145').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave145', e.message); }
+  try { require('./wave146').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave146', e.message); }
+  try { require('./wave147').apply(seoAdd, SEO_PAGES, base); } catch (e) { console.error('wave147', e.message); }
 }
 module.exports = { register };

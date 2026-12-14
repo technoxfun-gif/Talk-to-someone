@@ -2212,4 +2212,78 @@ if(at)at.addEventListener('click',function(){var on=false;try{on=localStorage.ge
 atLabel();
 })();
 </script>
+<script>/*zx-chat-l10n: chat UI localization (Waves 21+25+29, 59 languages + English) — translates core chat controls by saved language; homepage title/SEO untouched*/
+(function(){var L='en';try{L=localStorage.getItem('tts-lang')||'en'}catch(e){}
+var D={
+hi:{start:'रैंडम चैट शुरू करें',next:'अगला',stop:'रोकें',block:'ब्लॉक',report:'रिपोर्ट',send:'भेजें',male:'पुरुष',female:'महिला',priv:'निजी',ph:'संदेश लिखें…'},
+es:{start:'Iniciar chat aleatorio',next:'Siguiente',stop:'Detener',block:'Bloquear',report:'Reportar',send:'Enviar',male:'Hombre',female:'Mujer',priv:'Privado',ph:'Escribe un mensaje…'},
+pt:{start:'Iniciar chat aleatório',next:'Próximo',stop:'Parar',block:'Bloquear',report:'Denunciar',send:'Enviar',male:'Homem',female:'Mulher',priv:'Privado',ph:'Digite uma mensagem…'},
+bn:{start:'র‍্যান্ডম চ্যাট শুরু করুন',next:'পরবর্তী',stop:'থামুন',block:'ব্লক',report:'রিপোর্ট',send:'পাঠান',male:'পুরুষ',female:'মহিলা',priv:'ব্যক্তিগত',ph:'বার্তা লিখুন…'},
+ur:{start:'رینڈم چیٹ شروع کریں',next:'اگلا',stop:'روکیں',block:'بلاک',report:'رپورٹ',send:'بھیجیں',male:'مرد',female:'عورت',priv:'نجی',ph:'پیغام لکھیں…'},
+ar:{start:'ابدأ دردشة عشوائية',next:'التالي',stop:'إيقاف',block:'حظر',report:'إبلاغ',send:'إرسال',male:'ذكر',female:'أنثى',priv:'خاص',ph:'اكتب رسالة…'},
+fr:{start:'Démarrer un chat aléatoire',next:'Suivant',stop:'Arrêter',block:'Bloquer',report:'Signaler',send:'Envoyer',male:'Homme',female:'Femme',priv:'Privé',ph:'Écrivez un message…'},
+de:{start:'Zufalls-Chat starten',next:'Weiter',stop:'Stopp',block:'Blockieren',report:'Melden',send:'Senden',male:'Mann',female:'Frau',priv:'Privat',ph:'Nachricht schreiben…'},
+ja:{start:'ランダムチャット開始',next:'次へ',stop:'停止',block:'ブロック',report:'報告',send:'送信',male:'男性',female:'女性',priv:'非公開',ph:'メッセージを入力…'},
+ko:{start:'랜덤 채팅 시작',next:'다음',stop:'중지',block:'차단',report:'신고',send:'보내기',male:'남성',female:'여성',priv:'비공개',ph:'메시지를 입력하세요…'},
+id:{start:'Mulai chat acak',next:'Berikutnya',stop:'Berhenti',block:'Blokir',report:'Laporkan',send:'Kirim',male:'Pria',female:'Wanita',priv:'Pribadi',ph:'Tulis pesan…'},
+ta:{start:'சீரற்ற அரட்டை தொடங்கு',next:'அடுத்து',stop:'நிறுத்து',block:'தடு',report:'புகார்',send:'அனுப்பு',male:'ஆண்',female:'பெண்',priv:'தனிப்பட்ட',ph:'செய்தி எழுதுங்கள்…'},
+te:{start:'ర్యాండమ్ చాట్ ప్రారంభించండి',next:'తదుపరి',stop:'ఆపు',block:'బ్లాక్',report:'రిపోర్ట్',send:'పంపు',male:'పురుషుడు',female:'స్త్రీ',priv:'ప్రైవేట్',ph:'సందేశం రాయండి…'},
+gu:{start:'રેન્ડમ ચેટ શરૂ કરો',next:'આગળ',stop:'બંધ કરો',block:'બ્લોક',report:'રિપોર્ટ',send:'મોકલો',male:'પુરુષ',female:'મહિલા',priv:'ખાનગી',ph:'સંદેશ લખો…'},
+pa:{start:'ਰੈਂਡਮ ਚੈਟ ਸ਼ੁਰੂ ਕਰੋ',next:'ਅਗਲਾ',stop:'ਰੋਕੋ',block:'ਬਲਾਕ',report:'ਰਿਪੋਰਟ',send:'ਭੇਜੋ',male:'ਮਰਦ',female:'ਔਰਤ',priv:'ਨਿੱਜੀ',ph:'ਸੁਨੇਹਾ ਲਿਖੋ…'},
+mr:{start:'रँडम चॅट सुरू करा',next:'पुढे',stop:'थांबवा',block:'ब्लॉक',report:'रिपोर्ट',send:'पाठवा',male:'पुरुष',female:'महिला',priv:'खाजगी',ph:'संदेश लिहा…'},
+kn:{start:'ಯಾದೃಚ್ಛಿಕ ಚಾಟ್ ಪ್ರಾರಂಭಿಸಿ',next:'ಮುಂದೆ',stop:'ನಿಲ್ಲಿಸಿ',block:'ಬ್ಲಾಕ್',report:'ವರದಿ',send:'ಕಳುಹಿಸಿ',male:'ಪುರುಷ',female:'ಮಹಿಳೆ',priv:'ಖಾಸಗಿ',ph:'ಸಂದೇಶ ಬರೆಯಿರಿ…'},
+ml:{start:'റാൻഡം ചാറ്റ് തുടങ്ങുക',next:'അടുത്തത്',stop:'നിർത്തുക',block:'ബ്ലോക്ക്',report:'റിപ്പോർട്ട്',send:'അയയ്ക്കുക',male:'പുരുഷൻ',female:'സ്ത്രീ',priv:'സ്വകാര്യം',ph:'സന്ദേശം എഴുതുക…'},
+th:{start:'เริ่มแชทสุ่ม',next:'ถัดไป',stop:'หยุด',block:'บล็อก',report:'รายงาน',send:'ส่ง',male:'ชาย',female:'หญิง',priv:'ส่วนตัว',ph:'พิมพ์ข้อความ…'},
+vi:{start:'Bắt đầu chat ngẫu nhiên',next:'Tiếp theo',stop:'Dừng',block:'Chặn',report:'Báo cáo',send:'Gửi',male:'Nam',female:'Nữ',priv:'Riêng tư',ph:'Nhập tin nhắn…'},
+zh:{start:'开始随机聊天',next:'下一个',stop:'停止',block:'拉黑',report:'举报',send:'发送',male:'男',female:'女',priv:'私密',ph:'输入消息…'},
+ru:{start:'Начать случайный чат',next:'Далее',stop:'Стоп',block:'Заблокировать',report:'Пожаловаться',send:'Отправить',male:'Мужчина',female:'Женщина',priv:'Приватно',ph:'Напишите сообщение…'},
+it:{start:'Avvia chat casuale',next:'Avanti',stop:'Ferma',block:'Blocca',report:'Segnala',send:'Invia',male:'Uomo',female:'Donna',priv:'Privato',ph:'Scrivi un messaggio…'},
+tr:{start:'Rastgele sohbeti başlat',next:'Sonraki',stop:'Durdur',block:'Engelle',report:'Şikayet et',send:'Gönder',male:'Erkek',female:'Kadın',priv:'Özel',ph:'Mesaj yazın…'},
+ms:{start:'Mula sembang rawak',next:'Seterusnya',stop:'Berhenti',block:'Sekat',report:'Lapor',send:'Hantar',male:'Lelaki',female:'Perempuan',priv:'Peribadi',ph:'Tulis mesej…'},
+fil:{start:'Simulan ang random chat',next:'Susunod',stop:'Itigil',block:'I-block',report:'I-report',send:'Ipadala',male:'Lalaki',female:'Babae',priv:'Pribado',ph:'Mag-type ng mensahe…'},
+nl:{start:'Start willekeurige chat',next:'Volgende',stop:'Stop',block:'Blokkeren',report:'Melden',send:'Verzenden',male:'Man',female:'Vrouw',priv:'Privé',ph:'Typ een bericht…'},
+pl:{start:'Rozpocznij losowy czat',next:'Dalej',stop:'Stop',block:'Zablokuj',report:'Zgłoś',send:'Wyślij',male:'Mężczyzna',female:'Kobieta',priv:'Prywatnie',ph:'Napisz wiadomość…'},
+uk:{start:'Почати випадковий чат',next:'Далі',stop:'Стоп',block:'Заблокувати',report:'Скарга',send:'Надіслати',male:'Чоловік',female:'Жінка',priv:'Приватно',ph:'Напишіть повідомлення…'},
+or:{start:'ରାଣ୍ଡମ୍ ଚାଟ୍ ଆରମ୍ଭ କରନ୍ତୁ',next:'ପରବର୍ତ୍ତୀ',stop:'ବନ୍ଦ କରନ୍ତୁ',block:'ବ୍ଲକ୍',report:'ରିପୋର୍ଟ',send:'ପଠାନ୍ତୁ',male:'ପୁରୁଷ',female:'ମହିଳା',priv:'ବ୍ୟକ୍ତିଗତ',ph:'ସନ୍ଦେଶ ଲେଖନ୍ତୁ…'},
+as:{start:'ৰেণ্ডম চেট আৰম্ভ কৰক',next:'পৰৱৰ্তী',stop:'বন্ধ কৰক',block:'ব্লক',report:'ৰিপৰ্ট',send:'পঠিয়াওক',male:'পুৰুষ',female:'মহিলা',priv:'ব্যক্তিগত',ph:'বাৰ্তা লিখক…'},
+ne:{start:'र्‍यान्डम च्याट सुरु गर्नुहोस्',next:'अर्को',stop:'रोक्नुहोस्',block:'ब्लक',report:'रिपोर्ट',send:'पठाउनुहोस्',male:'पुरुष',female:'महिला',priv:'निजी',ph:'सन्देश लेख्नुहोस्…'},
+si:{start:'අහඹු කතාබහ අරඹන්න',next:'ඊළඟ',stop:'නවත්වන්න',block:'අවහිර කරන්න',report:'වාර්තා කරන්න',send:'යවන්න',male:'පිරිමි',female:'කාන්තා',priv:'පෞද්ගලික',ph:'පණිවිඩයක් ලියන්න…'},
+km:{start:'ចាប់ផ្តើមជជែកចៃដន្យ',next:'បន្ទាប់',stop:'ឈប់',block:'រារាំង',report:'រាយការណ៍',send:'ផ្ញើ',male:'ប្រុស',female:'ស្រី',priv:'ឯកជន',ph:'សរសេរសារ…'},
+lo:{start:'ເລີ່ມແຊັດແບບສຸ່ມ',next:'ຕໍ່ໄປ',stop:'ຢຸດ',block:'ບລັອກ',report:'ລາຍງານ',send:'ສົ່ງ',male:'ຊາຍ',female:'ຍິງ',priv:'ສ່ວນຕົວ',ph:'ພິມຂໍ້ຄວາມ…'},
+my:{start:'ကျပန်းစကားပြောစတင်ပါ',next:'နောက်တစ်ခု',stop:'ရပ်ပါ',block:'ပိတ်ပင်ပါ',report:'တိုင်ကြားပါ',send:'ပို့ပါ',male:'အမျိုးသား',female:'အမျိုးသမီး',priv:'သီးသန့်',ph:'စာရိုက်ပါ…'},
+ha:{start:'Fara hira bazata',next:'Na gaba',stop:'Tsaya',block:'Toshe',report:'Kai rahoto',send:'Aika',male:'Namiji',female:'Mace',priv:'Na sirri',ph:'Rubuta saƙo…'},
+yo:{start:'Bẹ̀rẹ̀ ìfọ̀rọ̀wérọ̀ àìròtẹ́lẹ̀',next:'Tókàn',stop:'Dúró',block:'Dínà',report:'Jábọ̀',send:'Fi ránṣẹ́',male:'Ọkùnrin',female:'Obìnrin',priv:'Àdáni',ph:'Kọ ìránṣẹ́…'},
+am:{start:'የዘፈቀደ ውይይት ጀምር',next:'ቀጣይ',stop:'አቁም',block:'አግድ',report:'ሪፖርት አድርግ',send:'ላክ',male:'ወንድ',female:'ሴት',priv:'የግል',ph:'መልዕክት ጻፍ…'},
+so:{start:'Bilow sheeko random ah',next:'Kan xiga',stop:'Jooji',block:'Xannib',report:'Warbixin',send:'Dir',male:'Nin',female:'Naag',priv:'Gaar ah',ph:'Qor farriin…'},
+ps:{start:'تصادفي خبرې پیل کړئ',next:'بل',stop:'ودروئ',block:'بند کړئ',report:'راپور ورکړئ',send:'ولېږئ',male:'نارینه',female:'ښځینه',priv:'شخصي',ph:'پیغام ولیکئ…'},
+ku:{start:'چاتی هەڕەمەکی دەستپێبکە',next:'دواتر',stop:'بوەستە',block:'بلۆک بکە',report:'ڕاپۆرت بدە',send:'بنێرە',male:'پیاو',female:'ژن',priv:'تایبەت',ph:'پەیام بنووسە…'},
+az:{start:'Təsadüfi söhbətə başla',next:'Növbəti',stop:'Dayandır',block:'Blokla',report:'Şikayət et',send:'Göndər',male:'Kişi',female:'Qadın',priv:'Şəxsi',ph:'Mesaj yazın…'},
+kk:{start:'Кездейсоқ чатты бастау',next:'Келесі',stop:'Тоқтату',block:'Бұғаттау',report:'Шағымдану',send:'Жіберу',male:'Ер',female:'Әйел',priv:'Жеке',ph:'Хабарлама жазыңыз…'},
+uz:{start:'Tasodifiy chatni boshlash',next:'Keyingi',stop:'Toʻxtatish',block:'Bloklash',report:'Shikoyat qilish',send:'Yuborish',male:'Erkak',female:'Ayol',priv:'Shaxsiy',ph:'Xabar yozing…'},
+ka:{start:'შემთხვევითი ჩატის დაწყება',next:'შემდეგი',stop:'გაჩერება',block:'დაბლოკვა',report:'ჩივილი',send:'გაგზავნა',male:'მამაკაცი',female:'ქალი',priv:'პირადი',ph:'დაწერეთ შეტყობინება…'},
+hy:{start:'Սկսել պատահական զրույց',next:'Հաջորդ',stop:'Կանգնեցնել',block:'Արգելափակել',report:'Բողոքել',send:'Ուղարկել',male:'Տղամարդ',female:'Կին',priv:'Անձնական',ph:'Գրեք հաղորդագրություն…'},
+el:{start:'Έναρξη τυχαίας συνομιλίας',next:'Επόμενος',stop:'Διακοπή',block:'Αποκλεισμός',report:'Αναφορά',send:'Αποστολή',male:'Άνδρας',female:'Γυναίκα',priv:'Ιδιωτικό',ph:'Γράψτε μήνυμα…'},
+cs:{start:'Spustit náhodný chat',next:'Další',stop:'Zastavit',block:'Blokovat',report:'Nahlásit',send:'Odeslat',male:'Muž',female:'Žena',priv:'Soukromé',ph:'Napište zprávu…'},
+da:{start:'Start tilfældig chat',next:'Næste',stop:'Stop',block:'Blokér',report:'Rapportér',send:'Send',male:'Mand',female:'Kvinde',priv:'Privat',ph:'Skriv en besked…'},
+fi:{start:'Aloita satunnainen chat',next:'Seuraava',stop:'Pysäytä',block:'Estä',report:'Ilmoita',send:'Lähetä',male:'Mies',female:'Nainen',priv:'Yksityinen',ph:'Kirjoita viesti…'},
+hu:{start:'Véletlen csevegés indítása',next:'Következő',stop:'Leállítás',block:'Letiltás',report:'Jelentés',send:'Küldés',male:'Férfi',female:'Nő',priv:'Privát',ph:'Írj üzenetet…'},
+ro:{start:'Pornește chat aleatoriu',next:'Următorul',stop:'Oprește',block:'Blochează',report:'Raportează',send:'Trimite',male:'Bărbat',female:'Femeie',priv:'Privat',ph:'Scrie un mesaj…'},
+sk:{start:'Spustiť náhodný chat',next:'Ďalší',stop:'Zastaviť',block:'Blokovať',report:'Nahlásiť',send:'Odoslať',male:'Muž',female:'Žena',priv:'Súkromné',ph:'Napíšte správu…'},
+hr:{start:'Pokreni nasumični chat',next:'Sljedeći',stop:'Zaustavi',block:'Blokiraj',report:'Prijavi',send:'Pošalji',male:'Muškarac',female:'Žena',priv:'Privatno',ph:'Napiši poruku…'},
+sr:{start:'Покрени насумични чет',next:'Следећи',stop:'Заустави',block:'Блокирај',report:'Пријави',send:'Пошаљи',male:'Мушкарац',female:'Жена',priv:'Приватно',ph:'Напиши поруку…'},
+bg:{start:'Започни случаен чат',next:'Следващ',stop:'Спри',block:'Блокирай',report:'Докладвай',send:'Изпрати',male:'Мъж',female:'Жена',priv:'Лично',ph:'Напишете съобщение…'},
+lt:{start:'Pradėti atsitiktinį pokalbį',next:'Kitas',stop:'Sustabdyti',block:'Blokuoti',report:'Pranešti',send:'Siųsti',male:'Vyras',female:'Moteris',priv:'Privatu',ph:'Rašykite žinutę…'},
+sw:{start:'Anza gumzo la nasibu',next:'Inayofuata',stop:'Simamisha',block:'Zuia',report:'Ripoti',send:'Tuma',male:'Mwanaume',female:'Mwanamke',priv:'Faragha',ph:'Andika ujumbe…'}};
+var d=D[L];if(!d)return;
+function setText(el,t){if(!el)return;var spans=el.querySelectorAll('span');for(var i=0;i<spans.length;i++){if(spans[i].textContent.trim()&&!spans[i].classList.contains('material-symbols-outlined')){spans[i].textContent=t;return}}el.textContent=t}
+document.querySelectorAll('button').forEach(function(b){var tx=b.textContent.trim();if(tx.indexOf('Start Random Chat')>=0)setText(b,d.start)});
+setText(document.getElementById('nextBtn'),d.next);setText(document.getElementById('stopBtn'),d.stop);
+setText(document.getElementById('blockBtn'),d.block);setText(document.getElementById('reportBtn'),d.report);
+var sb=document.getElementById('sendBtn');if(sb)sb.textContent=d.send;
+document.querySelectorAll('#genderRow .pill').forEach(function(p){p.textContent=p.dataset.gender==='Male'?d.male:p.dataset.gender==='Female'?d.female:d.priv});
+var mi=document.getElementById('msgInput');if(mi){mi.placeholder=d.ph;
+new MutationObserver(function(){if(mi.placeholder==='Type a message…')mi.placeholder=d.ph}).observe(mi,{attributes:true,attributeFilter:['placeholder']})}
+document.documentElement.lang=L;if(L==='ur'||L==='ar'||L==='ps'||L==='ku')document.documentElement.dir='rtl';
+})();
+</script>
 </body></html>
