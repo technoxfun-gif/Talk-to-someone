@@ -3120,7 +3120,7 @@ function seoPage(path,p){
   const crumbs=[{"@type":"ListItem","position":1,"name":"Home","item":"https://zeprox.cyou/"}];
   if(path.startsWith('/blog/')&&path!=='/blog/')crumbs.push({"@type":"ListItem","position":2,"name":"Blog","item":"https://zeprox.cyou/blog/"});
   crumbs.push({"@type":"ListItem","position":crumbs.length+1,"name":p.crumb,"item":url});
-  const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":lang,"dateModified":"2026-12-13","image":"https://zeprox.cyou/og-image.png","author":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"ZEProX","url":"https://zeprox.cyou/"},"publisher":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,'\\u003c');
+  const pageType=p.blog?'Article':'WebPage'; const graph=[{"@type":"BreadcrumbList","itemListElement":crumbs},{"@type":pageType,"@id":url+'#webpage',"url":url,"name":p.title,"headline":p.h1,"description":p.desc,"inLanguage":lang,"image":"https://zeprox.cyou/og-image.png","author":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"},"mainEntityOfPage":url,"isPartOf":{"@type":"WebSite","name":"ZEProX","url":"https://zeprox.cyou/"},"publisher":{"@type":"Organization","name":"ZEProX","url":"https://zeprox.cyou/"}}]; if(p.faq&&p.faq.length)graph.push({"@type":"FAQPage","mainEntity":p.faq.map(q=>({"@type":"Question","name":q[0],"acceptedAnswer":{"@type":"Answer","text":q[1]}}))}); const ld=JSON.stringify({"@context":"https://schema.org","@graph":graph}).replace(/</g,'\\u003c');
   const LANGS=[['en','/','English','EN'],['hi','/hi/','\u0939\u093f\u0928\u094d\u0926\u0940','\u0939\u093f\u0928\u094d\u0926\u0940'],['es','/es/','Espa\u00f1ol','ES'],['pt','/pt/','Portugu\u00eas','PT'],['id','/id/','Bahasa Indonesia','ID'],['ms','/ms/','Bahasa Melayu','MS'],['fil','/fil/','Filipino','FIL'],['bn','/bn/','বাংলা','বাংলা'],['ur','/ur/','اردو','اردو'],['ar','/ar/','العربية','العربية'],['fr','/fr/','Français','FR'],['de','/de/','Deutsch','DE'],['ja','/ja/','日本語','日本語'],['ko','/ko/','한국어','한국어'],['ta','/ta/','தமிழ்','தமிழ்'],['tr','/tr/','Türkçe','TR'],['vi','/vi/','Tiếng Việt','VI'],['zh','/zh/','中文','中文'],['ru','/ru/','Русский','RU'],['it','/it/','Italiano','IT'],['te','/te/','తెలుగు','తెలుగు'],['gu','/gu/','ગુજરાતી','ગુજરાતી'],['pa','/pa/','ਪੰਜਾਬੀ','ਪੰਜਾਬੀ'],['mr','/mr/','मराठी','मराठी'],['kn','/kn/','ಕನ್ನಡ','ಕನ್ನಡ'],['ml','/ml/','മലയാളം','മലയാളം'],['th','/th/','ไทย','ไทย'],['nl','/nl/','Nederlands','NL'],['pl','/pl/','Polski','PL'],['or','/or/','ଓଡ଼ିଆ','ଓଡ଼ିଆ'],['as','/as/','অসমীয়া','অসমীয়া'],['ne','/ne/','नेपाली','नेपाली'],['si','/si/','සිංහල','සිංහල'],['km','/km/','ខ្មែរ','ខ្មែរ'],['lo','/lo/','ລາວ','ລາວ'],['my','/lang/my/','မြန်မာ','မြန်မာ'],['sw','/sw/','Kiswahili','SW'],['ha','/ha/','Hausa','HA'],['yo','/yo/','Yorùbá','YO'],['am','/am/','አማርኛ','አማርኛ'],['so','/so/','Soomaali','SO'],['ps','/ps/','پښتو','پښتو'],['ku','/ku/','Kurdî','KU'],['az','/az/','Azərbaycan','AZ'],['kk','/kk/','Қазақша','Қазақша'],['uz','/uz/','O‘zbek','UZ'],['ka','/ka/','ქართული','ქართული'],['hy','/hy/','Հայերեն','Հայերեն'],['el','/el/','Ελληνικά','Ελληνικά'],['cs','/cs/','Čeština','CS'],['da','/da/','Dansk','DA'],['fi','/fi/','Suomi','FI'],['hu','/hu/','Magyar','HU'],['ro','/ro/','Română','RO'],['sk','/sk/','Slovenčina','SK'],['hr','/hr/','Hrvatski','HR'],['sr','/sr/','Српски','SR'],['bg','/bg/','Български','BG'],['uk','/uk/','Українська','UK'],['lt','/lt/','Lietuvių','LT']];
   const curLang=LANGS.find(l=>l[0]===lang)||LANGS[0];
   const langSwitch='<details class="lang-switch"><summary aria-label="'+seoEsc(zxI18n.t(lang,'chooseLanguage'))+'"><span aria-hidden="true">\u{1F310}</span><span>'+curLang[3]+'</span><span aria-hidden="true">\u25be</span></summary><nav class="lang-menu" aria-label="'+seoEsc(zxI18n.t(lang,'language'))+'">'+LANGS.map(l=>'<a href="'+l[1]+'" hreflang="'+(l[0]==='ms'?'ms-MY':l[0])+'" lang="'+(l[0]==='ms'?'ms-MY':l[0])+'" onclick="try{localStorage.setItem(\'tts-lang\',\''+l[0]+'\')}catch(_){}"'+(l[0]===lang?' aria-current="true"':'')+'><span>'+l[2]+'</span>'+(l[0]===lang?'<span aria-hidden="true">\u2713</span>':'')+'</a>').join('')+'</nav></details>';
@@ -3159,14 +3159,22 @@ function renderHomeLang(path,p){
   const lang=p.lang, dict=zxHomeI18n[lang]||{};
   const rtl=(lang==='ur'||lang==='ar'||lang==='ps');
   let html=fs.readFileSync(require('path').join(__dirname,'index.html'),'utf8');
-  html=html.replace('<html lang="en">','<html lang="'+lang+'" dir="'+(rtl?'rtl':'ltr')+'">');
+  html=html.replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" dir="'+(rtl?'rtl':'ltr')+'">');
   html=html.replace(/<title>[^<]*<\/title>/,'<title>'+seoEsc(p.title)+'</title>');
   html=html.replace(/(<meta name="description" content=")[^"]*(")/,'$1'+seoEsc(p.desc)+'$2');
   html=html.replace('<link rel="canonical" href="https://zeprox.cyou/" />',
     '<link rel="canonical" href="https://zeprox.cyou'+path+'" />'+(p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):''));
+  // Localized social previews must match the localized canonical page.
+  const localizedMeta = {'og:title':p.title,'og:description':p.desc,'og:url':'https://zeprox.cyou'+path,'twitter:title':p.title,'twitter:description':p.desc};
+  html=html.replace(/<meta\b[^>]*>/gi,tag=>{
+    const key=(tag.match(/(?:property|name)="([^"]+)"/i)||[])[1];
+    return Object.prototype.hasOwnProperty.call(localizedMeta,key)
+      ? tag.replace(/content="[^"]*"/i,()=> 'content="'+seoEsc(localizedMeta[key])+'"') : tag;
+  });
   // translate exact text nodes in homeView only (scripts/other views keep
   // their own localization); longest keys first, emoji prefixes preserved
   const start=html.indexOf('<main id="homeView">'), end=html.indexOf('<main id="setupView"');
+  if(start<0||end<=start) return seoPage(path,p);
   let home=html.slice(start,end);
   const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
   for(const k of keys){
