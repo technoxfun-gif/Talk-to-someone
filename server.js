@@ -3437,10 +3437,10 @@ function seoPage(path,p){
   const rel=p.rel.map(r=>'<li><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></li>').join('');
   const hubKey={'/tools/':'Tools','/games/':'Games','/learn/':'Learn','/assistants/':'Assistants','/communities/':'Communities'}[path]||null;
   const intro=p.intro.map((t,i)=>{const k=hubKey?('hubIntro'+hubKey+(i?'2':'')):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<p'+tag+'>'+bdi(t)+'</p>'}).join('');
-  const how=p.how&&p.how.length?'<h2 data-zx-i18n="howItWorks">'+seoEsc(zxI18n.t(lang,'howItWorks'))+'</h2><ol>'+p.how.map(t=>'<li>'+bdi(t)+'</li>').join('')+'</ol>':'';
-  const fp=(p.fp||[]).map(t=>'<p>'+bdi(t)+'</p>').join('');
+  const how=p.how&&p.how.length?'<h2 data-zx-i18n="howItWorks">'+seoEsc(zxI18n.t(lang,'howItWorks'))+'</h2><ol>'+p.how.map((t,i)=>{const k=hubKey?('hubHow'+hubKey+(i+1)):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<li'+tag+'>'+bdi(t)+'</li>'}).join('')+'</ol>':'';
+  const fp=(p.fp||[]).map((t,i)=>{const k=hubKey&&!i?('hubFp'+hubKey):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<p'+tag+'>'+bdi(t)+'</p>'}).join('');
   const table=p.table?'<div style="overflow-x:auto"><table><thead><tr>'+p.table.head.map(h=>'<th>'+seoEsc(h)+'</th>').join('')+'</tr></thead><tbody>'+p.table.rows.map(r=>'<tr>'+r.map(c=>'<td>'+seoEsc(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
-  const faq=p.faq&&p.faq.length?'<h2 data-zx-i18n="faq">'+seoEsc(zxI18n.t(lang,'faq'))+'</h2>'+p.faq.map(q=>'<h3>'+bdi(q[0])+'</h3><p>'+bdi(q[1])+'</p>').join(''):'';
+  const faq=p.faq&&p.faq.length?'<h2 data-zx-i18n="faq">'+seoEsc(zxI18n.t(lang,'faq'))+'</h2>'+p.faq.map((q,i)=>{const kq=hubKey?('hubFaq'+hubKey+'Q'+(i+1)):null;const ka=hubKey?('hubFaq'+hubKey+'A'+(i+1)):null;const tq=(kq&&zxI18n.STR.en[kq])?' data-zx-i18n="'+kq+'"':'';const ta=(ka&&zxI18n.STR.en[ka])?' data-zx-i18n="'+ka+'"':'';return '<h3'+tq+'>'+bdi(q[0])+'</h3><p'+ta+'>'+bdi(q[1])+'</p>'}).join(''):'';
   const crumbs=[{"@type":"ListItem","position":1,"name":"Home","item":"https://zeprox.cyou/"}];
   if(path.startsWith('/blog/')&&path!=='/blog/')crumbs.push({"@type":"ListItem","position":2,"name":"Blog","item":"https://zeprox.cyou/blog/"});
   crumbs.push({"@type":"ListItem","position":crumbs.length+1,"name":p.crumb,"item":url});

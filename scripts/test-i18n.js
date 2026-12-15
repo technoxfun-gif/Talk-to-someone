@@ -92,6 +92,9 @@ check('persistence engine in dictionary file',
 check('hub section/batch headings wired', ['hubFh','hubBatchTools','hubBatchGames','hubBatchAssistants','hubBatchCommunities','hubBatchLearn','hubHonestLabelCard','hubTopicDirectory','hubOneUniverse'].every(k => server.includes(k)));
 check('assistants breadcrumb localized (no exclusion)', !server.includes("hubKey!=='Assistants'") && i18n.STR.hi.assistants !== i18n.STR.en.assistants);
 check('residual hub headings + footer adults tagged', ['hubFindPeople','hubLearnCoding','hubLearnPhrasebook','hubLearnMore','hubLearnSmallDaily'].every(k => server.includes('data-zx-i18n="'+k+'"') && i18n.STR.hi[k] !== i18n.STR.en[k]) && server.includes('<p data-zx-i18n="adultsOnly">'));
+check('hub how/fp/faq tagged + translated top-10', ['Tools','Games','Learn','Assistants','Communities'].every(h =>
+  ['hubHow'+h+'1','hubFp'+h,'hubFaq'+h+'Q1','hubFaq'+h+'A3'].every(k => i18n.STR.hi[k] && i18n.STR.hi[k] !== i18n.STR.en[k])) &&
+  server.includes("'hubHow'+hubKey") && server.includes("'hubFp'+hubKey") && server.includes("'hubFaq'+hubKey"));
 check('hero adults-only note tagged', (server.match(/zx-hero-note" data-zx-i18n="adultsOnly/g) || []).length === 3);
 console.log(failures ? ('\n' + failures + ' FAILURE(S)') : '\nALL PASS');
 process.exit(failures ? 1 : 0);
