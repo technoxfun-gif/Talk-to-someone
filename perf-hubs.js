@@ -468,7 +468,7 @@ function hubExtra(key, state) {
   const total = state.items.length;
   const firstTo = boundaries(state, PAGE_SIZE)[1];
   const options = state.categories
-    .map((c) => '<option value="' + esc(c.name) + '">' + esc(c.name) + ' (' + c.count + ')</option>').join('');
+    .map((c) => '<option value="' + esc(c.name) + '" data-zx-i18n-cat="' + esc(c.name) + '" data-zx-i18n-count="' + c.count + '">' + esc(c.name) + ' (' + c.count + ')</option>').join('');
   return state.cardStyle
     + '<style>.zx-hub{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}'
     + '.zx-hub input,.zx-hub select{flex:1 1 220px;box-sizing:border-box;padding:12px 14px;border-radius:999px;'

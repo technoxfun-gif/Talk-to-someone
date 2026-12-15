@@ -334,7 +334,7 @@ if(hash&&!document.getElementById(hash)){
 
 function hubExtra() {
   const options = state.categories
-    .map((c) => '<option value="' + c.name + '">' + c.name + ' (' + c.count + ')</option>').join('');
+    .map((c) => '<option value="' + c.name + '" data-zx-i18n-cat="' + c.name + '" data-zx-i18n-count="' + c.count + '">' + c.name + ' (' + c.count + ')</option>').join('');
   return '<style>.zx-perf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}'
     + '.zx-perf input,.zx-perf select{flex:1 1 220px;box-sizing:border-box;padding:12px 14px;border-radius:999px;'
     + 'border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:inherit;font-size:16px}'
