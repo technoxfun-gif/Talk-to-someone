@@ -442,6 +442,9 @@ function fetchPage(p,replace){
  }).finally(function(){loading=false;btn.disabled=false;btn.textContent=window.ZXI18N?tt('hubLoadMore'):'Load more'});
 }
 btn.onclick=function(){fetchPage(page+1,false)};
+// zx-i18n.js loads with defer, after this inline script: re-localize the
+// dynamic status/button once the dictionary is ready (DOMContentLoaded).
+document.addEventListener('DOMContentLoaded',function(){if(total>0)setStatus();if(!loading&&window.ZXI18N)btn.textContent=tt('hubLoadMore')});
 function search(){page=1;fetchPage(1,true)}
 qIn.oninput=function(){clearTimeout(timer);timer=setTimeout(search,250)};
 catIn.onchange=search;
@@ -473,7 +476,7 @@ function hubExtra(key, state) {
     + '.zx-hub select option{color:#14121D}</style>'
     + '<p data-zx-i18n="' + cfg.noteKey + '" data-zx-i18n-count="' + total + '" data-zx-i18n-total="' + (total + 12) + '">' + esc(cfg.note(total)) + '</p>'
     + '<div class="zx-hub" role="search">'
-    + '<input type="search" id="zxHubQ" placeholder="' + esc(cfg.searchPlaceholder(total)) + '" data-zx-i18n-placeholder="' + cfg.searchKey + '" data-zx-i18n-count="' + total + '" aria-label="Search ' + esc(cfg.noun) + '">'
+    + '<input type="search" id="zxHubQ" placeholder="' + esc(cfg.searchPlaceholder(total)) + '" data-zx-i18n-placeholder="' + cfg.searchKey + '" data-zx-i18n-count="' + total + '" data-zx-i18n-aria="search" aria-label="Search ' + esc(cfg.noun) + '">'
     + '<select id="zxHubCat" data-zx-i18n-aria="hubCategory" aria-label="Category"><option value="" data-zx-i18n="hubAllCategories">All categories</option>' + options + '</select>'
     + '</div>'
     + '<p id="zxHubStatus" aria-live="polite">Showing ' + firstTo + ' of ' + total + ' ' + esc(cfg.noun) + '.</p>'

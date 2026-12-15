@@ -310,6 +310,9 @@ function fetchPage(p,replace){
  }).finally(function(){loading=false;btn.disabled=false;btn.textContent=window.ZXI18N?tt('hubLoadMore'):'Load more'});
 }
 btn.onclick=function(){fetchPage(page+1,false)};
+// zx-i18n.js loads with defer, after this inline script: re-localize the
+// dynamic status/button once the dictionary is ready (DOMContentLoaded).
+document.addEventListener('DOMContentLoaded',function(){if(total>0)setStatus();if(!loading&&window.ZXI18N)btn.textContent=tt('hubLoadMore')});
 function search(){page=1;fetchPage(1,true)}
 qIn.oninput=function(){clearTimeout(timer);timer=setTimeout(search,250)};
 catIn.onchange=search;
@@ -336,8 +339,9 @@ function hubExtra() {
     + '.zx-perf input,.zx-perf select{flex:1 1 220px;box-sizing:border-box;padding:12px 14px;border-radius:999px;'
     + 'border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:inherit;font-size:16px}'
     + '.zx-perf select option{color:#14121D}</style>'
+    + '<p data-zx-i18n="hubNoteTools" data-zx-i18n-count="' + state.cards.length + '">Cards load in batches; search covers all ' + state.cards.length + ' tool cards. Tool names and tool content are in English for now.</p>'
     + '<div class="zx-perf" role="search">'
-    + '<input type="search" id="zxPerfQ" placeholder="Search ' + state.cards.length + ' tools…" data-zx-i18n-placeholder="hubSearchTools" data-zx-i18n-count="' + state.cards.length + '" aria-label="Search tools">'
+    + '<input type="search" id="zxPerfQ" placeholder="Search ' + state.cards.length + ' tools…" data-zx-i18n-placeholder="hubSearchTools" data-zx-i18n-count="' + state.cards.length + '" data-zx-i18n-aria="search" aria-label="Search tools">'
     + '<select id="zxPerfCat" data-zx-i18n-aria="hubCategory" aria-label="Category"><option value="" data-zx-i18n="hubAllCategories">All categories</option>' + options + '</select>'
     + '</div>'
     + '<p id="zxPerfStatus" aria-live="polite">Showing ' + PAGE_SIZE + ' of ' + state.cards.length + ' tools.</p>'
