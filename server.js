@@ -3856,7 +3856,7 @@ const server = http.createServer((req, res) => {
   }
   if (isRead && urlPath === '/robots.txt') {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
-    res.end('User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nSitemap: https://zeprox.cyou/sitemap.xml\n');
+    res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /health\nDisallow: /admin\nDisallow: /socket.io/\n\nSitemap: https://zeprox.cyou/sitemap.xml\n');
     return;
   }
   if (isRead && urlPath === '/sitemap.xml') {

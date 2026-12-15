@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /health
+Disallow: /admin
+Disallow: /socket.io/
 
 Sitemap: https://zeprox.cyou/sitemap.xml

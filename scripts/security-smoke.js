@@ -78,6 +78,14 @@ async function main() {
       assert.ok(res.status < 500, `${p}: status ${res.status}`);
       assertSecHeaders(res, p);
     }
+    // robots.txt: approved version only (Shivam rule — changes need his approval).
+    const robots = await rawRequest({ path: '/robots.txt' });
+    assert.strictEqual(robots.status, 200, 'robots status');
+    for (const line of ['User-agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /health',
+      'Disallow: /admin', 'Disallow: /socket.io/', 'Sitemap: https://zeprox.cyou/sitemap.xml']) {
+      assert.ok(robots.body.includes(line), `robots missing: ${line}`);
+    }
+
     const sw = await rawRequest({ path: '/sw.js' });
     assertSecHeaders(sw, '/sw.js', { csp: false }); // documented CSP exception
 
