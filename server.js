@@ -3473,8 +3473,10 @@ function seoPage(path,p){
       .replace('<h2>🆕 More learning activities</h2>','<h2 data-zx-i18n="hubLearnMore">🆕 More learning activities</h2>')
       .replace('<h2>Small daily practice, many subjects</h2>','<h2 data-zx-i18n="hubLearnSmallDaily">Small daily practice, many subjects</h2>');
   }
+  const docTitleKey=hubKey?('hubTitle'+hubKey):null;
+  const docDescKey=hubKey?('hubDesc'+hubKey):null;
   return '<!doctype html><html lang="'+lang+'"'+(rtl?' dir="rtl"':' dir="ltr"')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-  +'<title>'+bidiMeta(p.title)+'</title><meta name="description" content="'+bidiMeta(p.desc)+'">'
+  +'<title'+(docTitleKey?' data-zx-doc-title="'+docTitleKey+'"':'')+'>'+bidiMeta(p.title)+'</title><meta name="description"'+(docDescKey?' data-zx-doc-desc="'+docDescKey+'"':'')+' content="'+bidiMeta(p.desc)+'">'
   +'<meta name="robots" content="'+seoEligibility.robotsFor(path)+'"><link rel="canonical" href="'+url+'">'+altLinks+'<meta name="theme-color" content="#14121D"><script src="/zx-i18n.js" defer></script><script src="/zx-consent.js" defer></script><link rel="stylesheet" href="/zx-design.css?v=zxold4"><script src="/zx-design.js?v=zxdrop1" defer></script>'
   +'<meta property="og:type" content="'+(p.blog?'article':'website')+'"><meta property="og:locale" content="'+locale+'">'+ogAlt+'<meta property="og:title" content="'+seoEsc(p.title)+'"><meta property="og:description" content="'+seoEsc(p.desc)+'"><meta property="og:url" content="'+url+'"><meta property="og:site_name" content="ZEProX"><meta property="og:image" content="https://zeprox.cyou/og-image.png"><meta property="og:image:alt" content="ZEProX free anonymous chat"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
   +'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://zeprox.cyou/og-image.png"><meta name="twitter:title" content="'+seoEsc(p.title)+'"><meta name="twitter:description" content="'+seoEsc(p.desc)+'">'

@@ -98,6 +98,11 @@ check('hub how/fp/faq tagged + translated top-10', ['Tools','Games','Learn','Ass
 check('hub related labels tagged + translated top-10', ['aiHub','safetyCenter','relRandomChat','relGroupChat'].every(k =>
   i18n.STR.en[k] && i18n.TOP10.every(l => i18n.STR[l][k] && i18n.STR[l][k] !== i18n.STR.en[k])) &&
   server.includes('REL_I18N') && server.includes("safety:'safetyCenter'"));
+check('hub doc title/desc tagged + translated top-10', ['Tools','Games','Learn','Assistants','Communities'].every(h =>
+  ['hubTitle'+h,'hubDesc'+h].every(k => i18n.STR.en[k] && i18n.TOP10.every(l => i18n.STR[l][k] && i18n.STR[l][k] !== i18n.STR.en[k])) &&
+  i18n.STR.ur['hubDesc'+h].includes('18+') === i18n.STR.en['hubDesc'+h].includes('18+')) &&
+  server.includes('data-zx-doc-title') && server.includes('data-zx-doc-desc') &&
+  fs.readFileSync(path.join(root, 'zx-i18n.js'), 'utf8').includes('document.title = v'));
 check('hero adults-only note tagged', (server.match(/zx-hero-note" data-zx-i18n="adultsOnly/g) || []).length === 3);
 console.log(failures ? ('\n' + failures + ' FAILURE(S)') : '\nALL PASS');
 process.exit(failures ? 1 : 0);
