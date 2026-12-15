@@ -6,7 +6,9 @@
  * server.js for SEO-template chrome, so both render the same strings.
  *
  * Scope honesty: this covers core chrome/system/safety strings only.
- * Tools, games, learn and AI module content, related-page labels and most in-chat feature strings remain English;
+ * Hub chrome (search/status/notes/load-more on tools/games/learn/assistants/communities)
+ * is translated for the top 10; card names and module body content, related-page labels
+ * and most in-chat feature strings remain English (notes say so in each language);
  * footer/nav/settings/error chrome is translated for the top 10 — see
  * infinity3-localization-matrix-wave3.md in the goal files.
  * Missing language/key falls back to English; never renders a raw key.
@@ -110,7 +112,29 @@
       errVoiceUnsupported: "Voice messages are not supported in this browser.",
       errVideoUnsupported: "Video is not supported in this browser.",
       pageNotFound: "Page not found",
-      pageNotFoundBody: "This page does not exist. Start a free anonymous chat, or explore tools, games and learning instead."
+      pageNotFoundBody: "This page does not exist. Start a free anonymous chat, or explore tools, games and learning instead.",
+      hubAllCategories: "All categories",
+      hubCategory: "Category",
+      hubLoadMore: "Load more",
+      hubLoading: "Loading…",
+      hubShowing: "Showing {shown} of {total} {noun}.",
+      hubShowingMatching: "Showing {shown} of {total} {noun} matching your search.",
+      hubLoadError: "Could not load more.",
+      hubOpenFull: "Open the full page",
+      hubSearchTools: "Search {count} tools…",
+      hubSearchGames: "Search {count} game cards…",
+      hubSearchLearn: "Search {count} learning activities…",
+      hubSearchTemplates: "Search {count} message templates…",
+      hubSearchTopics: "Search {count} topic pages…",
+      hubNoteGames: "Honest count: {count} game cards below plus 12 section games (geography/emoji/flag quizzes, Connect Four, chess, checkers, word scramble, trivia, drawing, memory match, Sudoku and 2048) = {total} games. Cards load in batches; search covers all {count} cards. Card names and game content are in English for now.",
+      hubNoteLearn: "{count} practice activities (flashcards, quizzes and drills) load in batches; search and categories cover all of them. Activity content is in English for now.",
+      hubNoteTemplates: "Honest label: these {count} helpers are rule-based message templates that run on your device — not AI models and not an LLM. Edit the output before using it. Templates load in batches; search covers all of them. Template content is in English for now.",
+      hubNoteTopics: "Honest label: these are topic pages, not active communities — a page existing does not mean people are active in it right now. This directory lists all {count} topic pages. Pages load in batches; search covers all {count}. Topic names are in English for now.",
+      hubNounTools: "tools",
+      hubNounGames: "game cards",
+      hubNounLearn: "learning activities",
+      hubNounTemplates: "message templates",
+      hubNounTopics: "listed topic pages"
     },
     hi: {
       startChatting: 'चैट शुरू करें', inbox: 'इनबॉक्स',
@@ -200,7 +224,29 @@
       errVoiceUnsupported: "इस ब्राउज़र में वॉइस संदेश समर्थित नहीं हैं।",
       errVideoUnsupported: "इस ब्राउज़र में वीडियो समर्थित नहीं है।",
       pageNotFound: "पेज नहीं मिला",
-      pageNotFoundBody: "यह पेज मौजूद नहीं है। मुफ़्त गुमनाम चैट शुरू करें, या टूल्स, गेम्स और सीखना देखें।"
+      pageNotFoundBody: "यह पेज मौजूद नहीं है। मुफ़्त गुमनाम चैट शुरू करें, या टूल्स, गेम्स और सीखना देखें।",
+      hubAllCategories: "सभी श्रेणियाँ",
+      hubCategory: "श्रेणी",
+      hubLoadMore: "और दिखाएँ",
+      hubLoading: "लोड हो रहा है…",
+      hubShowing: "{total} में से {shown} {noun} दिख रहे हैं।",
+      hubShowingMatching: "आपकी खोज से मेल खाते {total} में से {shown} {noun} दिख रहे हैं।",
+      hubLoadError: "और लोड नहीं हो सका।",
+      hubOpenFull: "पूरा पेज खोलें",
+      hubSearchTools: "{count} टूल खोजें…",
+      hubSearchGames: "{count} गेम कार्ड खोजें…",
+      hubSearchLearn: "{count} सीखने की गतिविधियाँ खोजें…",
+      hubSearchTemplates: "{count} संदेश टेम्पलेट खोजें…",
+      hubSearchTopics: "{count} विषय पेज खोजें…",
+      hubNoteGames: "सच्ची गिनती: नीचे {count} गेम कार्ड और 12 सेक्शन गेम (भूगोल/इमोजी/झंडा क्विज़, कनेक्ट फोर, शतरंज, चेकर्स, शब्द उलझन, ट्रिविया, ड्राइंग, मेमोरी मैच, सुडोकू और 2048) = {total} गेम। कार्ड बैच में लोड होते हैं; खोज सभी {count} कार्डों में होती है। कार्ड के नाम और गेम सामग्री अभी अंग्रेज़ी में है।",
+      hubNoteLearn: "{count} अभ्यास गतिविधियाँ (फ़्लैशकार्ड, क्विज़ और ड्रिल) बैच में लोड होती हैं; खोज और श्रेणियाँ सभी को कवर करती हैं। गतिविधि सामग्री अभी अंग्रेज़ी में है।",
+      hubNoteTemplates: "सच्चा लेबल: ये {count} सहायक नियम-आधारित संदेश टेम्पलेट हैं जो आपके डिवाइस पर चलते हैं — AI मॉडल या LLM नहीं। उपयोग से पहले आउटपुट बदलें। टेम्पलेट बैच में लोड होते हैं; खोज सभी में होती है। टेम्पलेट सामग्री अभी अंग्रेज़ी में है।",
+      hubNoteTopics: "सच्चा लेबल: ये विषय पेज हैं, सक्रिय समुदाय नहीं — पेज होने का मतलब नहीं कि अभी लोग इसमें सक्रिय हैं। इस डायरेक्टरी में सभी {count} विषय पेज हैं। पेज बैच में लोड होते हैं; खोज सभी {count} में होती है। विषय नाम अभी अंग्रेज़ी में हैं।",
+      hubNounTools: "टूल",
+      hubNounGames: "गेम कार्ड",
+      hubNounLearn: "सीखने की गतिविधियाँ",
+      hubNounTemplates: "संदेश टेम्पलेट",
+      hubNounTopics: "सूचीबद्ध विषय पेज"
     },
     ur: {
       startChatting: 'چیٹ شروع کریں', inbox: 'ان باکس',
@@ -290,7 +336,29 @@
       errVoiceUnsupported: "اس براؤزر میں وائس پیغامات معاون نہیں ہیں۔",
       errVideoUnsupported: "اس براؤزر میں ویڈیو معاون نہیں ہے۔",
       pageNotFound: "صفحہ نہیں ملا",
-      pageNotFoundBody: "یہ صفحہ موجود نہیں ہے۔ مفت گمنام چیٹ شروع کریں، یا ٹولز، گیمز اور سیکھنا دیکھیں۔"
+      pageNotFoundBody: "یہ صفحہ موجود نہیں ہے۔ مفت گمنام چیٹ شروع کریں، یا ٹولز، گیمز اور سیکھنا دیکھیں۔",
+      hubAllCategories: "تمام زمرے",
+      hubCategory: "زمرہ",
+      hubLoadMore: "مزید دکھائیں",
+      hubLoading: "لوڈ ہو رہا ہے…",
+      hubShowing: "{total} میں سے {shown} {noun} دکھائے جا رہے ہیں۔",
+      hubShowingMatching: "آپ کی تلاش سے ملتے {total} میں سے {shown} {noun} دکھائے جا رہے ہیں۔",
+      hubLoadError: "مزید لوڈ نہیں ہو سکا۔",
+      hubOpenFull: "پورا صفحہ کھولیں",
+      hubSearchTools: "{count} ٹولز تلاش کریں…",
+      hubSearchGames: "{count} گیم کارڈ تلاش کریں…",
+      hubSearchLearn: "{count} سیکھنے کی سرگرمیاں تلاش کریں…",
+      hubSearchTemplates: "{count} پیغام ٹیمپلیٹ تلاش کریں…",
+      hubSearchTopics: "{count} موضوع صفحات تلاش کریں…",
+      hubNoteGames: "ایماندارانہ گنتی: نیچے {count} گیم کارڈ اور 12 سیکشن گیمز (جغرافیہ/ایموجی/پرچم کوئز، کنیکٹ فور، شطرنج، چیکرز، لفظ الجھن، ٹریویا، ڈرائنگ، میموری میچ، سوڈوکو اور 2048) = {total} گیمز۔ کارڈ بیچ میں لوڈ ہوتے ہیں؛ تلاش تمام {count} کارڈز میں ہوتی ہے۔ کارڈ نام اور گیم مواد فی الحال انگریزی میں ہے۔",
+      hubNoteLearn: "{count} مشق سرگرمیاں (فلیش کارڈ، کوئز اور ڈرل) بیچ میں لوڈ ہوتی ہیں؛ تلاش اور زمرے سب کو شامل کرتے ہیں۔ سرگرمی مواد فی الحال انگریزی میں ہے۔",
+      hubNoteTemplates: "ایماندارانہ لیبل: یہ {count} مددگار اصول پر مبنی پیغام ٹیمپلیٹ ہیں جو آپ کے آلے پر چلتے ہیں — AI ماڈل یا LLM نہیں۔ استعمال سے پہلے نتیجہ بدلیں۔ ٹیمپلیٹ بیچ میں لوڈ ہوتے ہیں؛ تلاش سب میں ہوتی ہے۔ ٹیمپلیٹ مواد فی الحال انگریزی میں ہے۔",
+      hubNoteTopics: "ایماندارانہ لیبل: یہ موضوع صفحات ہیں، فعال کمیونٹیز نہیں — صفحہ ہونے کا مطلب نہیں کہ ابھی لوگ اس میں فعال ہیں۔ اس ڈائریکٹری میں تمام {count} موضوع صفحات ہیں۔ صفحات بیچ میں لوڈ ہوتے ہیں؛ تلاش تمام {count} میں ہوتی ہے۔ موضوع نام فی الحال انگریزی میں ہیں۔",
+      hubNounTools: "ٹولز",
+      hubNounGames: "گیم کارڈ",
+      hubNounLearn: "سیکھنے کی سرگرمیاں",
+      hubNounTemplates: "پیغام ٹیمپلیٹ",
+      hubNounTopics: "درج موضوع صفحات"
     },
     ar: {
       startChatting: 'ابدأ الدردشة', inbox: 'البريد الوارد',
@@ -380,7 +448,29 @@
       errVoiceUnsupported: "الرسائل الصوتية غير مدعومة في هذا المتصفح.",
       errVideoUnsupported: "الفيديو غير مدعوم في هذا المتصفح.",
       pageNotFound: "الصفحة غير موجودة",
-      pageNotFoundBody: "هذه الصفحة غير موجودة. ابدأ دردشة مجهولة مجانية، أو استكشف الأدوات والألعاب والتعلّم."
+      pageNotFoundBody: "هذه الصفحة غير موجودة. ابدأ دردشة مجهولة مجانية، أو استكشف الأدوات والألعاب والتعلّم.",
+      hubAllCategories: "كل الفئات",
+      hubCategory: "الفئة",
+      hubLoadMore: "عرض المزيد",
+      hubLoading: "جارٍ التحميل…",
+      hubShowing: "عرض {shown} من {total} {noun}.",
+      hubShowingMatching: "عرض {shown} من {total} {noun} مطابقة لبحثك.",
+      hubLoadError: "تعذّر تحميل المزيد.",
+      hubOpenFull: "فتح الصفحة كاملة",
+      hubSearchTools: "ابحث في {count} أداة…",
+      hubSearchGames: "ابحث في {count} بطاقة لعبة…",
+      hubSearchLearn: "ابحث في {count} نشاط تعلّم…",
+      hubSearchTemplates: "ابحث في {count} قالب رسالة…",
+      hubSearchTopics: "ابحث في {count} صفحة موضوع…",
+      hubNoteGames: "عدد صادق: {count} بطاقة لعبة أدناه إضافة إلى 12 لعبة قسم (اختبارات جغرافيا/رموز/أعلام، كونيكت فور، شطرنج، داما، خلط كلمات، معلومات، رسم، مطابقة ذاكرة، سودوكو و2048) = {total} لعبة. تُحمَّل البطاقات على دفعات؛ البحث يشمل كل البطاقات {count}. أسماء البطاقات ومحتوى الألعاب بالإنجليزية حاليًا.",
+      hubNoteLearn: "{count} نشاط تدريب (بطاقات تعليمية واختبارات وتمارين) تُحمَّل على دفعات؛ البحث والفئات تشملها كلها. محتوى الأنشطة بالإنجليزية حاليًا.",
+      hubNoteTemplates: "وصف صادق: هذه المساعدات {count} قوالب رسائل قائمة على قواعد تعمل على جهازك — ليست نماذج ذكاء اصطناعي ولا LLM. عدّل الناتج قبل استخدامه. تُحمَّل القوالب على دفعات؛ البحث يشملها كلها. محتوى القوالب بالإنجليزية حاليًا.",
+      hubNoteTopics: "وصف صادق: هذه صفحات موضوعات، وليست مجتمعات نشطة — وجود الصفحة لا يعني أن الناس نشطون فيها الآن. يسرد هذا الدليل كل صفحات الموضوعات {count}. تُحمَّل الصفحات على دفعات؛ البحث يشمل كل {count}. أسماء الموضوعات بالإنجليزية حاليًا.",
+      hubNounTools: "أداة",
+      hubNounGames: "بطاقة لعبة",
+      hubNounLearn: "نشاط تعلّم",
+      hubNounTemplates: "قالب رسالة",
+      hubNounTopics: "صفحة موضوع مدرجة"
     },
     es: {
       startChatting: 'Empezar a chatear', inbox: 'Bandeja de entrada',
@@ -470,7 +560,29 @@
       errVoiceUnsupported: "Los mensajes de voz no son compatibles con este navegador.",
       errVideoUnsupported: "El vídeo no es compatible con este navegador.",
       pageNotFound: "Página no encontrada",
-      pageNotFoundBody: "Esta página no existe. Inicia un chat anónimo gratuito o explora herramientas, juegos y aprendizaje."
+      pageNotFoundBody: "Esta página no existe. Inicia un chat anónimo gratuito o explora herramientas, juegos y aprendizaje.",
+      hubAllCategories: "Todas las categorías",
+      hubCategory: "Categoría",
+      hubLoadMore: "Cargar más",
+      hubLoading: "Cargando…",
+      hubShowing: "Mostrando {shown} de {total} {noun}.",
+      hubShowingMatching: "Mostrando {shown} de {total} {noun} que coinciden con tu búsqueda.",
+      hubLoadError: "No se pudo cargar más.",
+      hubOpenFull: "Abrir la página completa",
+      hubSearchTools: "Buscar en {count} herramientas…",
+      hubSearchGames: "Buscar en {count} tarjetas de juegos…",
+      hubSearchLearn: "Buscar en {count} actividades de aprendizaje…",
+      hubSearchTemplates: "Buscar en {count} plantillas de mensajes…",
+      hubSearchTopics: "Buscar en {count} páginas de temas…",
+      hubNoteGames: "Conteo honesto: {count} tarjetas de juegos abajo más 12 juegos de sección (cuestionarios de geografía/emoji/banderas, Conecta 4, ajedrez, damas, palabras revueltas, trivia, dibujo, memoria, Sudoku y 2048) = {total} juegos. Las tarjetas cargan por lotes; la búsqueda cubre las {count} tarjetas. Los nombres y el contenido están en inglés por ahora.",
+      hubNoteLearn: "{count} actividades de práctica (tarjetas, cuestionarios y ejercicios) cargan por lotes; la búsqueda y las categorías las cubren todas. El contenido está en inglés por ahora.",
+      hubNoteTemplates: "Etiqueta honesta: estos {count} ayudantes son plantillas de mensajes basadas en reglas que funcionan en tu dispositivo, no modelos de IA ni un LLM. Edita el resultado antes de usarlo. Las plantillas cargan por lotes; la búsqueda las cubre todas. El contenido está en inglés por ahora.",
+      hubNoteTopics: "Etiqueta honesta: son páginas de temas, no comunidades activas; que exista una página no significa que haya gente activa ahora. Este directorio lista las {count} páginas de temas. Las páginas cargan por lotes; la búsqueda cubre las {count}. Los nombres están en inglés por ahora.",
+      hubNounTools: "herramientas",
+      hubNounGames: "tarjetas de juegos",
+      hubNounLearn: "actividades de aprendizaje",
+      hubNounTemplates: "plantillas de mensajes",
+      hubNounTopics: "páginas de temas listadas"
     },
     pt: {
       startChatting: 'Começar a conversar', inbox: 'Caixa de entrada',
@@ -560,7 +672,29 @@
       errVoiceUnsupported: "Mensagens de voz não são suportadas neste navegador.",
       errVideoUnsupported: "Vídeo não é suportado neste navegador.",
       pageNotFound: "Página não encontrada",
-      pageNotFoundBody: "Esta página não existe. Inicie um chat anônimo gratuito ou explore ferramentas, jogos e aprendizado."
+      pageNotFoundBody: "Esta página não existe. Inicie um chat anônimo gratuito ou explore ferramentas, jogos e aprendizado.",
+      hubAllCategories: "Todas as categorias",
+      hubCategory: "Categoria",
+      hubLoadMore: "Carregar mais",
+      hubLoading: "Carregando…",
+      hubShowing: "Mostrando {shown} de {total} {noun}.",
+      hubShowingMatching: "Mostrando {shown} de {total} {noun} correspondentes à sua busca.",
+      hubLoadError: "Não foi possível carregar mais.",
+      hubOpenFull: "Abrir a página completa",
+      hubSearchTools: "Pesquisar em {count} ferramentas…",
+      hubSearchGames: "Pesquisar em {count} cartões de jogos…",
+      hubSearchLearn: "Pesquisar em {count} atividades de aprendizagem…",
+      hubSearchTemplates: "Pesquisar em {count} modelos de mensagem…",
+      hubSearchTopics: "Pesquisar em {count} páginas de temas…",
+      hubNoteGames: "Contagem honesta: {count} cartões de jogos abaixo mais 12 jogos de seção (quizzes de geografia/emoji/bandeiras, Lig 4, xadrez, damas, palavras embaralhadas, trivia, desenho, memória, Sudoku e 2048) = {total} jogos. Os cartões carregam em lotes; a pesquisa cobre todos os {count} cartões. Nomes e conteúdo estão em inglês por enquanto.",
+      hubNoteLearn: "{count} atividades de prática (flashcards, quizzes e exercícios) carregam em lotes; pesquisa e categorias cobrem todas. O conteúdo está em inglês por enquanto.",
+      hubNoteTemplates: "Rótulo honesto: estes {count} ajudantes são modelos de mensagem baseados em regras que rodam no seu aparelho — não são modelos de IA nem um LLM. Edite o resultado antes de usar. Os modelos carregam em lotes; a pesquisa cobre todos. O conteúdo está em inglês por enquanto.",
+      hubNoteTopics: "Rótulo honesto: são páginas de temas, não comunidades ativas — uma página existir não significa que pessoas estejam ativas nela agora. Este diretório lista todas as {count} páginas de temas. As páginas carregam em lotes; a pesquisa cobre todas as {count}. Os nomes estão em inglês por enquanto.",
+      hubNounTools: "ferramentas",
+      hubNounGames: "cartões de jogos",
+      hubNounLearn: "atividades de aprendizagem",
+      hubNounTemplates: "modelos de mensagem",
+      hubNounTopics: "páginas de temas listadas"
     },
     id: {
       startChatting: 'Mulai Mengobrol', inbox: 'Kotak Masuk',
@@ -650,7 +784,29 @@
       errVoiceUnsupported: "Pesan suara tidak didukung di browser ini.",
       errVideoUnsupported: "Video tidak didukung di browser ini.",
       pageNotFound: "Halaman tidak ditemukan",
-      pageNotFoundBody: "Halaman ini tidak ada. Mulai chat anonim gratis, atau jelajahi alat, permainan, dan pembelajaran."
+      pageNotFoundBody: "Halaman ini tidak ada. Mulai chat anonim gratis, atau jelajahi alat, permainan, dan pembelajaran.",
+      hubAllCategories: "Semua kategori",
+      hubCategory: "Kategori",
+      hubLoadMore: "Muat lagi",
+      hubLoading: "Memuat…",
+      hubShowing: "Menampilkan {shown} dari {total} {noun}.",
+      hubShowingMatching: "Menampilkan {shown} dari {total} {noun} yang cocok dengan pencarian Anda.",
+      hubLoadError: "Tidak dapat memuat lagi.",
+      hubOpenFull: "Buka halaman lengkap",
+      hubSearchTools: "Cari di {count} alat…",
+      hubSearchGames: "Cari di {count} kartu game…",
+      hubSearchLearn: "Cari di {count} aktivitas belajar…",
+      hubSearchTemplates: "Cari di {count} templat pesan…",
+      hubSearchTopics: "Cari di {count} halaman topik…",
+      hubNoteGames: "Hitungan jujur: {count} kartu game di bawah plus 12 game bagian (kuis geografi/emoji/bendera, Connect Four, catur, dam, acak kata, trivia, menggambar, memori, Sudoku, dan 2048) = {total} game. Kartu dimuat bertahap; pencarian mencakup semua {count} kartu. Nama kartu dan isi game sementara dalam bahasa Inggris.",
+      hubNoteLearn: "{count} aktivitas latihan (flashcard, kuis, dan latihan) dimuat bertahap; pencarian dan kategori mencakup semuanya. Isi aktivitas sementara dalam bahasa Inggris.",
+      hubNoteTemplates: "Label jujur: {count} pembantu ini adalah templat pesan berbasis aturan yang berjalan di perangkat Anda — bukan model AI dan bukan LLM. Sunting hasilnya sebelum dipakai. Templat dimuat bertahap; pencarian mencakup semuanya. Isi templat sementara dalam bahasa Inggris.",
+      hubNoteTopics: "Label jujur: ini halaman topik, bukan komunitas aktif — halaman ada bukan berarti orang sedang aktif di dalamnya. Direktori ini memuat semua {count} halaman topik. Halaman dimuat bertahap; pencarian mencakup semua {count}. Nama topik sementara dalam bahasa Inggris.",
+      hubNounTools: "alat",
+      hubNounGames: "kartu game",
+      hubNounLearn: "aktivitas belajar",
+      hubNounTemplates: "templat pesan",
+      hubNounTopics: "halaman topik terdaftar"
     },
     bn: {
       startChatting: 'চ্যাট শুরু করুন', inbox: 'ইনবক্স',
@@ -740,7 +896,29 @@
       errVoiceUnsupported: "এই ব্রাউজারে ভয়েস বার্তা সমর্থিত নয়।",
       errVideoUnsupported: "এই ব্রাউজারে ভিডিও সমর্থিত নয়।",
       pageNotFound: "পেজ পাওয়া যায়নি",
-      pageNotFoundBody: "এই পেজটি নেই। বিনামূল্যে বেনামী চ্যাট শুরু করুন, অথবা টুলস, গেমস ও শেখা দেখুন।"
+      pageNotFoundBody: "এই পেজটি নেই। বিনামূল্যে বেনামী চ্যাট শুরু করুন, অথবা টুলস, গেমস ও শেখা দেখুন।",
+      hubAllCategories: "সব বিভাগ",
+      hubCategory: "বিভাগ",
+      hubLoadMore: "আরও দেখান",
+      hubLoading: "লোড হচ্ছে…",
+      hubShowing: "{total}টির মধ্যে {shown}টি {noun} দেখানো হচ্ছে।",
+      hubShowingMatching: "আপনার অনুসন্ধানের সঙ্গে মেলা {total}টির মধ্যে {shown}টি {noun} দেখানো হচ্ছে।",
+      hubLoadError: "আরও লোড করা যায়নি।",
+      hubOpenFull: "পুরো পেজ খুলুন",
+      hubSearchTools: "{count}টি টুল খুঁজুন…",
+      hubSearchGames: "{count}টি গেম কার্ড খুঁজুন…",
+      hubSearchLearn: "{count}টি শেখার কার্যকলাপ খুঁজুন…",
+      hubSearchTemplates: "{count}টি বার্তা টেমপ্লেট খুঁজুন…",
+      hubSearchTopics: "{count}টি বিষয় পেজ খুঁজুন…",
+      hubNoteGames: "সৎ গণনা: নিচে {count}টি গেম কার্ড এবং 12টি সেকশন গেম (ভূগোল/ইমোজি/পতাকা কুইজ, কানেক্ট ফোর, দাবা, চেকার্স, শব্দ জট, ট্রিভিয়া, আঁকা, মেমোরি ম্যাচ, সুডোকু ও 2048) = {total}টি গেম। কার্ড ব্যাচে লোড হয়; অনুসন্ধান সব {count}টি কার্ডে হয়। কার্ডের নাম ও গেমের বিষয়বস্তু আপাতত ইংরেজিতে।",
+      hubNoteLearn: "{count}টি অনুশীলন কার্যকলাপ (ফ্ল্যাশকার্ড, কুইজ ও ড্রিল) ব্যাচে লোড হয়; অনুসন্ধান ও বিভাগ সবকটিকে ধরে। কার্যকলাপের বিষয়বস্তু আপাতত ইংরেজিতে।",
+      hubNoteTemplates: "সৎ লেবেল: এই {count}টি সহায়ক নিয়ম-ভিত্তিক বার্তা টেমপ্লেট যা আপনার ডিভাইসে চলে — AI মডেল বা LLM নয়। ব্যবহারের আগে ফলাফল সম্পাদনা করুন। টেমপ্লেট ব্যাচে লোড হয়; অনুসন্ধান সবকটিতে হয়। টেমপ্লেটের বিষয়বস্তু আপাতত ইংরেজিতে।",
+      hubNoteTopics: "সৎ লেবেল: এগুলো বিষয় পেজ, সক্রিয় সম্প্রদায় নয় — পেজ থাকা মানে এখন মানুষ সেখানে সক্রিয় নয়। এই ডিরেক্টরিতে সব {count}টি বিষয় পেজ আছে। পেজ ব্যাচে লোড হয়; অনুসন্ধান সব {count}টিতে হয়। বিষয়ের নাম আপাতত ইংরেজিতে।",
+      hubNounTools: "টুল",
+      hubNounGames: "গেম কার্ড",
+      hubNounLearn: "শেখার কার্যকলাপ",
+      hubNounTemplates: "বার্তা টেমপ্লেট",
+      hubNounTopics: "তালিকাভুক্ত বিষয় পেজ"
     },
     fil: {
       startChatting: 'Simulan ang Chat', inbox: 'Inbox',
@@ -830,7 +1008,29 @@
       errVoiceUnsupported: "Hindi suportado ang voice messages sa browser na ito.",
       errVideoUnsupported: "Hindi suportado ang video sa browser na ito.",
       pageNotFound: "Hindi nakita ang pahina",
-      pageNotFoundBody: "Wala ang pahinang ito. Simulan ang libreng anonymous chat, o tuklasin ang mga tool, laro, at pagkatuto."
+      pageNotFoundBody: "Wala ang pahinang ito. Simulan ang libreng anonymous chat, o tuklasin ang mga tool, laro, at pagkatuto.",
+      hubAllCategories: "Lahat ng kategorya",
+      hubCategory: "Kategorya",
+      hubLoadMore: "Mag-load pa",
+      hubLoading: "Naglo-load…",
+      hubShowing: "Ipinapakita ang {shown} sa {total} {noun}.",
+      hubShowingMatching: "Ipinapakita ang {shown} sa {total} {noun} na tumutugma sa iyong paghahanap.",
+      hubLoadError: "Hindi na-load pa.",
+      hubOpenFull: "Buksan ang buong pahina",
+      hubSearchTools: "Maghanap sa {count} tool…",
+      hubSearchGames: "Maghanap sa {count} game card…",
+      hubSearchLearn: "Maghanap sa {count} aktibidad sa pagkatuto…",
+      hubSearchTemplates: "Maghanap sa {count} template ng mensahe…",
+      hubSearchTopics: "Maghanap sa {count} pahina ng paksa…",
+      hubNoteGames: "Tapat na bilang: {count} game card sa ibaba at 12 section game (quiz sa heograpiya/emoji/watawat, Connect Four, chess, checkers, word scramble, trivia, pagguhit, memory match, Sudoku at 2048) = {total} laro. Naglo-load ang mga card nang batch; sakop ng paghahanap ang lahat ng {count} card. Nasa Ingles pa ang mga pangalan at nilalaman ng laro.",
+      hubNoteLearn: "Naglo-load nang batch ang {count} aktibidad sa pagsasanay (flashcard, quiz at drill); sakop ng paghahanap at kategorya ang lahat. Nasa Ingles pa ang nilalaman.",
+      hubNoteTemplates: "Tapat na label: ang {count} katulong na ito ay rule-based na template ng mensahe na tumatakbo sa iyong device — hindi AI model at hindi LLM. I-edit ang output bago gamitin. Naglo-load nang batch ang mga template; sakop ng paghahanap ang lahat. Nasa Ingles pa ang nilalaman.",
+      hubNoteTopics: "Tapat na label: mga pahina ito ng paksa, hindi aktibong komunidad — ang pagkakaroon ng pahina ay hindi nangangahulugang may aktibong tao roon ngayon. Nakalista rito ang lahat ng {count} pahina ng paksa. Naglo-load nang batch ang mga pahina; sakop ng paghahanap ang lahat ng {count}. Nasa Ingles pa ang mga pangalan ng paksa.",
+      hubNounTools: "tool",
+      hubNounGames: "game card",
+      hubNounLearn: "aktibidad sa pagkatuto",
+      hubNounTemplates: "template ng mensahe",
+      hubNounTopics: "nakalistang pahina ng paksa"
     },
     fr: {
       startChatting: 'Commencer à discuter', inbox: 'Boîte de réception',
@@ -920,7 +1120,29 @@
       errVoiceUnsupported: "Les messages vocaux ne sont pas pris en charge dans ce navigateur.",
       errVideoUnsupported: "La vidéo n’est pas prise en charge dans ce navigateur.",
       pageNotFound: "Page introuvable",
-      pageNotFoundBody: "Cette page n’existe pas. Démarrez un chat anonyme gratuit, ou explorez les outils, jeux et apprentissages."
+      pageNotFoundBody: "Cette page n’existe pas. Démarrez un chat anonyme gratuit, ou explorez les outils, jeux et apprentissages.",
+      hubAllCategories: "Toutes les catégories",
+      hubCategory: "Catégorie",
+      hubLoadMore: "Charger plus",
+      hubLoading: "Chargement…",
+      hubShowing: "Affichage de {shown} sur {total} {noun}.",
+      hubShowingMatching: "Affichage de {shown} sur {total} {noun} correspondant à votre recherche.",
+      hubLoadError: "Impossible de charger plus.",
+      hubOpenFull: "Ouvrir la page complète",
+      hubSearchTools: "Rechercher dans {count} outils…",
+      hubSearchGames: "Rechercher dans {count} cartes de jeux…",
+      hubSearchLearn: "Rechercher dans {count} activités d’apprentissage…",
+      hubSearchTemplates: "Rechercher dans {count} modèles de messages…",
+      hubSearchTopics: "Rechercher dans {count} pages de sujets…",
+      hubNoteGames: "Compte honnête : {count} cartes de jeux ci-dessous plus 12 jeux de section (quiz géographie/emoji/drapeaux, Puissance 4, échecs, dames, mots mélangés, trivia, dessin, mémoire, Sudoku et 2048) = {total} jeux. Les cartes chargent par lots ; la recherche couvre les {count} cartes. Les noms et le contenu sont en anglais pour le moment.",
+      hubNoteLearn: "{count} activités d’entraînement (cartes mémoire, quiz et exercices) chargent par lots ; la recherche et les catégories les couvrent toutes. Le contenu est en anglais pour le moment.",
+      hubNoteTemplates: "Étiquette honnête : ces {count} aides sont des modèles de messages à règles qui fonctionnent sur votre appareil — ni modèles d’IA ni LLM. Modifiez le résultat avant usage. Les modèles chargent par lots ; la recherche les couvre tous. Le contenu est en anglais pour le moment.",
+      hubNoteTopics: "Étiquette honnête : ce sont des pages de sujets, pas des communautés actives — une page existante ne signifie pas que des gens y sont actifs maintenant. Cet annuaire liste les {count} pages de sujets. Les pages chargent par lots ; la recherche couvre les {count}. Les noms sont en anglais pour le moment.",
+      hubNounTools: "outils",
+      hubNounGames: "cartes de jeux",
+      hubNounLearn: "activités d’apprentissage",
+      hubNounTemplates: "modèles de messages",
+      hubNounTopics: "pages de sujets listées"
     },
     de: {
       startChatting: 'Chat starten', inbox: 'Posteingang',
@@ -1010,7 +1232,29 @@
       errVoiceUnsupported: "Sprachnachrichten werden in diesem Browser nicht unterstützt.",
       errVideoUnsupported: "Video wird in diesem Browser nicht unterstützt.",
       pageNotFound: "Seite nicht gefunden",
-      pageNotFoundBody: "Diese Seite existiert nicht. Starte einen kostenlosen anonymen Chat oder entdecke Tools, Spiele und Lernen."
+      pageNotFoundBody: "Diese Seite existiert nicht. Starte einen kostenlosen anonymen Chat oder entdecke Tools, Spiele und Lernen.",
+      hubAllCategories: "Alle Kategorien",
+      hubCategory: "Kategorie",
+      hubLoadMore: "Mehr laden",
+      hubLoading: "Lädt…",
+      hubShowing: "{shown} von {total} {noun} werden angezeigt.",
+      hubShowingMatching: "{shown} von {total} {noun} passend zu deiner Suche werden angezeigt.",
+      hubLoadError: "Mehr konnte nicht geladen werden.",
+      hubOpenFull: "Gesamte Seite öffnen",
+      hubSearchTools: "In {count} Tools suchen…",
+      hubSearchGames: "In {count} Spielkarten suchen…",
+      hubSearchLearn: "In {count} Lernaktivitäten suchen…",
+      hubSearchTemplates: "In {count} Nachrichtenvorlagen suchen…",
+      hubSearchTopics: "In {count} Themenseiten suchen…",
+      hubNoteGames: "Ehrliche Zahl: {count} Spielkarten unten plus 12 Abschnittsspiele (Geografie-/Emoji-/Flaggen-Quiz, Vier gewinnt, Schach, Dame, Wortmix, Trivia, Zeichnen, Memory, Sudoku und 2048) = {total} Spiele. Karten laden in Gruppen; die Suche umfasst alle {count} Karten. Kartennamen und Spielinhalte sind vorerst auf Englisch.",
+      hubNoteLearn: "{count} Übungsaktivitäten (Karteikarten, Quiz und Übungen) laden in Gruppen; Suche und Kategorien umfassen alle. Die Inhalte sind vorerst auf Englisch.",
+      hubNoteTemplates: "Ehrliches Label: Diese {count} Helfer sind regelbasierte Nachrichtenvorlagen auf deinem Gerät — keine KI-Modelle und kein LLM. Bearbeite das Ergebnis vor der Nutzung. Vorlagen laden in Gruppen; die Suche umfasst alle. Die Inhalte sind vorerst auf Englisch.",
+      hubNoteTopics: "Ehrliches Label: Das sind Themenseiten, keine aktiven Communities — eine Seite bedeutet nicht, dass dort gerade Menschen aktiv sind. Dieses Verzeichnis listet alle {count} Themenseiten. Seiten laden in Gruppen; die Suche umfasst alle {count}. Die Namen sind vorerst auf Englisch.",
+      hubNounTools: "Tools",
+      hubNounGames: "Spielkarten",
+      hubNounLearn: "Lernaktivitäten",
+      hubNounTemplates: "Nachrichtenvorlagen",
+      hubNounTopics: "gelistete Themenseiten"
     }
   };
   function norm(lang) {
@@ -1100,14 +1344,21 @@
   }
   function applyTo(rootEl, lang) {
     if (!STR[lang] || !rootEl.querySelectorAll) return;
+    function vars(el) {
+      var v = {};
+      var fmt = function (x) { var n = Number(x); return isFinite(n) ? n.toLocaleString('en-IN') : x; };
+      if (el.getAttribute('data-zx-i18n-count')) v.count = fmt(el.getAttribute('data-zx-i18n-count'));
+      if (el.getAttribute('data-zx-i18n-total')) v.total = fmt(el.getAttribute('data-zx-i18n-total'));
+      return v;
+    }
     rootEl.querySelectorAll('[data-zx-i18n]').forEach(function (el) {
-      el.textContent = t(lang, el.getAttribute('data-zx-i18n'));
+      if (!el.disabled) el.textContent = t(lang, el.getAttribute('data-zx-i18n'), vars(el));
     });
     rootEl.querySelectorAll('[data-zx-i18n-aria]').forEach(function (el) {
       el.setAttribute('aria-label', t(lang, el.getAttribute('data-zx-i18n-aria')));
     });
     rootEl.querySelectorAll('[data-zx-i18n-placeholder]').forEach(function (el) {
-      el.setAttribute('placeholder', t(lang, el.getAttribute('data-zx-i18n-placeholder')));
+      el.setAttribute('placeholder', t(lang, el.getAttribute('data-zx-i18n-placeholder'), vars(el)));
     });
     rootEl.querySelectorAll('[data-zx-i18n-title]').forEach(function (el) {
       el.setAttribute('title', t(lang, el.getAttribute('data-zx-i18n-title')));

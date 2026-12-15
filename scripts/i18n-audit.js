@@ -2,8 +2,10 @@
  * Run: node scripts/i18n-audit.js [--md]
  * Percentages are computed from actual strings in code against the fixed
  * core-slot denominators below — NOT a census of every string on the site
- * (2,900 tools / 1,550 games etc. are English; tools/games/learn/ai = 0%
- * for every non-English language because no localized module routes exist).
+ * (2,900 tools / 1,550 games etc. card/body content is English;
+ * tools/games/learn/ai = 0% BODY for every non-English language.
+ * Hub chrome — search/status/notes/load-more — is localized for the
+ * top 10 and reported separately as hubChrome, never folded into body %).
  * A dictionary value identical to English (loanword/cognate) counts as
  * UNtranslated. Modules overlap (e.g. adultsOnly counts in home + safety). */
 'use strict';
@@ -72,6 +74,7 @@ const ERROR_KEYS = ['errCameraDenied','errMicDenied','errImageTooLarge',
   'errTranslationFailed','linkCopied','errEnterRoomName','errJoinRoomFirst',
   'errVoiceUnsupported','errVideoUnsupported','pageNotFound','pageNotFoundBody'];
 
+const HUB_KEYS = Object.keys(i18n.STR.en).filter(k => k.startsWith('hub'));
 const translated = (code, keys) => keys.filter(k =>
   i18n.STR[code] && i18n.STR[code][k] && i18n.STR[code][k] !== i18n.STR.en[k]).length;
 
@@ -93,7 +96,7 @@ const DEN = {
   safety: 24
 };
 function coverage(code) {
-  if (code === 'en') return { home: 100, nav: 100, chat: 100, tools: 100, games: 100, learn: 100, ai: 100, safety: 100, footer: 100, settings: 100, errors: 100 };
+  if (code === 'en') return { home: 100, nav: 100, chat: 100, tools: 100, games: 100, learn: 100, ai: 100, safety: 100, footer: 100, settings: 100, errors: 100, hubChrome: 100 };
   const home = (landing.has(code) ? 18 : 0) + translated(code, CHROME) +
     Math.min(footerLinks, translated(code, FOOTER_KEYS) + (i18n.STR[code] ? 1 : 0));
   const nav = (navFull(code) ? 7 : (NAVL[code] ? 1 : 0)) + translated(code, SUBMENU);
@@ -109,7 +112,8 @@ function coverage(code) {
     footer: pct(Math.min(16, translated(code, FOOTER_KEYS) + (i18n.STR[code] ? 1 : 0)), 16),
     settings: pct(translated(code, SETTINGS_KEYS), SETTINGS_KEYS.length),
     errors: pct(translated(code, ERROR_KEYS), ERROR_KEYS.length),
-    _raw: { home, nav, chat, safety, consent }
+    hubChrome: pct(translated(code, HUB_KEYS), HUB_KEYS.length),
+    _raw: { home, nav, chat, safety, consent, hubChrome: translated(code, HUB_KEYS), hubKeys: HUB_KEYS.length }
   };
 }
 const rows = LANGS.map(l => ({ ...l, ...coverage(l.code) }));

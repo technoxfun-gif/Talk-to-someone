@@ -291,10 +291,11 @@ var box=document.getElementById('zxPerfCards'),btn=document.getElementById('zxPe
 status=document.getElementById('zxPerfStatus'),qIn=document.getElementById('zxPerfQ'),
 catIn=document.getElementById('zxPerfCat'),shown=${PAGE_SIZE},total=${0},page=1,loading=false,timer=null;
 function runJs(list){(list||[]).forEach(function(code){var s=document.createElement('script');s.textContent=code;document.body.appendChild(s);s.remove()})}
-function setStatus(){status.textContent='Showing '+shown+' of '+total+' tools'+(qIn.value||catIn.value?' matching your search':'')+'.'}
+function tt(k,v){return window.ZXI18N?window.ZXI18N.tt(k,v):k}
+function setStatus(){var v={shown:shown,total:total,noun:window.ZXI18N?tt('hubNounTools'):'tools'};status.textContent=window.ZXI18N?tt(qIn.value||catIn.value?'hubShowingMatching':'hubShowing',v):'Showing '+shown+' of '+total+' tools.'}
 function updateBtn(hasMore){btn.style.display=hasMore?'':'none'}
 function fetchPage(p,replace){
- if(loading)return;loading=true;btn.disabled=true;btn.textContent='Loading…';
+ if(loading)return;loading=true;btn.disabled=true;btn.textContent=window.ZXI18N?tt('hubLoading'):'Loading…';
  var qs=new URLSearchParams({page:p,q:qIn.value.trim(),cat:catIn.value});
  fetch('/api/features/tools?'+qs).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
  .then(function(d){
@@ -305,8 +306,8 @@ function fetchPage(p,replace){
    if(catIn.value)url.searchParams.set('cat',catIn.value);else url.searchParams.delete('cat');
    history.replaceState(null,'',url);
  }).catch(function(){
-   status.innerHTML='Could not load more tools. <a href="/tools/?full=1">Open the full tools page</a> instead.';
- }).finally(function(){loading=false;btn.disabled=false;btn.textContent='Load more tools'});
+   status.innerHTML=(window.ZXI18N?tt('hubLoadError'):'Could not load more.')+' <a href="/tools/?full=1">'+(window.ZXI18N?tt('hubOpenFull'):'Open the full page')+'</a>';
+ }).finally(function(){loading=false;btn.disabled=false;btn.textContent=window.ZXI18N?tt('hubLoadMore'):'Load more'});
 }
 btn.onclick=function(){fetchPage(page+1,false)};
 function search(){page=1;fetchPage(1,true)}
@@ -336,8 +337,8 @@ function hubExtra() {
     + 'border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:inherit;font-size:16px}'
     + '.zx-perf select option{color:#14121D}</style>'
     + '<div class="zx-perf" role="search">'
-    + '<input type="search" id="zxPerfQ" placeholder="Search ' + state.cards.length + ' tools…" aria-label="Search tools">'
-    + '<select id="zxPerfCat" aria-label="Tool category"><option value="">All categories</option>' + options + '</select>'
+    + '<input type="search" id="zxPerfQ" placeholder="Search ' + state.cards.length + ' tools…" data-zx-i18n-placeholder="hubSearchTools" data-zx-i18n-count="' + state.cards.length + '" aria-label="Search tools">'
+    + '<select id="zxPerfCat" data-zx-i18n-aria="hubCategory" aria-label="Category"><option value="" data-zx-i18n="hubAllCategories">All categories</option>' + options + '</select>'
     + '</div>'
     + '<p id="zxPerfStatus" aria-live="polite">Showing ' + PAGE_SIZE + ' of ' + state.cards.length + ' tools.</p>'
     + '<noscript><p>JavaScript is off, so only the first ' + PAGE_SIZE + ' tools are shown here. '
@@ -346,7 +347,7 @@ function hubExtra() {
     + chunkHtml(0, PAGE_SIZE)
     + '</div>'
     + '<p style="text-align:center;margin:22px 0"><button type="button" class="u-btn" id="zxPerfMore" '
-    + 'style="padding:14px 30px;font-size:16px">Load more tools</button></p>'
+    + 'style="padding:14px 30px;font-size:16px" data-zx-i18n="hubLoadMore">Load more</button></p>'
     + CLIENT_JS;
 }
 

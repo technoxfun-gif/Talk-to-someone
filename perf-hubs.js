@@ -41,7 +41,7 @@ const W19_RE = /<script\b[^>]*>[\s\S]*?zx-perf-w19[\s\S]*?<\/script>/gi;
 
 const HUBS = {
   games: {
-    path: '/games/', itemTags: ['div'], noun: 'game cards',
+    path: '/games/', itemTags: ['div'], noun: 'game cards', nounKey: 'hubNounGames', searchKey: 'hubSearchGames', noteKey: 'hubNoteGames',
     searchPlaceholder: (n) => 'Search ' + n + ' game cards…',
     note: (n) => 'Honest count: ' + n.toLocaleString('en-IN') + ' game cards below plus 12 section games '
       + '(geography/emoji/flag quizzes, Connect Four, chess, checkers, word scramble, trivia, drawing, '
@@ -60,7 +60,7 @@ const HUBS = {
     ],
   },
   learn: {
-    path: '/learn/', itemTags: ['div'], noun: 'learning activities',
+    path: '/learn/', itemTags: ['div'], noun: 'learning activities', nounKey: 'hubNounLearn', searchKey: 'hubSearchLearn', noteKey: 'hubNoteLearn',
     searchPlaceholder: (n) => 'Search ' + n + ' learning activities…',
     note: (n) => n.toLocaleString('en-IN') + ' practice activities (flashcards, quizzes and drills) load in '
       + 'batches; search and categories cover all of them.',
@@ -75,7 +75,7 @@ const HUBS = {
     ],
   },
   assistants: {
-    path: '/assistants/', itemTags: ['div'], noun: 'message templates',
+    path: '/assistants/', itemTags: ['div'], noun: 'message templates', nounKey: 'hubNounTemplates', searchKey: 'hubSearchTemplates', noteKey: 'hubNoteTemplates',
     searchPlaceholder: (n) => 'Search ' + n + ' message templates…',
     note: (n) => 'Honest label: these ' + n.toLocaleString('en-IN') + ' helpers are rule-based message '
       + 'templates that run on your device — not AI models and not an LLM. Edit the output before using it. '
@@ -94,7 +94,7 @@ const HUBS = {
     ],
   },
   communities: {
-    path: '/communities/', itemTags: ['div', 'article'], noun: 'listed topic pages',
+    path: '/communities/', itemTags: ['div', 'article'], noun: 'listed topic pages', nounKey: 'hubNounTopics', searchKey: 'hubSearchTopics', noteKey: 'hubNoteTopics',
     searchPlaceholder: (n) => 'Search ' + n + ' topic pages…',
     note: (n) => 'Honest label: these are topic pages, not active communities — a page existing does not mean '
       + 'people are active in it right now. This directory lists all ' + n.toLocaleString('en-IN') + ' topic pages. '
@@ -424,9 +424,10 @@ var box=document.getElementById('zxHubCards'),btn=document.getElementById('zxHub
 status=document.getElementById('zxHubStatus'),qIn=document.getElementById('zxHubQ'),
 catIn=document.getElementById('zxHubCat'),shown=${firstCount},total=${total},page=1,loading=false,timer=null;
 function runJs(list){(list||[]).forEach(function(code){var s=document.createElement('script');s.textContent=code;document.body.appendChild(s);s.remove()})}
-function setStatus(){status.textContent='Showing '+shown+' of '+total+' ${cfg.noun}'+(qIn.value||catIn.value?' matching your search':'')+'.'}
+function tt(k,v){return window.ZXI18N?window.ZXI18N.tt(k,v):k}
+function setStatus(){var v={shown:shown,total:total,noun:window.ZXI18N?tt('${cfg.nounKey}'):'${cfg.noun}'};status.textContent=window.ZXI18N?tt(qIn.value||catIn.value?'hubShowingMatching':'hubShowing',v):'Showing '+shown+' of '+total+' ${cfg.noun}.'}
 function fetchPage(p,replace){
- if(loading)return;loading=true;btn.disabled=true;btn.textContent='Loading…';
+ if(loading)return;loading=true;btn.disabled=true;btn.textContent=window.ZXI18N?tt('hubLoading'):'Loading…';
  var qs=new URLSearchParams({page:p,q:qIn.value.trim(),cat:catIn.value});
  fetch('/api/features/${key}?'+qs).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
  .then(function(d){
@@ -437,8 +438,8 @@ function fetchPage(p,replace){
    if(catIn.value)url.searchParams.set('cat',catIn.value);else url.searchParams.delete('cat');
    history.replaceState(null,'',url);
  }).catch(function(){
-   status.innerHTML='Could not load more. <a href="${cfg.path}?full=1">Open the full page</a> instead.';
- }).finally(function(){loading=false;btn.disabled=false;btn.textContent='Load more'});
+   status.innerHTML=(window.ZXI18N?tt('hubLoadError'):'Could not load more.')+' <a href="${cfg.path}?full=1">'+(window.ZXI18N?tt('hubOpenFull'):'Open the full page')+'</a>';
+ }).finally(function(){loading=false;btn.disabled=false;btn.textContent=window.ZXI18N?tt('hubLoadMore'):'Load more'});
 }
 btn.onclick=function(){fetchPage(page+1,false)};
 function search(){page=1;fetchPage(1,true)}
@@ -470,10 +471,10 @@ function hubExtra(key, state) {
     + '.zx-hub input,.zx-hub select{flex:1 1 220px;box-sizing:border-box;padding:12px 14px;border-radius:999px;'
     + 'border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:inherit;font-size:16px}'
     + '.zx-hub select option{color:#14121D}</style>'
-    + '<p>' + esc(cfg.note(total)) + '</p>'
+    + '<p data-zx-i18n="' + cfg.noteKey + '" data-zx-i18n-count="' + total + '" data-zx-i18n-total="' + (total + 12) + '">' + esc(cfg.note(total)) + '</p>'
     + '<div class="zx-hub" role="search">'
-    + '<input type="search" id="zxHubQ" placeholder="' + esc(cfg.searchPlaceholder(total)) + '" aria-label="Search ' + esc(cfg.noun) + '">'
-    + '<select id="zxHubCat" aria-label="Category (keyword-derived)"><option value="">All categories</option>' + options + '</select>'
+    + '<input type="search" id="zxHubQ" placeholder="' + esc(cfg.searchPlaceholder(total)) + '" data-zx-i18n-placeholder="' + cfg.searchKey + '" data-zx-i18n-count="' + total + '" aria-label="Search ' + esc(cfg.noun) + '">'
+    + '<select id="zxHubCat" data-zx-i18n-aria="hubCategory" aria-label="Category"><option value="" data-zx-i18n="hubAllCategories">All categories</option>' + options + '</select>'
     + '</div>'
     + '<p id="zxHubStatus" aria-live="polite">Showing ' + firstTo + ' of ' + total + ' ' + esc(cfg.noun) + '.</p>'
     + '<noscript><p>JavaScript is off, so only the first ' + firstTo + ' ' + esc(cfg.noun) + ' are shown here. '
@@ -482,7 +483,7 @@ function hubExtra(key, state) {
     + chunkHtml(state, 0, firstTo)
     + '</div>'
     + '<p style="text-align:center;margin:22px 0"><button type="button" class="u-btn" id="zxHubMore" '
-    + 'style="padding:14px 30px;font-size:16px">Load more</button></p>'
+    + 'style="padding:14px 30px;font-size:16px" data-zx-i18n="hubLoadMore">Load more</button></p>'
     + clientJs(key, cfg, total, firstTo);
 }
 
