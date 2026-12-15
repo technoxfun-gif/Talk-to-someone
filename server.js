@@ -3434,8 +3434,9 @@ function seoPage(path,p){
   const altLinks=p.alt?(p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join('')):'';
   const ctx=(p.ctx||[]).map(c=>{const lbl=c[1]==='/international-chat/'?zxI18n.t(lang,'internationalChat'):c[1]==='/community-guidelines/'?zxI18n.t(lang,'communityGuidelines'):c[2];return '<p>'+bdi(c[0])+'<a href="'+c[1]+'">'+bdi(lbl)+'</a>'+bdi(c[3])+'</p>'}).join('');
   const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
-  const rel=p.rel.map(r=>'<li><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></li>').join('');
   const hubKey={'/tools/':'Tools','/games/':'Games','/learn/':'Learn','/assistants/':'Assistants','/communities/':'Communities'}[path]||null;
+  const REL_I18N={games:'games',communities:'communities',world:'worldExplorer',ai:'aiHub',safety:'safetyCenter','random-chat':'relRandomChat','group-chat':'relGroupChat'};
+  const rel=p.rel.map(r=>{const k=hubKey?REL_I18N[r]:null;return '<li><a href="/'+r+'/"'+(k?' data-zx-i18n="'+k+'"':'')+'>'+seoEsc(SEO_LABELS[r]||r)+'</a></li>';}).join('');
   const intro=p.intro.map((t,i)=>{const k=hubKey?('hubIntro'+hubKey+(i?'2':'')):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<p'+tag+'>'+bdi(t)+'</p>'}).join('');
   const how=p.how&&p.how.length?'<h2 data-zx-i18n="howItWorks">'+seoEsc(zxI18n.t(lang,'howItWorks'))+'</h2><ol>'+p.how.map((t,i)=>{const k=hubKey?('hubHow'+hubKey+(i+1)):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<li'+tag+'>'+bdi(t)+'</li>'}).join('')+'</ol>':'';
   const fp=(p.fp||[]).map((t,i)=>{const k=hubKey&&!i?('hubFp'+hubKey):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<p'+tag+'>'+bdi(t)+'</p>'}).join('');

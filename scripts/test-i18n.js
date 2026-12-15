@@ -95,6 +95,9 @@ check('residual hub headings + footer adults tagged', ['hubFindPeople','hubLearn
 check('hub how/fp/faq tagged + translated top-10', ['Tools','Games','Learn','Assistants','Communities'].every(h =>
   ['hubHow'+h+'1','hubFp'+h,'hubFaq'+h+'Q1','hubFaq'+h+'A3'].every(k => i18n.STR.hi[k] && i18n.STR.hi[k] !== i18n.STR.en[k])) &&
   server.includes("'hubHow'+hubKey") && server.includes("'hubFp'+hubKey") && server.includes("'hubFaq'+hubKey"));
+check('hub related labels tagged + translated top-10', ['aiHub','safetyCenter','relRandomChat','relGroupChat'].every(k =>
+  i18n.STR.en[k] && i18n.TOP10.every(l => i18n.STR[l][k] && i18n.STR[l][k] !== i18n.STR.en[k])) &&
+  server.includes('REL_I18N') && server.includes("safety:'safetyCenter'"));
 check('hero adults-only note tagged', (server.match(/zx-hero-note" data-zx-i18n="adultsOnly/g) || []).length === 3);
 console.log(failures ? ('\n' + failures + ' FAILURE(S)') : '\nALL PASS');
 process.exit(failures ? 1 : 0);
