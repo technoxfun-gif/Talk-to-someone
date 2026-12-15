@@ -91,6 +91,7 @@ check('persistence engine in dictionary file',
   fs.readFileSync(path.join(root, 'zx-i18n.js'), 'utf8').includes('initPersistence'));
 check('hub section/batch headings wired', ['hubFh','hubBatchTools','hubBatchGames','hubBatchAssistants','hubBatchCommunities','hubBatchLearn','hubHonestLabelCard','hubTopicDirectory','hubOneUniverse'].every(k => server.includes(k)));
 check('assistants breadcrumb localized (no exclusion)', !server.includes("hubKey!=='Assistants'") && i18n.STR.hi.assistants !== i18n.STR.en.assistants);
+check('residual hub headings + footer adults tagged', ['hubFindPeople','hubLearnCoding','hubLearnPhrasebook','hubLearnMore','hubLearnSmallDaily'].every(k => server.includes('data-zx-i18n="'+k+'"') && i18n.STR.hi[k] !== i18n.STR.en[k]) && server.includes('<p data-zx-i18n="adultsOnly">'));
 check('hero adults-only note tagged', (server.match(/zx-hero-note" data-zx-i18n="adultsOnly/g) || []).length === 3);
 console.log(failures ? ('\n' + failures + ' FAILURE(S)') : '\nALL PASS');
 process.exit(failures ? 1 : 0);
