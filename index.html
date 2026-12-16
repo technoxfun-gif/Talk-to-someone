@@ -150,7 +150,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 @media(max-width:767px){.home-header{flex-wrap:wrap}.home-header-actions{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
-<link rel="stylesheet" href="/zx-design.css?v=zxwow5" />
+<link rel="stylesheet" href="/zx-design.css?v=zxrb1" />
 <style id="zx-old-theme">
 /* ZEProX homepage old-design theme (Talk-to-someone.zip spec), homepage +
    setup/chat/inbox only. Loaded after zx-design.css: restores the colour
@@ -225,7 +225,7 @@ body.zx-home.light .hero,body.zx-home.light .zx-solar{color:#fff}
 @media(prefers-reduced-motion:reduce){body.zx-home .zx-view-in,body.zx-home .hero::after{animation:none!important}body.zx-home .swap{opacity:1!important;transform:none!important;transition:none!important}body.zx-home .glass-card,body.zx-home .glass-pill,body.zx-home .pill,body.zx-home .chip,body.zx-home .list-item{transition:none!important}}
 </style>
 
-<script src="/zx-design.js?v=zxdrop1" defer></script>
+<script src="/zx-design.js?v=zxrb1" defer></script>
 <style id="zx-chat-first">.zx-start,#startBtn{font-size:1.2rem!important;padding:18px 40px!important;box-shadow:0 16px 40px rgba(255,90,90,.40);letter-spacing:.01em}.zx-chips{gap:8px}.zx-chip{backdrop-filter:blur(6px)}section{scroll-margin-top:84px}@media(max-width:640px){.zx-start,#startBtn{width:100%;justify-content:center;padding:18px 24px!important}}</style><style id="zx-fx">/* Vanilla aurora/spotlight/shine/reveal (original code, no deps) */
 @keyframes zxAurora{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .zx-hero h1,.zx-aurora{background:linear-gradient(100deg,#fff 20%,#ffd166 40%,#ff6b6b 55%,#7dd3fc 75%,#fff 95%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:zxAurora 9s ease-in-out infinite}
@@ -503,6 +503,106 @@ button,a{position:relative}.zx-ripple{position:absolute;border-radius:50%;backgr
         <article class="card glass-card tilt rounded-lg p-gutter-lg"><span class="text-3xl">🏆</span><h3 class="font-headline text-headline-md mt-gutter-sm">Today’s Challenge</h3><p id="dailyChallenge" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm"></p><button type="button" data-nav="random" class="mt-gutter-md px-gutter-md py-gutter-xs rounded-full bg-coral-hero text-on-coral-hero font-label text-label-lg">Start Challenge</button></article>
       <article class="card glass-card tilt rounded-lg p-gutter-lg"><span class="text-3xl">📊</span><h3 class="font-headline text-headline-md mt-gutter-sm">Daily Poll</h3><p id="pollQuestion" class="font-body text-body-md text-light-on-surface-variant mt-gutter-sm">Loading today’s poll…</p><div id="pollOptions" class="flex flex-col gap-gutter-xs mt-gutter-md"></div><p id="pollTotal" class="font-label text-label-sm text-light-on-surface-variant mt-gutter-sm"></p></article>
         </div>
+    </div>
+  </section>
+
+
+  <!-- ReactBits-style showcase (vanilla): Bento / Features / How / Stats / Gallery / Comparison / About / FAQ bubbles -->
+  <section class="zxrb-showcase" aria-label="ZEProX features showcase">
+    <div class="zxrb-wrap">
+      <p class="zxrb-kicker">✦ Everything in one place</p>
+      <h2 class="zxrb-h2">One chat. <span class="zxrb-grad">A whole universe.</span></h2>
+
+      <!-- BENTO GRID -->
+      <div class="zxrb-bento">
+        <article class="zxrb-tile zxrb-tile-big card">
+          <span class="zxrb-ico">💬</span><h3>Anonymous 1-on-1 Chat</h3>
+          <p>No login, no email, no phone. Invent a chat name and meet a stranger in one click — messages are not stored.</p>
+          <div class="zxrb-mini-chat" aria-hidden="true"><span class="zxrb-bub a">Hey! Cricket or movies? 🏏</span><span class="zxrb-bub b">Movies! Last one you loved?</span><span class="zxrb-typing"><i></i><i></i><i></i></span></div>
+          <button type="button" data-nav="random" class="zxrb-btn">Start chatting →</button>
+        </article>
+        <article class="zxrb-tile card"><span class="zxrb-ico">🤖</span><h3>AI Friend</h3><p>Clearly labelled AI characters, ready anytime.</p><a href="/ai/">Meet AI Friend →</a></article>
+        <article class="zxrb-tile card"><span class="zxrb-ico">🎮</span><h3>1,550 Games</h3><p>Playable game cards + section games, free.</p><a href="/games/">Play now →</a></article>
+        <article class="zxrb-tile card"><span class="zxrb-ico">🌐</span><h3>60 Languages</h3><p>Hindi, Spanish, Urdu, Korean and many more.</p><a href="/world/">World Explorer →</a></article>
+        <article class="zxrb-tile card"><span class="zxrb-ico">✈️</span><h3>Telegram Bot</h3><p>Same matching pool inside Telegram.</p><a href="/telegram-bot/">@ZEProXChatBot →</a></article>
+        <article class="zxrb-tile zxrb-tile-wide card"><span class="zxrb-ico">🛡️</span><h3>Safety first, always</h3><p>Adult content, links and spam are blocked automatically. Block &amp; Report on every chat. Video, voice and photo sharing stay paused until safeguards are stronger. Adults 18+ only.</p><a href="/safety/">Safety Center →</a></article>
+      </div>
+
+      <!-- STATS animated count (honest real numbers) -->
+      <div class="zxrb-stats" aria-label="ZEProX in numbers">
+        <div class="zxrb-stat"><strong data-count="60">0</strong><span>Languages</span></div>
+        <div class="zxrb-stat"><strong data-count="1550">0</strong><span>Playable games</span></div>
+        <div class="zxrb-stat"><strong data-count="670">0</strong><span>Topic pages</span></div>
+        <div class="zxrb-stat"><strong data-count="218">0</strong><span>Countries to explore</span></div>
+        <div class="zxrb-stat"><strong data-count="0">0</strong><span>Chat messages stored</span></div>
+      </div>
+
+      <!-- HOW IT WORKS -->
+      <h2 class="zxrb-h2 zxrb-mt">How it works</h2>
+      <div class="zxrb-steps">
+        <article class="zxrb-step card"><span class="zxrb-num">1</span><h3>Pick a chat name</h3><p>Any name you like. No sign-up, no password.</p></article>
+        <article class="zxrb-step card"><span class="zxrb-num">2</span><h3>Choose filters</h3><p>Country, language and interests — all free.</p></article>
+        <article class="zxrb-step card"><span class="zxrb-num">3</span><h3>Meet someone new</h3><p>Chat, send GIF stickers, tap Next anytime.</p></article>
+      </div>
+
+      <!-- ACCORDION GALLERY + FLEX CAROUSEL / GALLERY -->
+      <h2 class="zxrb-h2 zxrb-mt">Take a look inside</h2>
+      <div class="zxrb-accordion" role="list" aria-label="ZEProX gallery">
+        <figure class="zxrb-acc is-open" tabindex="0"><img src="/assets/home-2-900.jpg" alt="ZEProX anonymous chat preview" loading="lazy" decoding="async"><figcaption>Anonymous chat</figcaption></figure>
+        <figure class="zxrb-acc" tabindex="0"><img src="/assets/home-3-900.jpg" alt="ZEProX chat on a phone" loading="lazy" decoding="async"><figcaption>Chat anywhere</figcaption></figure>
+        <figure class="zxrb-acc zxrb-acc-grad" tabindex="0"><span class="zxrb-acc-emoji">🎮</span><figcaption>1,550 games</figcaption></figure>
+        <figure class="zxrb-acc zxrb-acc-grad2" tabindex="0"><span class="zxrb-acc-emoji">🌍</span><figcaption>60 languages</figcaption></figure>
+        <figure class="zxrb-acc zxrb-acc-grad3" tabindex="0"><span class="zxrb-acc-emoji">🤖</span><figcaption>AI Friend</figcaption></figure>
+      </div>
+      <div class="zxrb-carousel" aria-label="More ways to connect">
+        <div class="zxrb-track">
+          <a class="zxrb-slide" href="/games/">🎮 Games hub</a><a class="zxrb-slide" href="/learn/">🎓 Learn daily</a><a class="zxrb-slide" href="/communities/">👥 Communities</a><a class="zxrb-slide" href="/world/">🌍 World Explorer</a><a class="zxrb-slide" href="/ai/">🤖 AI hub</a><a class="zxrb-slide" href="/telegram-bot/">✈️ Telegram bot</a><a class="zxrb-slide" href="/blog/">📝 Blog</a><a class="zxrb-slide" href="/discover/">🧭 Discover</a>
+          <a class="zxrb-slide" href="/games/" aria-hidden="true" tabindex="-1">🎮 Games hub</a><a class="zxrb-slide" href="/learn/" aria-hidden="true" tabindex="-1">🎓 Learn daily</a><a class="zxrb-slide" href="/communities/" aria-hidden="true" tabindex="-1">👥 Communities</a><a class="zxrb-slide" href="/world/" aria-hidden="true" tabindex="-1">🌍 World Explorer</a><a class="zxrb-slide" href="/ai/" aria-hidden="true" tabindex="-1">🤖 AI hub</a><a class="zxrb-slide" href="/telegram-bot/" aria-hidden="true" tabindex="-1">✈️ Telegram bot</a><a class="zxrb-slide" href="/blog/" aria-hidden="true" tabindex="-1">📝 Blog</a><a class="zxrb-slide" href="/discover/" aria-hidden="true" tabindex="-1">🧭 Discover</a>
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+      <h2 class="zxrb-h2 zxrb-mt">Features, all free</h2>
+      <div class="zxrb-features">
+        <article class="card zxrb-feat"><span>🎯</span><h3>Interest matching</h3><p>Anime, cricket, Bollywood, coding and more.</p></article>
+        <article class="card zxrb-feat"><span>🌐</span><h3>Live translate</h3><p>Read any message in English with one tap.</p></article>
+        <article class="card zxrb-feat"><span>🎁</span><h3>Gifts &amp; Karma</h3><p>Friends, gifts and streaks in your inbox.</p></article>
+        <article class="card zxrb-feat"><span>🔒</span><h3>Private rooms</h3><p>Invite-only rooms for your own circle.</p></article>
+        <article class="card zxrb-feat"><span>🚫</span><h3>Spam &amp; link filter</h3><p>Adult content and links blocked automatically.</p></article>
+        <article class="card zxrb-feat"><span>⏭️</span><h3>One-tap Next</h3><p>Not feeling it? Meet someone new instantly.</p></article>
+      </div>
+
+      <!-- COMPARISON -->
+      <h2 class="zxrb-h2 zxrb-mt">ZEProX vs typical random chat</h2>
+      <div class="zxrb-compare card">
+        <table>
+          <thead><tr><th scope="col">Feature</th><th scope="col">ZEProX</th><th scope="col">Typical sites</th></tr></thead>
+          <tbody>
+            <tr><td>Login / sign-up</td><td>✅ Never needed</td><td>Often required</td></tr>
+            <tr><td>Gender, country &amp; language filters</td><td>✅ Free</td><td>Often paid / VIP</td></tr>
+            <tr><td>Chat messages stored</td><td>✅ Not stored</td><td>Varies</td></tr>
+            <tr><td>Adult &amp; link blocking</td><td>✅ Automatic</td><td>Varies</td></tr>
+            <tr><td>Games, learn &amp; communities</td><td>✅ Built in</td><td>Rare</td></tr>
+            <tr><td>Telegram bot, same pool</td><td>✅ Yes</td><td>Rare</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="zxrb-about card">
+        <span class="zxrb-ico">⚡</span>
+        <div><h2>About ZEProX</h2><p>ZEProX is a free anonymous chat universe: one-to-one stranger chat, games, learning, communities and a Telegram bot — in 60 languages, with safety first and honest numbers. No fake users, no fake online counts.</p><a href="/about/">More about ZEProX →</a></div>
+      </div>
+
+      <!-- FAQ chat bubbles -->
+      <h2 class="zxrb-h2 zxrb-mt">Questions? Chat style 💬</h2>
+      <div class="zxrb-faq">
+        <div class="zxrb-q">Do I need to log in?</div><div class="zxrb-a">No. No login, no email, no phone — just a chat name.</div>
+        <div class="zxrb-q">Is it really free?</div><div class="zxrb-a">Yes. Matching, filters and private rooms are completely free.</div>
+        <div class="zxrb-q">Can I chat in Hindi?</div><div class="zxrb-a">Yes — pick India + Hindi in the free filters, or meet the world.</div>
+        <div class="zxrb-q">Is video chat available?</div><div class="zxrb-a">Not yet. Video, voice and photos are paused for safety; text chat is live.</div>
+        <div class="zxrb-q">Are my messages stored?</div><div class="zxrb-a">No. Chat messages are not stored on our server.</div>
+      </div>
     </div>
   </section>
 
