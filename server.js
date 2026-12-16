@@ -3540,6 +3540,40 @@ seoSet("/blog/voice-chat-with-strangers/", { title: "Voice Chat With Strangers: 
   ['blog/interest-based-chat-guide','blog/chat-with-strangers-safely','blog/hindi-chat-conversation-guide','bored-chat'].forEach(function(r){if(!pg.rel.includes(r))pg.rel.push(r)});
 })();
 
+/* SEO keyword-query round (16 Dec 2026): exact-query mapping, one page per
+ * intent, no doorway duplicates. random chat without login -> /chat-without-login/
+ * (already exact), talk to random people -> /talk-to-strangers/, anonymous chat
+ * -> /anonymous-chat/, chat with strangers -> /chat-with-strangers/. Below:
+ * text chat without camera, Hindi chat with strangers, chat with strangers in
+ * India, online timepass chat, Omegle alternatives (plural), free online chat
+ * section, topics to talk about with a stranger (GSC query), and a new honest
+ * OmeTV alternative without camera page. Homepage title/desc freeze untouched. */
+seoSet('/text-chat-with-strangers/',{title:"Text Chat Without Camera – Free, No Login | ZEProX",desc:"Text chat without camera: anonymous one-to-one text chat with strangers, free with no login, email or registration. Adults 18+.",h1:"Text Chat Without Camera",crumb:"Text Chat Without Camera"});
+seoSet('/hindi-chat/',{title:"Hindi Chat With Strangers Online Free | ZEProX",desc:"Hindi chat with strangers online free: talk in Hindi or Hinglish with language filters and translation. No login needed. Adults 18+.",h1:"Hindi Chat With Strangers",crumb:"Hindi Chat With Strangers"});
+seoSet('/india-chat/',{title:"Chat With Strangers in India – Free | ZEProX",desc:"Chat with strangers in India free on a random chat website for India: Hindi, Hinglish or English, country filter, no login. Adults 18+.",h1:"Chat With Strangers in India",crumb:"Chat With Strangers in India"});
+seoSet('/bored-chat/',{title:"Online Timepass Chat – Bored? Talk Free | ZEProX",desc:"Online timepass chat for bored moments: talk to a stranger free and anonymously, no login, Hindi or English. Adults 18+.",h1:"Online Timepass Chat When You Are Bored",crumb:"Online Timepass Chat"});
+seoSet('/omegle-alternative/',{title:"Omegle Alternatives – Free Chat, No Login | ZEProX",desc:"Omegle alternatives compared honestly, plus free anonymous text chat with strangers on ZEProX: no login, free filters, video paused for safety. 18+.",h1:"Omegle Alternatives: Free Chat Without Login",crumb:"Omegle Alternatives"});
+seoAdd('/ometv-alternative/',{
+  title:"OmeTV Alternative Without Camera – Free Text Chat | ZEProX",
+  desc:"An OmeTV alternative without camera: free anonymous text chat with strangers, no login or app, free filters. Video paused for safety. Adults 18+.",
+  h1:"OmeTV Alternative Without Camera",crumb:"OmeTV Alternative Without Camera",
+  intro:["If you like meeting random people but do not want your camera on, ZEProX is a text-first OmeTV alternative without camera: one click pairs you one-to-one with a stranger for anonymous text chat, with no login, email, phone number or app download.","Video, voice and photo sharing are paused on ZEProX for safety, so nobody can ask you to turn a camera on here. You still get free Male/Female, country, language and interest filters, a Next button for a new stranger, and Block and Report in every chat."],
+  how:["Tap Start Random Chat on the homepage.","Invent a chat name and set free filters if you want a closer match.","Chat by text; tap Next anytime for someone new."],
+  fh:"Text-first, honestly compared",
+  fp:["OmeTV is built around video; ZEProX today is built around text. If seeing faces matters to you, ZEProX will not replace that right now, because video is disabled server-side while safeguards are strengthened. If you mainly want conversation without showing your face or room, text chat gives you that with less pressure.","ZEProX is not affiliated with OmeTV. Features on other services change, so check their current rules yourself. On ZEProX, messages are relayed live and not stored, links and contact details are masked by a safety filter, and the service is for adults 18+ only. Never share your real name, address or passwords with a stranger."],
+  faq:[["Can I chat without a camera like on OmeTV?","Yes. ZEProX chat is text-only right now, so no camera or microphone is needed or used."],["Is this OmeTV alternative free without login?","Yes. Matching and filters are free, with no account, email or phone number required."],["Does ZEProX have video chat?","No. Video is paused for safety; anonymous text chat, stickers, GIFs and translation work now."]],
+  rel:['omegle-alternative','text-chat-with-strangers','chat-without-login','blog/best-anonymous-chat-sites']
+},"OmeTV Alternative Without Camera");
+(function(){
+  var add=function(path,html,faq,rel){var pg=SEO_PAGES[path];if(!pg)return;pg.extra=(pg.extra||'')+html;if(faq)pg.faq=(pg.faq||[]).concat(faq);pg.rel=pg.rel||[];(rel||[]).forEach(function(r){if(!pg.rel.includes(r))pg.rel.push(r)});};
+  add('/random-chat/','<div class="card"><h2>Free online chat, no account wall</h2><p>ZEProX is free online chat in the plain sense: matching, gender/country/language filters and interest matching cost nothing, and there is no premium tier hiding the useful parts. If you searched for <a href="/chat-without-login/">random chat without login</a>, that page explains exactly what is and is not asked of you; if you would rather <a href="/talk-to-strangers/">talk to random people</a> by text only, start there. Adults 18+ only.</p></div>',
+    [['Is this free online chat really free?','Yes. One-to-one text matching and all filters are free, with no registration and no paid tier. Video and public rooms are paused for safety.']],['ometv-alternative']);
+  add('/blog/conversation-starters-with-strangers/','<div class="card"><h2>Topics to talk about with a stranger</h2><p>Good topics to talk about with a stranger are light, specific and easy to answer: music on repeat, films and shows, food opinions, travel wishes, hobbies, games, cricket or football, study and work goals, and small wins from the week. Avoid topics that need personal details — address, school, workplace, photos or social accounts — and let the other person skip anything. The 25 starters above turn each of these topics into a ready first message.</p></div>',
+    [['What topics are best to talk about with a stranger?','Music, films, food, travel, hobbies, games and sport are easy, light topics. Keep personal details private and accept skipped questions gracefully.']],[]);
+  add('/omegle-alternative/','<div class="card"><h2>Choosing between Omegle alternatives</h2><p>When comparing Omegle alternatives, check four things: whether text chat works without a camera, whether filters are free or paywalled, whether an account is forced, and what safety tools exist. ZEProX is text-first with free filters and no login; video-first services suit people who want faces on screen. Our <a href="/blog/best-anonymous-chat-sites/">honest comparison of anonymous chat sites</a> and the <a href="/ometv-alternative/">OmeTV alternative without camera</a> page go deeper.</p></div>',[],['ometv-alternative']);
+  add('/bored-chat/','<div class="card"><h2>Timepass chat in Hindi or English</h2><p>For online timepass chat, pick Hindi, Hinglish or English with the language filter, add an interest like cricket, movies or gaming, and use a light opener instead of a bare hello. Our <a href="/hindi-chat/">Hindi chat with strangers</a> page and <a href="/blog/conversation-starters-with-strangers/">conversation starters</a> help when your mind goes blank.</p></div>',[],['hindi-chat','india-chat']);
+})();
+
 function hubChildLinks(path,lang){
   if(!['/games/','/learn/','/communities/','/world/'].includes(path))return '';
   const kids=Object.keys(SEO_PAGES).filter(k=>k.startsWith(path)&&k!==path&&k.slice(path.length).indexOf('/')===k.slice(path.length).length-1&&seoEligibility.isIndexable(k));
