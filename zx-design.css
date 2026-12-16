@@ -1474,3 +1474,6 @@ a,button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .zx-paused,.zx-paused *{animation-play-state:paused!important}
+
+/* GAPFIX */
+body.zx-home .hero{min-height:0!important;height:auto!important}body.zx-home .hero+section{margin-top:0!important;padding-top:36px!important}.aurora-orb{position:absolute!important}
