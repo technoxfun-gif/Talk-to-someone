@@ -4151,10 +4151,17 @@
       document.documentElement.dir = dir(lang);
       /* Stored RTL language on an English-served hub: chrome translates,
          but the English body must stay LTR or punctuation/FAQ layout
-         breaks (visual check 14 Dec). Keep main content en/ltr. */
+         breaks (visual check 14 Dec). Keep main content en/ltr, and mark
+         translated top-10 RTL chrome (ur/ar) so zx-design.css right-aligns
+         only the translated blocks/lists; untagged English card/body
+         content stays LTR. ps has no dictionary yet, so no mark: its
+         English fallback must not be right-aligned as if translated. */
       if (serverLang === 'en' && lang !== 'en' && isRTL(lang)) {
         var main = document.querySelector('main');
-        if (main) { main.setAttribute('lang', 'en'); main.setAttribute('dir', 'ltr'); }
+        if (main) {
+          main.setAttribute('lang', 'en'); main.setAttribute('dir', 'ltr');
+          if (TOP10.indexOf(lang) !== -1) main.setAttribute('data-zx-rtl-chrome', '1');
+        }
       }
     }
     applyTo(document, lang);
