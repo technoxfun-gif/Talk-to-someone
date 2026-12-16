@@ -1445,3 +1445,32 @@ body.zx-home:not(.light) section.bg-cobalt-stage a:hover{color:#fff}
 @media(max-width:900px){.zxrb-bento{grid-template-columns:repeat(2,1fr)}.zxrb-stats{grid-template-columns:repeat(2,1fr)}.zxrb-steps,.zxrb-features{grid-template-columns:1fr}.zxrb-accordion{height:260px}}
 @media(max-width:560px){.zxrb-bento{grid-template-columns:1fr}.zxrb-tile-big,.zxrb-tile-wide{grid-column:span 1}.zxrb-accordion{flex-direction:column;height:auto}.zxrb-acc{min-height:92px}.zxrb-acc.is-open{min-height:220px}.zxrb-about{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.zxrb-showcase::before,.zxrb-grad,.zxrb-ico,.zxrb-track,.zxrb-typing i,.zxrb-acc-emoji{animation:none!important}.zxrb-tile,.zxrb-acc{transition:none}}
+
+/* ===== ZXSMOOTH 60fps pack: transform/opacity only, light blur ===== */
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overscroll-behavior-y:none}
+/* heavy glass blur -> light (biggest jank source on scroll) */
+.glass-card,.glass-card-dark,.zx-nav,.zx-chip,.zx-menu,.lang-menu,.zxrb-tile{backdrop-filter:blur(6px) saturate(130%)!important;-webkit-backdrop-filter:blur(6px) saturate(130%)!important}
+/* aurora orbs: cap blur, GPU layer, pause offscreen handled by IO class */
+.aurora-orb{filter:blur(28px)!important;will-change:transform;transform:translateZ(0)}
+.zxrb-showcase::before{filter:blur(18px)}
+/* will-change only while interacting, not on every card forever */
+.card,.glass-card,.glass-card-dark{will-change:auto!important}
+.card:hover,.glass-card:hover,.glass-card-dark:hover,.zxrb-tile:hover{will-change:transform}
+/* below-fold sections: skip rendering until near viewport = fast LCP + smooth scroll */
+.zxrb-showcase,.seo-wrap{content-visibility:auto;contain-intrinsic-size:auto 900px}
+/* accordion flex animation is layout-heavy: keep but GPU hint + shorter */
+.zxrb-acc{transform:translateZ(0)}
+/* images never cause layout shift */
+img{max-width:100%;height:auto}
+.zxrb-acc img{height:100%}
+/* marquee/carousel on compositor */
+.zx-marquee-track,.zxrb-track{will-change:transform;transform:translateZ(0)}
+/* touch: no 300ms delay, no tap flash */
+a,button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:768px){
+  .glass-card,.glass-card-dark,.zx-nav{backdrop-filter:blur(4px) saturate(120%)!important;-webkit-backdrop-filter:blur(4px) saturate(120%)!important}
+  .aurora-orb{filter:blur(20px)!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.zx-paused,.zx-paused *{animation-play-state:paused!important}

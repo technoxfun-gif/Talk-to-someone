@@ -212,3 +212,14 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* ZXSMOOTH: pause heavy animations when offscreen */
+(function(){
+  if(!('IntersectionObserver' in window))return;
+  function init(){
+    var els=document.querySelectorAll('.hero,.zxrb-showcase,.zx-marquee,section');
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){en.target.classList.toggle('zx-paused',!en.isIntersecting);});},{rootMargin:'120px'});
+    els.forEach(function(el){io.observe(el);});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
