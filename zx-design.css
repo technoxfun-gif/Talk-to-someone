@@ -890,7 +890,7 @@ body.zx-seo .zx-hero{position:relative;isolation:isolate;overflow:hidden;
   box-shadow:0 24px 60px rgba(10,12,56,.45),inset 0 1px 0 rgba(255,255,255,.25);
   background:
     linear-gradient(100deg,rgba(20,18,29,.82) 0%,rgba(20,18,29,.55) 46%,rgba(217,52,46,.48) 100%),
-    url("/assets/hero-lounge.jpg") center 38%/cover no-repeat,
+    url("/assets/home-1-900.jpg") center 38%/cover no-repeat,
     linear-gradient(135deg,var(--zx-coral),var(--zx-cobalt-deep))}
 body.zx-seo .zx-hero::before,body.zx-seo .zx-hero::after{content:"";position:absolute;
   border-radius:9999px;pointer-events:none;filter:blur(64px);z-index:0;
@@ -1193,12 +1193,12 @@ header.zx-head{position:sticky!important}
 body.zx-seo section.zx-hero{
   background:
     linear-gradient(100deg,rgba(217,52,46,.94) 0%,rgba(196,38,34,.88) 52%,rgba(20,18,29,.55) 100%),
-    url("/assets/hero-lounge.jpg") center 38%/cover no-repeat,
+    url("/assets/home-1-900.jpg") center 38%/cover no-repeat,
     linear-gradient(135deg,var(--zx-coral),#B8241F)!important}
 body.zx-seo.light section.zx-hero{
   background:
     linear-gradient(100deg,rgba(217,52,46,.94) 0%,rgba(196,38,34,.88) 52%,rgba(20,18,29,.55) 100%),
-    url("/assets/hero-lounge.jpg") center 38%/cover no-repeat,
+    url("/assets/home-1-900.jpg") center 38%/cover no-repeat,
     linear-gradient(135deg,var(--zx-coral),#B8241F)!important}
 body.zx-seo .zx-hero .zx-chip{background:rgba(20,18,29,.42);color:#fff;
   border-color:rgba(255,255,255,.5)}
@@ -1477,3 +1477,29 @@ a,button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 
 /* GAPFIX */
 body.zx-home .hero{min-height:0!important;height:auto!important}body.zx-home .hero+section{margin-top:0!important;padding-top:36px!important}.aurora-orb{position:absolute!important}
+
+/* ===== ZXKB all-device smooth pack ===== */
+/* tablet: comfortable grids, no cramped 3-col */
+@media(min-width:641px) and (max-width:1023px){
+  body.zx-seo .u-grid,body.zx-seo #zxHubCards,body.zx-seo #zxPerfCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .zxrb-bento{grid-template-columns:repeat(2,1fr)}
+}
+/* small phones 320-380px: nothing overflows, tap targets stay 44px */
+@media(max-width:380px){
+  body{font-size:15px}
+  .zx-chip{font-size:11px;padding:5px 9px}
+  a,button,summary{min-height:44px}
+  .zx-nav>a,.zx-nav>details>summary{min-height:40px}
+}
+/* weak devices / data saver: drop heavy effects, keep layout+colour */
+@media(prefers-reduced-data:reduce){
+  .aurora-orb,.zx-bubbles,.zx-marquee-track{animation:none!important}
+  .glass-card,.glass-card-dark,.zx-nav,.zx-chip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@media(max-width:768px){
+  .aurora-orb{animation-duration:14s!important}
+  .zx-marquee-track{animation-duration:26s!important}
+}
+/* long pages: skip offscreen rendering everywhere, not just showcase */
+section{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.hero,.zx-hero{content-visibility:visible}

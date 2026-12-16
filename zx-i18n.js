@@ -5233,6 +5233,9 @@
     if (r.source === 'query' || r.source === 'path') {
       try { localStorage.setItem('tts-lang', lang); } catch (e) {}
     }
+    /* Cookie mirror so the server can send only en+this language of
+       zx-i18n.js next time (KB pack); localStorage stays the source. */
+    try { document.cookie = 'tts-lang=' + lang + ';path=/;max-age=31536000;SameSite=Lax'; } catch (e) {}
     /* Bare "/" resolved to en by design: leave homepage untouched. */
     var serverLang = document.documentElement.lang || 'en';
     if (!(location.pathname === '/' && r.source !== 'query')) {

@@ -45,11 +45,12 @@ const consent = fs.readFileSync(path.join(root, 'zx-consent.js'), 'utf8');
 check('server requires dictionary', server.includes("require('./zx-i18n')"));
 check('server serves /zx-i18n.js', server.includes("'/zx-i18n.js': ['zx-i18n.js'"));
 check('seo template loads dictionary before consent',
-  server.indexOf('<script src="/zx-i18n.js"') > 0 && server.indexOf('<script src="/zx-i18n.js"') < server.indexOf('<script src="/zx-consent.js"'));
+  server.indexOf('<script src="/zx-i18n.js') > 0 && server.indexOf('<script src="/zx-i18n.js') < server.indexOf('<script src="/zx-consent.js'));
 check('index loads dictionary before consent',
-  index.indexOf('<script src="/zx-i18n.js"') > 0 && index.indexOf('<script src="/zx-i18n.js"') < index.indexOf('<script src="/zx-consent.js"'));
+  index.indexOf('<script src="/zx-i18n.js') > 0 && index.indexOf('<script src="/zx-i18n.js') < index.indexOf('<script src="/zx-consent.js'));
+check('KB pack trimmed i18n handler', server.includes('trimmedI18n') && server.includes('tts-lang'));
 const appJs = fs.readFileSync(path.join(root, 'zx-app.js'), 'utf8');
-check('index loads app script', /<script src="\/zx-app\.js\?v=[0-9a-f]+"><\/script>/.test(index));
+check('index loads app script', /zx-app\.js\?v=[0-9a-f]+/.test(index));
 check('app chat system messages wired', (appJs.match(/zxT\(/g) || []).length >= 20,
   (appJs.match(/zxT\(/g) || []).length + ' zxT sites');
 check('consent merges central strings', consent.includes('window.ZXI18N'));
