@@ -1348,3 +1348,19 @@ header.zx-head .zx-start span{overflow:hidden;text-overflow:ellipsis;white-space
 @media(max-width:1279px){header.zx-head{gap:8px;padding-inline:14px!important}header.zx-head .zx-nav{gap:2px}header.zx-head .zx-nav a,header.zx-head .zx-nav summary{padding-inline:8px!important;font-size:14px}header.zx-head .zx-inbox{padding-inline:12px}header.zx-head .zx-start{max-width:190px}}
 @media(max-width:1023px){header.zx-head .zx-start{max-width:170px;padding-inline:12px!important}}
 @media(prefers-reduced-motion:reduce){.zx-start::after,#startBtn::after,#randomBtn::after{display:none}body.zx-home section:not(.hero)::before{animation:none}.zx-reveal{opacity:1;transform:none;transition:none}.card:hover,.glass-card:hover{transform:none!important}}
+
+/* WOW5 16Dec: small nav comet, no detached sheen, no empty blue gap, blue contrast */
+.zx-start::before,#startBtn::before,#randomBtn::before,.shimmer-btn.zx-start::before{content:none!important;display:none!important;animation:none!important}
+.zx-start::after,#startBtn::after,#randomBtn::after{content:""!important;position:absolute!important;top:0!important;left:0!important;width:8px!important;height:8px!important;margin:-4px!important;border-radius:50%!important;background:radial-gradient(circle,#fff 0 30%,#ffd166 55%,rgba(255,46,99,.9) 78%,transparent 82%)!important;box-shadow:0 0 8px 2px rgba(255,209,102,.9),0 0 14px 4px rgba(255,46,99,.45)!important;transform:none!important;pointer-events:none!important;z-index:4!important;offset-path:inset(0 round 999px);offset-distance:0%;animation:zxComet 2.4s linear infinite!important}
+header .zx-start::after,header.zx-head .zx-start::after{width:6px!important;height:6px!important;margin:-3px!important;box-shadow:0 0 6px 1px rgba(255,209,102,.9),0 0 10px 2px rgba(255,46,99,.4)!important}
+body.zx-home .hero{min-height:0!important}
+.hero .py-section{padding-top:22px!important;padding-bottom:10px!important}
+body.zx-home .hero+section{padding-top:34px!important}
+body.zx-home .hero+section>div{gap:44px!important}
+body.zx-home:not(.light) section.bg-cobalt-stage [class~="text-light-on-surface-variant"],body.zx-home:not(.light) .seo-wrap [class~="text-light-on-surface-variant"]{color:#EEF0FF!important}
+body.zx-home:not(.light) section.bg-cobalt-stage [class~="text-cobalt-deep"]{color:rgba(255,255,255,.30)!important}
+body.zx-home:not(.light) section.bg-cobalt-stage .glass-card{background:linear-gradient(135deg,rgba(20,18,45,.62),rgba(42,52,184,.55))!important;border:1px solid rgba(255,255,255,.30)!important}
+body.zx-home:not(.light) section.bg-cobalt-stage a{color:#FFD166}
+body.zx-home:not(.light) section.bg-cobalt-stage a:hover{color:#fff}
+@media(max-width:640px){.hero .py-section{padding-top:14px!important;padding-bottom:8px!important}body.zx-home .hero+section{padding-top:24px!important}body.zx-home .hero+section>div{gap:32px!important}}
+@media(prefers-reduced-motion:reduce){.zx-start::after,#startBtn::after,#randomBtn::after{display:none!important}}
