@@ -116,7 +116,8 @@ check('RTL chrome alignment wired (ur/ar only, English body stays LTR)', (() => 
     css.includes('direction:rtl;text-align:right');
 })());
 check('RTL hero chrome placement (chips/crumb/CTA row flip, body untouched)', (() => {
-  return css.includes('main[data-zx-rtl-chrome="1"] .zx-crumb{direction:rtl;text-align:right}') &&
+  return css.includes('main[data-zx-rtl-chrome="1"] .zx-crumb{display:flex;width:fit-content;') &&
+    css.includes('margin-left:auto;direction:rtl;text-align:right}') &&
     css.includes('main[data-zx-rtl-chrome="1"] .zx-hero{direction:rtl;text-align:right}') &&
     css.includes('main[data-zx-rtl-chrome="1"] .zx-hero .zx-chips{justify-content:flex-start}');
 })());

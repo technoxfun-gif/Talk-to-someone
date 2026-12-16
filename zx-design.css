@@ -1283,7 +1283,8 @@ main[data-zx-rtl-chrome="1"] select[data-zx-i18n-aria]{
    pill and the CTA + adults note sat left inside the right-aligned
    RTL hero. Flip only those chrome rows; hero body text above and
    untagged English cards below keep their existing layout. */
-main[data-zx-rtl-chrome="1"] .zx-crumb{direction:rtl;text-align:right}
+main[data-zx-rtl-chrome="1"] .zx-crumb{display:flex;width:fit-content;
+  margin-left:auto;direction:rtl;text-align:right}
 main[data-zx-rtl-chrome="1"] .zx-hero{direction:rtl;text-align:right}
 main[data-zx-rtl-chrome="1"] .zx-hero .zx-chips{justify-content:flex-start}
 main[data-zx-rtl-chrome="1"] .zx-hero .zx-hero-note{margin-inline-start:14px}
