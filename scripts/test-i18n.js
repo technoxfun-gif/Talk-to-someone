@@ -103,6 +103,7 @@ check('hub doc title/desc tagged + translated top-10', ['Tools','Games','Learn',
   i18n.STR.ur['hubDesc'+h].includes('18+') === i18n.STR.en['hubDesc'+h].includes('18+')) &&
   server.includes('data-zx-doc-title') && server.includes('data-zx-doc-desc') &&
   fs.readFileSync(path.join(root, 'zx-i18n.js'), 'utf8').includes('document.title = v'));
+check('tools/learn all-pages child labels tagged + translated top-10', (()=>{const ks=Object.keys(i18n.STR.en).filter(k=>k.startsWith('childTools')||k.startsWith('childLearn'));return ks.length===51&&ks.every(k=>i18n.TOP10.every(l=>i18n.STR[l][k]))&&['childToolsCalculator','childToolsWorldClock','childLearnMathsPractice','childLearnGeographyQuiz'].every(k=>i18n.TOP10.every(l=>i18n.STR[l][k]!==i18n.STR.en[k]))&&server.includes('CHILD_I18N')&&server.includes("'/tools/calculator/':'childToolsCalculator'")&&server.includes("'/learn/algebra-practice/':'childLearnAlgebraPractice'");})());
 check('hero adults-only note tagged', (server.match(/zx-hero-note" data-zx-i18n="adultsOnly/g) || []).length === 3);
 console.log(failures ? ('\n' + failures + ' FAILURE(S)') : '\nALL PASS');
 process.exit(failures ? 1 : 0);
