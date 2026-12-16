@@ -1260,3 +1260,22 @@ body.light .zx-nav .zx-menu a:hover,body.light .lang-menu a:hover{
   .zx-nav .zx-menu{position:fixed;inset-inline:12px;width:auto;max-height:70vh;overflow-y:auto}
   header.zx-nav-open .zx-nav .zx-menu{position:static;box-shadow:none!important}
 }
+
+/* RTL chrome alignment (Infinity4, 16 Dec 2026): on an English-served
+   hub with Urdu/Arabic selected, main stays dir=ltr so the English
+   card/module body keeps its layout, but the translated chrome was
+   left-aligned inside it (hero/list headings, child labels — visual
+   check 16 Dec). zx-i18n.js marks that state data-zx-rtl-chrome=1;
+   only tagged (translated) blocks and lists holding only tagged links
+   flip to RTL. Untagged English content is untouched. */
+main[data-zx-rtl-chrome="1"] :is(h1,h2,h3,h4,p,li,summary,div)[data-zx-i18n],
+main[data-zx-rtl-chrome="1"] li:has(>a[data-zx-i18n]),
+main[data-zx-rtl-chrome="1"] summary:has(>[data-zx-i18n]),
+main[data-zx-rtl-chrome="1"] p:has(>span[data-zx-i18n]),
+main[data-zx-rtl-chrome="1"] ul:has(>li>a[data-zx-i18n]),
+main[data-zx-rtl-chrome="1"] ol:has(>li[data-zx-i18n]){
+  direction:rtl;text-align:right}
+main[data-zx-rtl-chrome="1"] .zx-hero p[data-zx-i18n]{margin-left:auto}
+main[data-zx-rtl-chrome="1"] input[data-zx-i18n-placeholder],
+main[data-zx-rtl-chrome="1"] select[data-zx-i18n-aria]{
+  direction:rtl;text-align:right}
