@@ -3436,8 +3436,8 @@ function seoPage(path,p){
   const ctx=(p.ctx||[]).map(c=>{const lbl=c[1]==='/international-chat/'?zxI18n.t(lang,'internationalChat'):c[1]==='/community-guidelines/'?zxI18n.t(lang,'communityGuidelines'):c[2];return '<p>'+bdi(c[0])+'<a href="'+c[1]+'">'+bdi(lbl)+'</a>'+bdi(c[3])+'</p>'}).join('');
   const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
   const hubKey={'/tools/':'Tools','/games/':'Games','/learn/':'Learn','/assistants/':'Assistants','/communities/':'Communities'}[path]||null;
-  const REL_I18N={games:'games',communities:'communities',world:'worldExplorer',ai:'aiHub',safety:'safetyCenter','random-chat':'relRandomChat','group-chat':'relGroupChat'};
-  const rel=p.rel.map(r=>{const k=hubKey?REL_I18N[r]:null;return '<li><a href="/'+r+'/"'+(k?' data-zx-i18n="'+k+'"':'')+'>'+seoEsc(SEO_LABELS[r]||r)+'</a></li>';}).join('');
+  const REL_I18N={games:'games',communities:'communities',world:'worldExplorer',ai:'aiHub',safety:'safetyCenter','random-chat':'relRandomChat','group-chat':'relGroupChat','anonymous-chat':'relAnonymousChat','chat-with-strangers':'relStrangers','chat-without-login':'relNoLogin','talk-to-strangers':'relTalk','omegle-alternative':'relOmegle','india-chat':'relIndia','hindi-chat':'relHindi','video-chat':'relVideoPaused','ai-friend':'relAiFriend','telegram-bot':'relTelegramBot','bored-chat':'relBored',privacy:'relPrivacyPolicy','meet-new-people-online':'relMeetNew','text-chat-with-strangers':'relTextChat','international-chat':'relInternational'};
+  const rel=p.rel.map(r=>{const k=REL_I18N[r]||null;return '<li><a href="/'+r+'/"'+(k?' data-zx-i18n="'+k+'"':'')+'>'+seoEsc(SEO_LABELS[r]||r)+'</a></li>';}).join('');
   const intro=p.intro.map((t,i)=>{const k=hubKey?('hubIntro'+hubKey+(i?'2':'')):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<p'+tag+'>'+bdi(t)+'</p>'}).join('');
   const how=p.how&&p.how.length?'<h2 data-zx-i18n="howItWorks">'+seoEsc(zxI18n.t(lang,'howItWorks'))+'</h2><ol>'+p.how.map((t,i)=>{const k=hubKey?('hubHow'+hubKey+(i+1)):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<li'+tag+'>'+bdi(t)+'</li>'}).join('')+'</ol>':'';
   const fp=(p.fp||[]).map((t,i)=>{const k=hubKey&&!i?('hubFp'+hubKey):null;const tag=(k&&zxI18n.STR.en[k])?' data-zx-i18n="'+k+'"':'';return '<p'+tag+'>'+bdi(t)+'</p>'}).join('');
@@ -3474,8 +3474,9 @@ function seoPage(path,p){
       .replace('<h2>🆕 More learning activities</h2>','<h2 data-zx-i18n="hubLearnMore">🆕 More learning activities</h2>')
       .replace('<h2>Small daily practice, many subjects</h2>','<h2 data-zx-i18n="hubLearnSmallDaily">Small daily practice, many subjects</h2>');
   }
-  const docTitleKey=hubKey?('hubTitle'+hubKey):null;
-  const docDescKey=hubKey?('hubDesc'+hubKey):null;
+  const CORE_DOC={'/anonymous-chat/':'Anonymous','/random-chat/':'Random','/chat-with-strangers/':'Strangers','/chat-without-login/':'NoLogin','/talk-to-strangers/':'Talk','/omegle-alternative/':'Omegle','/india-chat/':'India','/hindi-chat/':'Hindi'}[path]||null;
+  const docTitleKey=hubKey?('hubTitle'+hubKey):(CORE_DOC?('coreTitle'+CORE_DOC):null);
+  const docDescKey=hubKey?('hubDesc'+hubKey):(CORE_DOC?('coreDesc'+CORE_DOC):null);
   return '<!doctype html><html lang="'+lang+'"'+(rtl?' dir="rtl"':' dir="ltr"')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
   +'<title'+(docTitleKey?' data-zx-doc-title="'+docTitleKey+'"':'')+'>'+bidiMeta(p.title)+'</title><meta name="description"'+(docDescKey?' data-zx-doc-desc="'+docDescKey+'"':'')+' content="'+bidiMeta(p.desc)+'">'
   +'<meta name="robots" content="'+seoEligibility.robotsFor(path)+'"><link rel="canonical" href="'+url+'">'+altLinks+'<meta name="theme-color" content="#14121D"><script src="/zx-i18n.js" defer></script><script src="/zx-consent.js" defer></script><link rel="stylesheet" href="/zx-design.css?v=zxold4"><script src="/zx-design.js?v=zxdrop1" defer></script>'
