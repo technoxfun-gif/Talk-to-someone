@@ -3414,13 +3414,59 @@ for(const p of Object.values(SEO_PAGES)){
     p.desc=(sent>80?cut.slice(0,sent+1):cut.replace(/\s+\S*$/,'').trim()+'.');
   }
 }
+
+/* GSC CTR round (16 Dec 2026): impressions without clicks on the blog
+ * conversation-starters page (exact query "conversation starters for
+ * strangers") and language homepages ko/uk/pt/cs/fil/tr/ar/hy/es/de/th.
+ * Honest, localized title/meta only: language name + free filters +
+ * no-login, all true today. Homepage title/description untouched
+ * (freeze); robots/safety untouched. OG/Twitter reuse title/desc in
+ * both renderers, so they stay in sync automatically. */
+seoSet('/blog/conversation-starters-with-strangers/', {
+  title: "25 Conversation Starters for Strangers | ZEProX",
+  desc: "25 friendly conversation starters for strangers, with follow-up questions and respectful openers for anonymous chat. Free, no login. Adults 18+."
+});
+seoSet('/ko/', { title: "한국어 무료 랜덤 채팅 – 가입 없이 익명 대화 | ZEProX",
+  desc: "낯선 사람과 한국어로 무료 익명 랜덤 채팅. 가입·이메일·전화번호 없이, 무료 필터로 한 번의 클릭으로 대화 시작. 성인 18+." });
+seoSet('/uk/', { title: "Український випадковий чат безкоштовно, без входу | ZEProX",
+  desc: "Безкоштовний анонімний випадковий чат українською з незнайомцями. Без входу, email чи телефону, з безкоштовними фільтрами. 18+." });
+seoSet('/pt/', { title: "Chat aleatório grátis em português, sem cadastro | ZEProX",
+  desc: "Chat aleatório grátis e anônimo em português com estranhos. Sem cadastro, e-mail ou telefone; filtros grátis, um clique e converse. 18+." });
+seoSet('/cs/', { title: "Český náhodný chat zdarma, bez přihlášení | ZEProX",
+  desc: "Bezplatný anonymní náhodný chat česky s cizími lidmi. Bez přihlášení, e-mailu nebo telefonu, s filtry zdarma. Začni jedním kliknutím. 18+." });
+seoSet('/fil/', { title: "Random chat sa Filipino, libre at walang login | ZEProX",
+  desc: "Mag-random chat nang libre at anonymous sa Filipino. Walang login, email o phone number; may libreng filters, isang click, usap agad. 18+." });
+seoSet('/tr/', { title: "Türkçe ücretsiz rastgele sohbet, giriş yok | ZEProX",
+  desc: "Yabancılarla Türkçe ücretsiz ve anonim rastgele sohbet. Giriş, e-posta veya telefon gerekmez; ücretsiz filtrelerle tek tıkla başla. 18+." });
+seoSet('/ar/', { title: "دردشة عشوائية مجانية بالعربية بدون تسجيل | ZEProX",
+  desc: "دردشة عشوائية مجانية ومجهولة بالعربية مع غرباء. بدون تسجيل أو بريد إلكتروني أو رقم هاتف، مع فلاتر مجانية. للبالغين 18+." });
+seoSet('/hy/', { title: "Հայերեն պատահական զրույց անվճար, առանց մուտքի | ZEProX",
+  desc: "Անվճար անանուն պատահական զրույց հայերեն օտար մարդկանց հետ։ Առանց մուտքի, էլփոստի կամ հեռախոսի, անվճար ֆիլտրերով։ 18+։" });
+seoSet('/es/', { title: "Chat aleatorio gratis en español, sin registro | ZEProX",
+  desc: "Chat aleatorio gratis y anónimo en español con desconocidos. Sin registro, correo ni teléfono; filtros gratis, un clic y a hablar. 18+." });
+seoSet('/de/', { title: "Deutscher Zufallschat kostenlos, ohne Anmeldung | ZEProX",
+  desc: "Kostenloser anonymer Zufallschat auf Deutsch mit Fremden. Ohne Anmeldung, E-Mail oder Telefonnummer, mit Gratis-Filtern. Erwachsene 18+." });
+seoSet('/th/', { title: "แชทสุ่มภาษาไทยฟรี ไม่ต้องเข้าสู่ระบบ | ZEProX",
+  desc: "แชทสุ่มแบบไม่ระบุตัวตนภาษาไทยกับคนแปลกหน้าฟรี ไม่ต้องเข้าสู่ระบบ อีเมล หรือเบอร์โทร มีตัวกรองฟรี คลิกเดียวเริ่มคุยได้ 18+" });
+/* Internal links: blog + key landings -> conversation starters and the
+ * Telegram bot page (related-pages card, descriptive anchors). */
+[['/blog/',['telegram-bot']],
+ ['/blog/conversation-starters-with-strangers/',['telegram-bot']],
+ ['/chat-with-strangers/',['blog/conversation-starters-with-strangers','telegram-bot']],
+ ['/random-chat/',['blog/conversation-starters-with-strangers','telegram-bot']],
+ ['/anonymous-chat/',['blog/conversation-starters-with-strangers']],
+ ['/talk-to-strangers/',['telegram-bot']],
+ ['/meet-new-people-online/',['blog/conversation-starters-with-strangers','telegram-bot']]
+].forEach(function(pair){var pg=SEO_PAGES[pair[0]];if(!pg)return;pg.rel=pg.rel||[];
+  pair[1].forEach(function(r){if(!pg.rel.includes(r))pg.rel.push(r);});});
+
 function hubChildLinks(path,lang){
   if(!['/tools/','/games/','/learn/','/communities/','/world/'].includes(path))return '';
   const kids=Object.keys(SEO_PAGES).filter(k=>k.startsWith(path)&&k!==path&&k.slice(path.length).indexOf('/')===k.slice(path.length).length-1&&seoEligibility.isIndexable(k));
   if(!kids.length)return '';
   const CHILD_I18N={'/tools/calculator/':'childToolsCalculator','/tools/unit-converter/':'childToolsUnitConverter','/tools/world-clock/':'childToolsWorldClock','/tools/pomodoro-timer/':'childToolsPomodoroTimer','/tools/password-generator/':'childToolsPasswordGenerator','/tools/qr-code-generator/':'childToolsQrCodeGenerator','/tools/word-counter/':'childToolsWordCounter','/tools/colour-palette/':'childToolsColourPalette','/tools/decision-wheel/':'childToolsDecisionWheel','/tools/age-calculator/':'childToolsAgeCalculator','/tools/bmi-calculator/':'childToolsBmiCalculator','/tools/json-formatter/':'childToolsJsonFormatter','/tools/base64-encode-decode/':'childToolsBase64','/tools/uuid-generator/':'childToolsUuidGenerator','/tools/sha256-hash-generator/':'childToolsSha256','/tools/slug-generator/':'childToolsSlugGenerator','/tools/scientific-calculator/':'childToolsScientificCalculator','/tools/roman-numerals-converter/':'childToolsRomanNumerals','/tools/emi-calculator/':'childToolsEmiCalculator','/tools/compound-interest-calculator/':'childToolsCompoundInterest','/tools/gst-calculator/':'childToolsGstCalculator','/tools/discount-calculator/':'childToolsDiscountCalculator','/tools/tip-bill-split/':'childToolsTipBillSplit','/tools/morse-code-translator/':'childToolsMorseCode','/tools/sip-calculator/':'childToolsSipCalculator','/tools/percentage-calculator/':'childToolsPercentageCalculator','/tools/stopwatch/':'childToolsStopwatch','/tools/date-difference-calculator/':'childToolsDateDifference','/tools/fraction-calculator/':'childToolsFractionCalculator','/tools/regex-tester/':'childToolsRegexTester','/tools/csv-to-json-converter/':'childToolsCsvToJson','/tools/text-to-speech/':'childToolsTextToSpeech','/tools/attendance-calculator/':'childToolsAttendanceCalculator','/tools/cgpa-to-percentage/':'childToolsCgpaToPercentage','/tools/fd-calculator/':'childToolsFdCalculator','/learn/vocabulary-flashcards/':'childLearnVocabularyFlashcards','/learn/maths-practice/':'childLearnMathsPractice','/learn/typing-practice/':'childLearnTypingPractice','/learn/general-knowledge-quiz/':'childLearnGeneralKnowledgeQuiz','/learn/geography-quiz/':'childLearnGeographyQuiz','/learn/english-speaking-practice/':'childLearnEnglishSpeaking','/learn/html-css-js-playground/':'childLearnHtmlCssJsPlayground','/learn/science-quiz/':'childLearnScienceQuiz','/learn/multiplication-tables/':'childLearnMultiplicationTables','/learn/hindi-vocabulary-quiz/':'childLearnHindiVocabularyQuiz','/learn/history-quiz/':'childLearnHistoryQuiz','/learn/travel-phrasebook/':'childLearnTravelPhrasebook','/learn/element-symbols-quiz/':'childLearnElementSymbolsQuiz','/learn/fractions-practice/':'childLearnFractionsPractice','/learn/grammar-quiz/':'childLearnGrammarQuiz','/learn/algebra-practice/':'childLearnAlgebraPractice','/games/2048/':'childGames2048','/games/chess/':'childGamesChess','/games/checkers/':'childGamesCheckers','/games/connect-four/':'childGamesConnectFour','/games/memory-match/':'childGamesMemoryMatch','/games/word-scramble/':'childGamesWordScramble','/games/sudoku/':'childGamesSudoku','/games/minesweeper/':'childGamesMinesweeper','/games/snake/':'childGamesSnake','/games/breakout/':'childGamesBreakout','/games/reversi/':'childGamesReversi','/games/pong/':'childGamesPong','/games/sliding-puzzle/':'childGamesSlidingPuzzle','/games/tic-tac-toe/':'childGamesTicTacToe','/games/hangman/':'childGamesHangman','/games/flappy/':'childGamesFlappy','/games/reaction-test/':'childGamesReactionTest','/games/dots-and-boxes/':'childGamesDotsBoxes','/games/mancala/':'childGamesMancala','/games/battleship/':'childGamesBattleship','/games/tower-of-hanoi/':'childGamesTowerHanoi','/games/nonogram/':'childGamesNonogram','/games/word-search/':'childGamesWordSearch','/communities/cricket/':'childCommCricket','/communities/gaming/':'childCommGaming','/communities/music/':'childCommMusic','/communities/anime/':'childCommAnime','/communities/study/':'childCommStudy','/communities/language-exchange/':'childCommLanguageExchange','/communities/football/':'childCommFootball','/communities/movies/':'childCommMovies','/communities/technology/':'childCommTechnology','/communities/education/':'childCommEducation','/communities/travel/':'childCommTravel','/communities/food/':'childCommFood','/communities/books/':'childCommBooks','/communities/fitness/':'childCommFitness','/communities/photography/':'childCommPhotography','/communities/art-design/':'childCommArtDesign','/communities/automobiles/':'childCommAutomobiles','/communities/comedy/':'childCommComedy','/communities/writing-poetry/':'childCommWritingPoetry','/communities/chess/':'childCommChess','/communities/yoga-wellness/':'childCommYogaWellness','/communities/pets/':'childCommPets','/communities/startups-business/':'childCommStartupsBusiness','/communities/space-science/':'childCommSpaceScience','/communities/fashion-beauty/':'childCommFashionBeauty','/communities/gardening/':'childCommGardening','/communities/history-culture/':'childCommHistoryCulture','/communities/careers/':'childCommCareers','/communities/dance/':'childCommDance','/communities/programming/':'childCommProgramming','/communities/mathematics/':'childCommMathematics','/communities/environment/':'childCommEnvironment','/communities/motorcycles/':'childCommMotorcycles','/communities/podcasts/':'childCommPodcasts','/communities/board-games/':'childCommBoardGames','/communities/running-fitness/':'childCommRunningFitness','/communities/personal-finance/':'childCommPersonalFinance','/communities/parenting-family/':'childCommParentingFamily','/communities/camping-outdoors/':'childCommCampingOutdoors','/communities/knitting-crafts/':'childCommKnittingCrafts','/communities/astronomy/':'childCommAstronomy','/communities/sneakers-streetwear/':'childCommSneakersStreetwear'};
   const items=kids.map(k=>{const q=SEO_PAGES[k];const label=(q.crumb||q.h1||k).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?\s*/u,'');const ck=CHILD_I18N[k];return '<li><a href="'+k+'"'+(ck?' data-zx-i18n="'+ck+'"':'')+'>'+seoEsc(label)+'</a></li>';}).join('');
-  return '<div class="card"><h2 data-zx-i18n="allPagesSection">'+seoEsc(zxI18n.t(lang||'en','allPagesSection'))+'</h2><details><summary><span data-zx-i18n="pagesCount" data-zx-i18n-count="'+kids.length+'">'+seoEsc(zxI18n.t(lang||'en','pagesCount',{count:kids.length}))+'</span></summary><ul>'+items+'</ul></details></div>';
+  return '<div class="card"><h2 data-zx-i18n="allPagesSection">'+seoEsc(zxI18n.t(lang||'en','allPagesSection'))+'</h2><details><summary><span data-zx-i18n="pagesCount" data-zx-i18n-count="'+kids.length+'">'+seoEsc(zxI18n.t(lang||'en','pagesCount',{count:kids.length}))+'</span></summary><ul>'+items+'</ul></details></div>'+'<div class="card"><h2>Start a conversation</h2><p><a href="/blog/conversation-starters-with-strangers/">25 conversation starters for strangers</a> · <a href="/telegram-bot/">ZEProX Telegram bot</a> · <a href="/ko/" hreflang="ko">한국어 랜덤 채팅</a> · <a href="/uk/" hreflang="uk">Український чат</a> · <a href="/pt/" hreflang="pt">Chat em português</a> · <a href="/cs/" hreflang="cs">Český chat</a></p></div>';
 }
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
@@ -3515,7 +3561,7 @@ function renderHomeLang(path,p){
   html=html.replace('<link rel="canonical" href="https://zeprox.cyou/" />',
     '<link rel="canonical" href="https://zeprox.cyou'+path+'" />'+(p.alt?p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join(''):''));
   // og/twitter must describe THIS language page, not the English homepage
-  const ogLocale={hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY',fil:'fil_PH',bn:'bn_BD',ur:'ur_PK',ar:'ar_EG',fr:'fr_FR',de:'de_DE',ja:'ja_JP',ko:'ko_KR',ta:'ta_IN',tr:'tr_TR',vi:'vi_VN'}[lang];
+  const ogLocale={hi:'hi_IN',es:'es_ES',pt:'pt_BR',id:'id_ID',ms:'ms_MY',fil:'fil_PH',bn:'bn_BD',ur:'ur_PK',ar:'ar_EG',fr:'fr_FR',de:'de_DE',ja:'ja_JP',ko:'ko_KR',ta:'ta_IN',tr:'tr_TR',vi:'vi_VN',uk:'uk_UA',cs:'cs_CZ',hy:'hy_AM',fil:'fil_PH'}[lang];
   html=html.replace(/(<meta property="og:url" content=")[^"]*(")/,'$1https://zeprox.cyou'+path+'$2');
   html=html.replace(/(<meta property="og:title" content=")[^"]*(")/,'$1'+seoEsc(p.title)+'$2');
   html=html.replace(/(<meta property="og:description" content=")[^"]*(")/,'$1'+seoEsc(p.desc)+'$2');
