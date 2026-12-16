@@ -1279,3 +1279,11 @@ main[data-zx-rtl-chrome="1"] .zx-hero p[data-zx-i18n]{margin-left:auto}
 main[data-zx-rtl-chrome="1"] input[data-zx-i18n-placeholder],
 main[data-zx-rtl-chrome="1"] select[data-zx-i18n-aria]{
   direction:rtl;text-align:right}
+/* Hero chrome placement (16 Dec follow-up): badge chips, breadcrumb
+   pill and the CTA + adults note sat left inside the right-aligned
+   RTL hero. Flip only those chrome rows; hero body text above and
+   untagged English cards below keep their existing layout. */
+main[data-zx-rtl-chrome="1"] .zx-crumb{direction:rtl;text-align:right}
+main[data-zx-rtl-chrome="1"] .zx-hero{direction:rtl;text-align:right}
+main[data-zx-rtl-chrome="1"] .zx-hero .zx-chips{justify-content:flex-start}
+main[data-zx-rtl-chrome="1"] .zx-hero .zx-hero-note{margin-inline-start:14px}
