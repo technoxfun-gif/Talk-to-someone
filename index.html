@@ -271,14 +271,18 @@ body.zx-home.light .hero,body.zx-home.light .zx-solar{color:#fff}
 #zxRotate.zx-out{opacity:0;transform:translateY(8px)}
 @media(prefers-reduced-motion:reduce){.zx-hero::after,.card li{animation:none}.card:hover{transform:none}}
 
-/* WOW fix 16Dec */
+/* WOW fix 16Dec + hero spacing repair: decorative layers MUST stay absolute.
+   .hero>*{position:relative} had turned .aurora-orb blocks in-flow (~700px),
+   pushing nav/content to the bottom. Exclude shade/orbs explicitly. */
 .hero{position:relative;isolation:isolate}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(45% 60% at 18% 25%,rgba(125,211,252,.55),transparent 70%),radial-gradient(42% 55% at 82% 18%,rgba(255,209,102,.50),transparent 70%),radial-gradient(50% 60% at 60% 92%,rgba(167,139,250,.45),transparent 70%);filter:blur(30px);animation:zxAuroraMove 12s ease-in-out infinite alternate;pointer-events:none;z-index:0}
-.hero>*{position:relative;z-index:2}
-.zx-start,#startBtn,#randomBtn{border:3px solid transparent!important;background:linear-gradient(#14121D,#14121D) padding-box,conic-gradient(from var(--zx-a),#ffd166,#ff6b6b,#7dd3fc,#a78bfa,#ffd166) border-box!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,209,102,.35),0 12px 34px rgba(20,18,29,.45),0 0 28px rgba(255,107,107,.55);animation:zxSpin 3s linear infinite}
-header .zx-start{background:linear-gradient(#ffd166,#ffd166) padding-box,conic-gradient(from var(--zx-a),#fff,#ff6b6b,#7dd3fc,#fff) border-box!important;color:#14121D!important}
-#zxRotate{min-width:0;background:#14121D;color:#ffd166;padding:2px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(20,18,29,.35)}
-.zx-rotate-line{font-weight:700}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(45% 60% at 15% 20%,rgba(56,189,248,.85),transparent 70%),radial-gradient(42% 55% at 85% 15%,rgba(255,209,102,.80),transparent 70%),radial-gradient(50% 60% at 60% 95%,rgba(167,139,250,.75),transparent 70%),radial-gradient(38% 48% at 35% 80%,rgba(74,222,128,.55),transparent 70%),radial-gradient(36% 44% at 92% 78%,rgba(244,114,182,.60),transparent 70%);filter:blur(26px) saturate(1.5);animation:zxAuroraMove 10s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+.hero>*:not(.zx-hero-shade):not(.aurora-orb){position:relative;z-index:2}
+.hero>.zx-hero-shade,.hero>.aurora-orb{position:absolute!important}
+body.zx-home .hero{min-height:min(680px,100svh)}
+.zx-start,#startBtn,#randomBtn{border:4px solid transparent!important;background:linear-gradient(#14121D,#14121D) padding-box,conic-gradient(from var(--zx-a),#fff 0deg,#ffd166 60deg,#ff2e63 140deg,#38bdf8 220deg,#a78bfa 300deg,#fff 360deg) border-box!important;color:#fff!important;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 22px rgba(255,209,102,.85),0 0 44px rgba(255,46,99,.65),0 14px 36px rgba(20,18,29,.5);animation:zxSpin 2.4s linear infinite}
+header .zx-start{background:linear-gradient(#ffd166,#ffd166) padding-box,conic-gradient(from var(--zx-a),#fff 0deg,#ff2e63 90deg,#38bdf8 180deg,#a78bfa 270deg,#fff 360deg) border-box!important;color:#14121D!important}
+#zxRotate{min-width:0;background:rgba(20,18,29,.85);color:#fff;padding:2px 14px;border:2px solid #ffd166;border-radius:999px;box-shadow:0 6px 20px rgba(20,18,29,.45);text-shadow:none}
+.zx-rotate-line{font-weight:800;color:#fff!important;text-shadow:0 2px 14px rgba(20,18,29,.8)}
 @media(min-width:1024px){.zx-hero-right{display:flex!important}}
 @media(prefers-reduced-motion:reduce){.hero::after{animation:none}}
 </style></head>
@@ -311,7 +315,7 @@ header .zx-start{background:linear-gradient(#ffd166,#ffd166) padding-box,conic-g
     <div class="lang-suggest" id="langSuggest" hidden></div>
     <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center">
       <div class="lg:col-span-7 flex flex-col gap-gutter-md">
-        <div class="zx-chips" aria-label="ZEProX highlights"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">💬 Free chat</span><span class="zx-chip">🎮 1550 Play</span><span class="zx-chip">🌐 60 Languagess</span></div>
+        <div class="zx-chips" aria-label="ZEProX highlights"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">💬 Free chat</span><span class="zx-chip">🎮 1550 Play</span><span class="zx-chip">🌐 60 Languages</span></div>
         <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-coral-hero text-balance">Talk to Anyone<br>In One Click</h1><p class="zx-rotate-line" style="font-size:1.15rem;margin-top:14px">Chat about <span id="zxRotate">music</span> with someone new</p>
         <p class="font-body text-body-lg text-on-coral-hero max-w-md text-pretty">Free anonymous one-to-one chat. No login, no email, no phone number. Invent a quick chat name and meet a stranger worldwide.</p>
         <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
