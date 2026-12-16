@@ -3474,7 +3474,7 @@ function seoPage(path,p){
       .replace('<h2>🆕 More learning activities</h2>','<h2 data-zx-i18n="hubLearnMore">🆕 More learning activities</h2>')
       .replace('<h2>Small daily practice, many subjects</h2>','<h2 data-zx-i18n="hubLearnSmallDaily">Small daily practice, many subjects</h2>');
   }
-  const CORE_DOC={'/anonymous-chat/':'Anonymous','/random-chat/':'Random','/chat-with-strangers/':'Strangers','/chat-without-login/':'NoLogin','/talk-to-strangers/':'Talk','/omegle-alternative/':'Omegle','/india-chat/':'India','/hindi-chat/':'Hindi'}[path]||null;
+  const CORE_DOC={'/anonymous-chat/':'Anonymous','/random-chat/':'Random','/chat-with-strangers/':'Strangers','/chat-without-login/':'NoLogin','/talk-to-strangers/':'Talk','/omegle-alternative/':'Omegle','/india-chat/':'India','/hindi-chat/':'Hindi','/group-chat/':'Group','/video-chat/':'Video','/ai-friend/':'AiFriend','/safety/':'Safety','/telegram-bot/':'Telegram','/bored-chat/':'Bored','/text-chat-with-strangers/':'TextChat','/international-chat/':'International'}[path]||null;
   const docTitleKey=hubKey?('hubTitle'+hubKey):(CORE_DOC?('coreTitle'+CORE_DOC):null);
   const docDescKey=hubKey?('hubDesc'+hubKey):(CORE_DOC?('coreDesc'+CORE_DOC):null);
   return '<!doctype html><html lang="'+lang+'"'+(rtl?' dir="rtl"':' dir="ltr"')+'><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
