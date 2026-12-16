@@ -253,6 +253,23 @@ body.zx-home.light .hero,body.zx-home.light .zx-solar{color:#fff}
 .zx-marquee-track{display:inline-block;animation:zxMarquee 26s linear infinite;font-weight:800;letter-spacing:.06em}
 @keyframes zxMarquee{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.zx-start,#startBtn,.card:hover,.zx-marquee-track{animation:none}.zx-spark{display:none}}
+
+/* Soft aurora + pill nav + border glow + animated list (vanilla) */
+.zx-hero,.hero{position:relative}
+.zx-hero::after{content:"";position:absolute;inset:-20% -10%;background:radial-gradient(42% 55% at 22% 30%,rgba(125,211,252,.28),transparent 70%),radial-gradient(40% 50% at 78% 22%,rgba(255,107,107,.30),transparent 70%),radial-gradient(46% 55% at 55% 85%,rgba(255,209,102,.22),transparent 70%);filter:blur(28px);animation:zxAuroraMove 14s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+.zx-hero>*{position:relative;z-index:1}
+@keyframes zxAuroraMove{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.07)}}
+.zx-nav a,.zx-nav summary,nav a{border-radius:999px}
+.zx-nav>a,.zx-nav>details>summary{padding:8px 14px;transition:background .25s,transform .25s}
+.zx-nav>a:hover,.zx-nav>details>summary:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.card{transition:transform .3s ease,box-shadow .3s ease}
+.card:hover{transform:translateY(-3px)}
+@keyframes zxListIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.card li{animation:zxListIn .55s ease both}
+.card li:nth-child(2){animation-delay:.06s}.card li:nth-child(3){animation-delay:.12s}.card li:nth-child(4){animation-delay:.18s}.card li:nth-child(5){animation-delay:.24s}.card li:nth-child(n+6){animation-delay:.3s}
+#zxRotate{display:inline-block;min-width:9ch;font-weight:800;color:#ffd166;transition:opacity .35s,transform .35s}
+#zxRotate.zx-out{opacity:0;transform:translateY(8px)}
+@media(prefers-reduced-motion:reduce){.zx-hero::after,.card li{animation:none}.card:hover{transform:none}}
 </style></head>
 <body class="zx-home bg-cobalt-stage text-on-cobalt-stage font-body antialiased selection:bg-solar-amber selection:text-on-solar-amber">
 
@@ -284,7 +301,7 @@ body.zx-home.light .hero,body.zx-home.light .zx-solar{color:#fff}
     <div class="relative z-20 max-w-7xl w-full mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 items-center">
       <div class="lg:col-span-7 flex flex-col gap-gutter-md">
         <div class="zx-chips" aria-label="ZEProX highlights"><span class="zx-chip">⚡ ZEProX</span><span class="zx-chip">🔒 <bdi>18+</bdi></span><span class="zx-chip">💬 Free chat</span><span class="zx-chip">🎮 1550 Play</span><span class="zx-chip">🌐 60 Language</span></div>
-        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-coral-hero text-balance">Talk to Anyone<br>In One Click</h1>
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-coral-hero text-balance">Talk to Anyone<br>In One Click</h1><p class="zx-rotate-line" style="font-size:1.15rem;margin-top:14px">Chat about <span id="zxRotate">music</span> with someone new</p>
         <p class="font-body text-body-lg text-on-coral-hero max-w-md text-pretty">Free anonymous one-to-one chat. No login, no email, no phone number. Invent a quick chat name and meet a stranger worldwide.</p>
         <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
           <button type="button" id="randomBtn" class="shimmer-btn inline-flex items-center gap-gutter-sm px-gutter-xl py-gutter-sm rounded-full bg-ink-dark text-on-coral-hero font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change">
@@ -1029,4 +1046,4 @@ document.addEventListener('pointerdown',function(e){
 })();
 </script>
 
-<script>(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');},{passive:true});var io=('IntersectionObserver'in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('zx-in');io.unobserve(en.target);}})},{threshold:.12}):null;document.querySelectorAll('.card,section').forEach(function(el){if(io&&el.getBoundingClientRect().top>innerHeight){el.classList.add('zx-reveal');io.observe(el);}});var b=document.querySelector('.zx-start,#startBtn');if(b&&matchMedia('(pointer:fine)').matches){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left)/r.width-.5)*8+'px,'+((e.clientY-r.top)/r.height-.5)*6+'px)';});b.addEventListener('pointerleave',function(){b.style.transform='';});}})();</script><script>document.addEventListener('pointerdown',function(e){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<8;i++){var s=document.createElement('span');s.className='zx-spark';var a=i/8*6.283;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.setProperty('--dx',Math.cos(a)*46+'px');s.style.setProperty('--dy',Math.sin(a)*46+'px');document.body.appendChild(s);setTimeout(function(el){el.remove();},600,s);}},{passive:true});</script></body></html>
+<script>(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');},{passive:true});var io=('IntersectionObserver'in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('zx-in');io.unobserve(en.target);}})},{threshold:.12}):null;document.querySelectorAll('.card,section').forEach(function(el){if(io&&el.getBoundingClientRect().top>innerHeight){el.classList.add('zx-reveal');io.observe(el);}});var b=document.querySelector('.zx-start,#startBtn');if(b&&matchMedia('(pointer:fine)').matches){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left)/r.width-.5)*8+'px,'+((e.clientY-r.top)/r.height-.5)*6+'px)';});b.addEventListener('pointerleave',function(){b.style.transform='';});}})();</script><script>document.addEventListener('pointerdown',function(e){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<8;i++){var s=document.createElement('span');s.className='zx-spark';var a=i/8*6.283;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.setProperty('--dx',Math.cos(a)*46+'px');s.style.setProperty('--dy',Math.sin(a)*46+'px');document.body.appendChild(s);setTimeout(function(el){el.remove();},600,s);}},{passive:true});</script><script>(function(){var el=document.getElementById('zxRotate');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var w=['music','movies','gaming','travel','cricket','study','books','tech'],i=0;setInterval(function(){el.classList.add('zx-out');setTimeout(function(){i=(i+1)%w.length;el.textContent=w[i];el.classList.remove('zx-out');},360);},2400);})();</script></body></html>
