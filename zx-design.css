@@ -1503,3 +1503,8 @@ body.zx-home .hero{min-height:0!important;height:auto!important}body.zx-home .he
 /* long pages: skip offscreen rendering everywhere, not just showcase */
 section{content-visibility:auto;contain-intrinsic-size:auto 700px}
 .hero,.zx-hero{content-visibility:visible}
+
+/* SKFIX card buttons: long translations (sk Kopirovat) wrap, never overlap/truncate */
+.zx-violet-band article .flex{flex-wrap:wrap!important}
+.zx-violet-band article button{max-width:100%!important;white-space:normal!important;overflow-wrap:break-word;text-align:center;line-height:1.25}
+#starterBtn,#copyStarterBtn{flex:1 1 auto;min-width:0;padding:10px 12px!important}
