@@ -3856,9 +3856,9 @@ function seoPage(path,p){
   const ctaHref=p.ctaHref||('/?start=1'+(lang!=='en'?'&lang='+encodeURIComponent(lang):''));
   const LQ=lang!=='en'?'?lang='+encodeURIComponent(lang):''; // no-JS language persistence on chrome links; zx-i18n.js decorates the rest
   const zxA=(href,emoji,key)=>'<a href="'+href+(LQ?(href.includes('?')?'&':'?')+LQ.slice(1):'')+'">'+emoji+'<span data-zx-i18n="'+key+'">'+seoEsc(zxI18n.t(lang,key))+'</span></a>';
-  const altLinks=p.alt?(p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join('')):'';
+  const altLinks=(path.startsWith('/blog/')?'<link rel="alternate" type="application/rss+xml" title="ZEProX Blog" href="https://zeprox.cyou/blog/feed.xml">':'')+(p.alt?(p.alt.map(a=>'<link rel="alternate" hreflang="'+a[0]+'" href="'+a[1]+'">').join('')):'');
   const ctx=(p.ctx||[]).map(c=>{const lbl=c[1]==='/international-chat/'?zxI18n.t(lang,'internationalChat'):c[1]==='/community-guidelines/'?zxI18n.t(lang,'communityGuidelines'):c[2];return '<p>'+bdi(c[0])+'<a href="'+c[1]+'">'+bdi(lbl)+'</a>'+bdi(c[3])+'</p>'}).join('');
-  const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 12 December 2026</p></div>').join(''):'';
+  const blogList=path==='/blog/'?Object.keys(SEO_BLOG_META).map(r=>'<div class="card"><h3><a href="/'+r+'/">'+seoEsc(SEO_LABELS[r]||r)+'</a></h3><p>'+seoEsc(SEO_BLOG_META[r])+'</p><p>Updated 17 December 2026</p></div>').join(''):'';
   const hubKey={'/games/':'Games','/learn/':'Learn','/assistants/':'Assistants','/communities/':'Communities'}[path]||null;
   const REL_I18N={games:'games',communities:'communities',world:'worldExplorer',ai:'aiHub',safety:'safetyCenter','random-chat':'relRandomChat','group-chat':'relGroupChat','anonymous-chat':'relAnonymousChat','chat-with-strangers':'relStrangers','chat-without-login':'relNoLogin','talk-to-strangers':'relTalk','omegle-alternative':'relOmegle','india-chat':'relIndia','hindi-chat':'relHindi','video-chat':'relVideoPaused','ai-friend':'relAiFriend','telegram-bot':'relTelegramBot','bored-chat':'relBored',privacy:'relPrivacyPolicy','meet-new-people-online':'relMeetNew','text-chat-with-strangers':'relTextChat','international-chat':'relInternational'};
   const rel=p.rel.map(r=>{const k=REL_I18N[r]||null;return '<li><a href="/'+r+'/"'+(k?' data-zx-i18n="'+k+'"':'')+'>'+seoEsc(SEO_LABELS[r]||r)+'</a></li>';}).join('');
@@ -4336,10 +4336,16 @@ const server = http.createServer((req, res) => {
     res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /health\nDisallow: /admin\nDisallow: /socket.io/\n\nSitemap: https://zeprox.cyou/sitemap.xml\n');
     return;
   }
+  if (isRead && urlPath === '/blog/feed.xml') {
+    const items = Object.keys(SEO_BLOG_META).map((r) => { const p = SEO_PAGES['/' + r + '/'] || {}; const esc = (x) => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); return '<item><title>' + esc(p.h1 || r) + '</title><link>https://zeprox.cyou/' + r + '/</link><guid>https://zeprox.cyou/' + r + '/</guid><description>' + esc(SEO_BLOG_META[r]) + '</description><pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate></item>'; }).join('\n');
+    res.writeHead(200, { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    res.end('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>ZEProX Blog</title><link>https://zeprox.cyou/blog/</link><description>Anonymous chat guides, safety tips and conversation starters from ZEProX.</description>' + items + '</channel></rss>\n');
+    return;
+  }
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (/^\/(world|communities)\//.test(u) ? '<lastmod>2026-12-17</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (/^\/(world|communities|blog)\//.test(u) ? '<lastmod>2026-12-17</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
