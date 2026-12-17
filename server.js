@@ -3758,6 +3758,32 @@ seoSet('/blog/interest-based-chat-guide/',{title:"Interest-Based Chat: Meet Peop
     ['text-chat-with-strangers','ometv-alternative','telegram-bot','ai-friend']);
 })();
 
+
+/* Clicks round 17 Dec 2026 #next: blog starters is top impression page
+ * (10 imp, pos 38.3, 0 clicks) and pt/uk/fil sit pos 6.5/4/8 with no
+ * native-query card yet (sk/zh/ru/cs got theirs). Interactive starter
+ * picker = dwell + copy + share + start-chat conversion on the blog;
+ * native cards answer exact searched phrase in-page. Honest quiet-room
+ * path, no fake counts, homepage freeze/robots/safety untouched. */
+(function(){
+  var cards={
+    '/pt/':'<div class="card"><h2>Chat aleatório grátis sem cadastro</h2><p>Procurando <strong>chat aleatório grátis</strong> com estranhos? No ZEProX você começa com um clique: invente um nome de chat, escolha filtros grátis e converse anonimamente um a um. Sem cadastro, sem e-mail, sem telefone e sem câmera — só chat de texto, e as mensagens não são armazenadas. Se a sala estiver quieta agora, convide um amigo pelo WhatsApp, experimente o <a href="/telegram-bot/">@ZEProXChatBot no Telegram</a> ou fale com o <a href="/ai-friend/">Amigo de IA</a> claramente identificado. Apenas para adultos 18+.</p></div>',
+    '/uk/':'<div class="card"><h2>Випадковий чат безкоштовно без входу</h2><p>Шукаєш <strong>випадковий чат безкоштовно</strong> з незнайомцями? На ZEProX початок в один клік: вигадай ім\'я для чату, обери безкоштовні фільтри й спілкуйся анонімно один на один. Без входу, пошти, телефону й камери — лише текстовий чат, повідомлення не зберігаються. Якщо зараз тихо, запроси друга через WhatsApp, спробуй <a href="/telegram-bot/">@ZEProXChatBot у Telegram</a> або поспілкуйся з чесно позначеним <a href="/ai-friend/">AI-другом</a>. Лише для дорослих 18+.</p></div>',
+    '/fil/':'<div class="card"><h2>Random chat libre, walang login</h2><p>Naghahanap ng <strong>random chat libre</strong> kasama ang mga stranger? Sa ZEProX, isang click lang ang simula: gumawa ng chat name, pumili ng libreng filters, at makipag-usap nang anonymous one-on-one. Walang login, email, telepono o camera — text chat lang, at hindi naka-store ang mga mensahe. Kung tahimik ang room ngayon, mag-imbita ng kaibigan sa WhatsApp, subukan ang <a href="/telegram-bot/">@ZEProXChatBot sa Telegram</a>, o makipag-usap sa malinaw na may label na <a href="/ai-friend/">AI Friend</a>. Para sa adults 18+ lamang.</p></div>'
+  };
+  Object.keys(cards).forEach(function(pth){ var pg=SEO_PAGES[pth]; if(pg && (pg.extra||'').indexOf(cards[pth].slice(0,60))<0) pg.extra=(pg.extra||'')+cards[pth]; });
+  var pg=SEO_PAGES['/blog/conversation-starters-with-strangers/']; if(!pg) return;
+  var starters=JSON.stringify(pg.itemList||[]);
+  pg.extra='<div class="card" id="zxStarterPicker"><h2>Pick a conversation starter (tap, copy, chat)</h2>'
+    +'<p id="zxStarterText" aria-live="polite" style="font-size:1.25rem;font-weight:700;min-height:3.2em">Hi! What made you smile today?</p>'
+    +'<p><button type="button" id="zxStarterNext" style="min-height:48px;padding:12px 22px;border-radius:999px;border:0;background:#FFC531;color:#14121D;font-weight:800;cursor:pointer">🎲 Another starter</button> '
+    +'<button type="button" id="zxStarterCopy" style="min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:transparent;color:inherit;font-weight:800;cursor:pointer">📋 Copy opener</button> '
+    +'<a href="/?start=1" style="display:inline-flex;min-height:48px;align-items:center;padding:12px 22px;border-radius:999px;background:#14121D;color:#fff;font-weight:800;text-decoration:none">Start Random Chat →</a></p>'
+    +'<p>Copy any of the 25 conversation starters for strangers above, paste it as your first message, and ask one question at a time. Free anonymous text chat, no login, adults 18+. Room quiet? Invite a friend, open the <a href="/telegram-bot/">ZEProX Telegram bot</a>, or talk to the clearly labelled <a href="/ai-friend/">AI Friend</a> while you wait — online counts here are honest.</p></div>'
+    +'<script>(function(){var list='+starters+';var i=0,t=document.getElementById("zxStarterText"),n=document.getElementById("zxStarterNext"),c=document.getElementById("zxStarterCopy");if(!t||!list.length)return;n.onclick=function(){var j;do{j=Math.floor(Math.random()*list.length)}while(list.length>1&&j===i);i=j;t.textContent=list[i];c.textContent="📋 Copy opener";};c.onclick=function(){var done=function(){c.textContent="✅ Copied — paste it in chat"};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.textContent).then(done,function(){c.textContent=t.textContent})}else{c.textContent=t.textContent}};})();<\/script>'
+    +(pg.extra||'');
+})();
+
 function hubChildLinks(path,lang){
   if(!['/games/','/learn/','/communities/','/world/'].includes(path))return '';
   const kids=Object.keys(SEO_PAGES).filter(k=>k.startsWith(path)&&k!==path&&k.slice(path.length).indexOf('/')===k.slice(path.length).length-1&&seoEligibility.isIndexable(k));
