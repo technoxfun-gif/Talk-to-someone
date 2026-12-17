@@ -8,10 +8,13 @@
 <link rel="canonical" href="https://zeprox.cyou/" />
 <!-- Consent gate: GTM/AdSense load only after opt-in (see /zx-consent.js) -->
 <script>/* ZXEARLY start button works before heavy app JS loads */
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#randomBtn,[data-nav="random"]');if(!t)return;var sv=document.getElementById('setupView');if(!sv)return;['homeView','chatView','inboxView','roomsView','feedView','aiView'].forEach(function(id){var v=document.getElementById(id);if(v)v.classList.add('hidden')});sv.classList.remove('hidden');window.scrollTo(0,0);var u=document.getElementById('username');if(u)setTimeout(function(){try{u.focus({preventScroll:true})}catch(_){u.focus()}},50);},true);
+function zxOpenSetup(){var sv=document.getElementById('setupView');if(!sv)return false;['homeView','chatView','inboxView','roomsView','feedView','aiView'].forEach(function(id){var v=document.getElementById(id);if(v)v.classList.add('hidden')});sv.classList.remove('hidden');sv.style.display='';window.scrollTo(0,0);return true}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#randomBtn,[data-nav="random"],.zx-start');if(!t)return;if(zxOpenSetup()){var u=document.getElementById('username');if(u)setTimeout(function(){try{u.focus({preventScroll:true})}catch(_){}},50);}},true);
+document.addEventListener('submit',function(e){if(e.target&&e.target.id==='quickLaunchForm'){e.preventDefault();var n=document.getElementById('quickName');zxOpenSetup();var u=document.getElementById('username');if(u&&n&&n.value.trim())u.value=n.value.trim();}},true);
+if(/[?&]start=1/.test(location.search))document.addEventListener('DOMContentLoaded',function(){zxOpenSetup()});
 </script>
-<script src="/zx-i18n.js" defer></script>
-<script src="/zx-consent.js?v=zxkb1" defer></script>
+<script src="/zx-i18n.js?v=zxstart1" defer></script>
+<script src="/zx-consent.js?v=zxstart1" defer></script>
 <script>window.ttsTrack=function(e){try{if(window.__zxConsent&&window.__zxConsent.analytics){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:e});}}catch(_){}};</script>
 <meta name="google-site-verification" content="M9f0bqDjkp8okYPYZE9gB8H2bXvUvqo7A86XMx-deqA" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -153,7 +156,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 @media(max-width:767px){.home-header{flex-wrap:wrap}.home-header-actions{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
-<link rel="stylesheet" href="/zx-design.css?v=zxmoldd1" />
+<link rel="stylesheet" href="/zx-design.css?v=zxstart1" />
 <style id="zx-old-theme">
 /* ZEProX homepage old-design theme (Talk-to-someone.zip spec), homepage +
    setup/chat/inbox only. Loaded after zx-design.css: restores the colour
@@ -228,7 +231,7 @@ body.zx-home.light .hero,body.zx-home.light .zx-solar{color:#fff}
 @media(prefers-reduced-motion:reduce){body.zx-home .zx-view-in,body.zx-home .hero::after{animation:none!important}body.zx-home .swap{opacity:1!important;transform:none!important;transition:none!important}body.zx-home .glass-card,body.zx-home .glass-pill,body.zx-home .pill,body.zx-home .chip,body.zx-home .list-item{transition:none!important}}
 </style>
 
-<script src="/zx-design.js?v=zxkb1" defer></script>
+<script src="/zx-design.js?v=zxstart1" defer></script>
 <style id="zx-chat-first">.zx-start,#startBtn{font-size:1.2rem!important;padding:18px 40px!important;box-shadow:0 16px 40px rgba(255,90,90,.40);letter-spacing:.01em}.zx-chips{gap:8px}.zx-chip{backdrop-filter:blur(6px)}section{scroll-margin-top:84px}@media(max-width:640px){.zx-start,#startBtn{width:100%;justify-content:center;padding:18px 24px!important}}</style><style id="zx-fx">/* Vanilla aurora/spotlight/shine/reveal (original code, no deps) */
 @keyframes zxAurora{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .zx-hero h1,.zx-aurora{background:linear-gradient(100deg,#fff 20%,#ffd166 40%,#ff6b6b 55%,#7dd3fc 75%,#fff 95%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:zxAurora 9s ease-in-out infinite}
@@ -324,7 +327,15 @@ body.zx-home .hero+section>div{gap:40px!important}
 .aurora-orb{position:absolute!important}
 body.zx-home section{margin-top:0!important}
 @media(max-width:640px){body.zx-home .hero{min-height:0!important;background-image:url("/assets/home-1-480.jpg")!important}body.zx-home .hero+section{padding-top:24px!important}}
-</style></head>
+</style><style id="zx-start-perf">/* ZXSTART1: kill repaint-heavy blur/conic/backdrop animations (desktop freeze) */
+.hero::before,.hero::after,.zx-hero::before,.zx-hero::after,body.zx-home section::before,.zxrb-showcase::before{animation:none!important;filter:none!important;mix-blend-mode:normal!important}
+.aurora-orb,.fireflies,.zx-bubbles{display:none!important}
+.zx-start,#startBtn,#randomBtn{animation:none!important}
+.zx-start::after,#startBtn::after,#randomBtn::after{animation:none!important;display:none!important}
+.glass-card,.glass-card-dark,.glass-pill{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card{transition:none!important}
+</style>
+</head>
 <body class="zx-home bg-cobalt-stage text-on-cobalt-stage font-body antialiased selection:bg-solar-amber selection:text-on-solar-amber">
 
 <!-- ============ HOME (desktop file; mobile sticky CTA from mobile file) ============ -->
@@ -541,7 +552,7 @@ body.zx-home section{margin-top:0!important}
           <button type="button" data-nav="random" class="zxrb-btn">Start chatting →</button>
         </article>
         <article class="zxrb-tile card"><span class="zxrb-ico">🤖</span><h3>AI Friend</h3><p>Clearly labelled AI characters, ready anytime.</p><a href="/ai/">Meet AI Friend →</a></article>
-        <article class="zxrb-tile card"><span class="zxrb-ico">🎮</span><h3>1,550 Games</h3><p>Playable game cards + section games, free.</p><a href="/games/">Play now →</a></article>
+        <article class="zxrb-tile card"><span class="zxrb-ico">🎮</span><h3>1,550 Games</h3><p>Tic-Tac-Toe in chat, Connect Four, Chess, Word Chain + 1,550 game cards, free.</p><a href="/games/">Play now →</a></article>
         <article class="zxrb-tile card"><span class="zxrb-ico">🌐</span><h3>60 Languages</h3><p>Hindi, Spanish, Urdu, Korean and many more.</p><a href="/world/">World Explorer →</a></article>
         <article class="zxrb-tile card"><span class="zxrb-ico">✈️</span><h3>Telegram Bot</h3><p>Same matching pool inside Telegram.</p><a href="/telegram-bot/">@ZEProXChatBot →</a></article>
         <article class="zxrb-tile zxrb-tile-wide card"><span class="zxrb-ico">🛡️</span><h3>Safety first, always</h3><p>Adult content, links and spam are blocked automatically. Block &amp; Report on every chat. Video, voice and photo sharing stay paused until safeguards are stronger. Adults 18+ only.</p><a href="/safety/">Safety Center →</a></article>
@@ -549,10 +560,10 @@ body.zx-home section{margin-top:0!important}
 
       <!-- STATS animated count (honest real numbers) -->
       <div class="zxrb-stats" aria-label="ZEProX in numbers">
-        <div class="zxrb-stat"><strong data-count="60">0</strong><span>Languages</span></div>
-        <div class="zxrb-stat"><strong data-count="1550">0</strong><span>Playable games</span></div>
-        <div class="zxrb-stat"><strong data-count="670">0</strong><span>Topic pages</span></div>
-        <div class="zxrb-stat"><strong data-count="218">0</strong><span>Countries to explore</span></div>
+        <div class="zxrb-stat"><strong data-count="60">60</strong><span>Languages</span></div>
+        <div class="zxrb-stat"><strong data-count="1550">1,550</strong><span>Playable games</span></div>
+        <div class="zxrb-stat"><strong data-count="670">670</strong><span>Topic pages</span></div>
+        <div class="zxrb-stat"><strong data-count="218">218</strong><span>Countries to explore</span></div>
         <div class="zxrb-stat"><strong data-count="0">0</strong><span>Chat messages stored</span></div>
       </div>
 
@@ -588,6 +599,7 @@ body.zx-home section{margin-top:0!important}
         <article class="card zxrb-feat"><span>🎁</span><h3>Gifts &amp; Karma</h3><p>Friends, gifts and streaks in your inbox.</p></article>
         <article class="card zxrb-feat"><span>🔒</span><h3>Private rooms</h3><p>Invite-only rooms for your own circle.</p></article>
         <article class="card zxrb-feat"><span>🚫</span><h3>Spam &amp; link filter</h3><p>Adult content and links blocked automatically.</p></article>
+        <article class="card zxrb-feat"><span>🎮</span><h3>Games with strangers</h3><p>Tic-Tac-Toe in chat; Connect Four, Chess &amp; Word Chain in the hub.</p></article>
         <article class="card zxrb-feat"><span>⏭️</span><h3>One-tap Next</h3><p>Not feeling it? Meet someone new instantly.</p></article>
       </div>
 
@@ -614,13 +626,14 @@ body.zx-home section{margin-top:0!important}
       </div>
 
       <!-- FAQ chat bubbles -->
-      <h2 class="zxrb-h2 zxrb-mt">Questions? Chat style 💬</h2>
+      <h2 class="zxrb-h2 zxrb-mt">🇮🇳 Desi &amp; Hinglish random chat — real people, no bots</h2>
+      <p class="hint" style="font-size:.98rem">Hinglish chat with strangers and Desi anonymous chat, without fake profiles: one-to-one random chat matches <strong>real humans only</strong>. AI Friend (Milo, Aisha, Priya, Sara) is clearly labelled and strictly opt-in. Text chat loads fast on slow 4G/5G mobile data and train journeys — no camera, no mic, no captcha wall. <a href="/hinglish-random-chat/">Hinglish random chat →</a> · <a href="/anonymous-chat-for-introverts/">Chat for introverts →</a> · <a href="/late-night-chat-strangers/">Late-night chat →</a></p>
       <div class="zxrb-faq">
-        <div class="zxrb-q">Do I need to log in?</div><div class="zxrb-a">No. No login, no email, no phone — just a chat name.</div>
-        <div class="zxrb-q">Is it really free?</div><div class="zxrb-a">Yes. Matching, filters and private rooms are completely free.</div>
-        <div class="zxrb-q">Can I chat in Hindi?</div><div class="zxrb-a">Yes — pick India + Hindi in the free filters, or meet the world.</div>
-        <div class="zxrb-q">Is video chat available?</div><div class="zxrb-a">Not yet. Video, voice and photos are paused for safety; text chat is live.</div>
-        <div class="zxrb-q">Are my messages stored?</div><div class="zxrb-a">No. Chat messages are not stored on our server.</div>
+        <div class="zxrb-q">Bots or real people?</div><div class="zxrb-a">Random 1-on-1 chat is real humans only. AI Friend is separate, labelled and opt-in.</div>
+        <div class="zxrb-q">Hinglish / Desi chat without login?</div><div class="zxrb-a">Yes — pick India + Hindi or English in the free filters. No email, no phone.</div>
+        <div class="zxrb-q">Good for introverts &amp; night owls?</div><div class="zxrb-a">Yes. Text only, no camera pressure, works on slow mobile data, messages not stored.</div>
+        <div class="zxrb-q">Games with strangers?</div><div class="zxrb-a">Tic-Tac-Toe in chat, plus Connect Four, Chess and Word Chain in the games hub.</div>
+        <div class="zxrb-q">Omegle / Monkey alternative?</div><div class="zxrb-a">Yes — free filters, no app, no login. <a href="/monkey-chitchat-omegle-alternative/">Compare →</a></div>
       </div>
     </div>
   </section>
@@ -660,6 +673,11 @@ body.zx-home section{margin-top:0!important}
 <li><a href="/text-chat-with-strangers/" style="color:#F0C419">Text chat without camera</a></li>
 <li><a href="/meet-new-people-online/" style="color:#F0C419">Meet new people online</a></li>
 <li><a href="/bored-chat/" style="color:#F0C419">Online timepass chat when bored</a></li>
+<li><a href="/hinglish-random-chat/" style="color:#F0C419">Hinglish chat with strangers</a></li>
+<li><a href="/anonymous-chat-for-introverts/" style="color:#F0C419">Anonymous chat for introverts</a></li>
+<li><a href="/play-games-with-strangers-online/" style="color:#F0C419">Play games with strangers online</a></li>
+<li><a href="/late-night-chat-strangers/" style="color:#F0C419">Late-night chat with strangers</a></li>
+<li><a href="/monkey-chitchat-omegle-alternative/" style="color:#F0C419">Monkey &amp; Chitchat alternative</a></li>
 <li><a href="/world/" style="color:#F0C419">World Explorer – chat by country</a></li><li><a href="/communities/" style="color:#F0C419">Communities by interest</a></li><li><a href="/games/" style="color:#F0C419">Games hub</a></li><li><a href="/ai/" style="color:#F0C419">AI hub</a></li><li><a href="/international-chat/" style="color:#F0C419">International chat</a></li>
 <li><a href="/community-guidelines/" style="color:#F0C419">Community guidelines</a></li>
 <li><a href="/hi/" hreflang="hi" style="color:#F0C419">हिन्दी चैट</a></li>
@@ -680,8 +698,8 @@ body.zx-home section{margin-top:0!important}
 <li><a href="/hy/" hreflang="hy" style="color:#F0C419">Հայերեն պատահական զրույց</a></li>
 <li><a href="/de/" hreflang="de" style="color:#F0C419">Deutscher Zufallschat</a></li>
 <li><a href="/th/" hreflang="th" style="color:#F0C419">แชทสุ่มภาษาไทย</a></li>
-</ul><p style="margin-top:14px;font-size:14px;opacity:.9">Updated 16 December 2026</p></nav>
-<div class="zx-footstrip"><nav aria-label="Explore"><a href="/anonymous-chat/">Random Chat</a> · <a href="/random-chat/">Random chat</a> · <a href="/chat-without-login/">Random Chat</a> · <a href="/discover/">Discover</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Play</a> · <a href="/learn/">Learn</a> · <a href="/ai/">AI Friend</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a> · <a href="/about/">About</a> · <a href="/blog/">Blog</a></nav><p>ZEProX · Free anonymous chat · <bdi>18+</bdi></p></div>
+</ul><p style="margin-top:14px;font-size:14px;opacity:.9">Updated 17 December 2026</p></nav>
+<div class="zx-footstrip"><nav aria-label="Explore"><a href="/anonymous-chat/">Anonymous Chat</a> · <a href="/random-chat/">Random Chat</a> · <a href="/chat-without-login/">Chat Without Login</a> · <a href="/hinglish-random-chat/">Hinglish Chat</a> · <a href="/late-night-chat-strangers/">Late-Night Chat</a> · <a href="/discover/">Discover</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Play</a> · <a href="/learn/">Learn</a> · <a href="/ai/">AI Friend</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a> · <a href="/about/">About</a> · <a href="/blog/">Blog</a></nav><p>ZEProX · Free anonymous chat · <bdi>18+</bdi></p></div>
 </footer>
 </div>
 <!-- SEO / info sections below Shivam's home design -->
@@ -1172,7 +1190,7 @@ body.zx-home section{margin-top:0!important}
 </main>
 <div class="hidden" aria-hidden="true"><button type="button" id="roomsBtn"></button><button type="button" id="confessBtn"></button><button type="button" id="scrollxBtn"></button><button type="button" id="aiBtn"></button></div><div id="voiceRoomAudios" class="hidden"></div><div class="toast" id="toast"></div>
 
-<script src="/zx-app.js?v=9096a81441" defer></script>
+<script src="/zx-app.js?v=zxstart1" defer></script>
 <script>
 /* Homepage motion perf layer: pause ambient loops offscreen/hidden,
    lite mode on low-end/save-data, view-enter animation, ripple on
