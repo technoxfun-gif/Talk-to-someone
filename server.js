@@ -4255,6 +4255,21 @@ const server = http.createServer((req, res) => {
   if (urlPath === '/tools' || urlPath.startsWith('/tools/')) {
     res.writeHead(301, { Location: '/', 'Cache-Control': 'public, max-age=3600' }); res.end(); return;
   }
+  // Legacy blog slugs shared/indexed under shorter names: permanent redirect to the canonical guide (no 404 dead end for search/share clicks).
+  const LEGACY_REDIRECTS = {
+    '/blog/hindi-chat-guide': '/blog/hindi-chat-conversation-guide/',
+    '/blog/hindi-chat-guide/': '/blog/hindi-chat-conversation-guide/',
+    '/hindi-chat-guide': '/blog/hindi-chat-conversation-guide/',
+    '/hindi-chat-guide/': '/blog/hindi-chat-conversation-guide/',
+    '/blog/conversation-starters': '/blog/conversation-starters-with-strangers/',
+    '/blog/conversation-starters/': '/blog/conversation-starters-with-strangers/',
+    '/blog/anonymous-chat-sites': '/blog/best-anonymous-chat-sites/',
+    '/blog/anonymous-chat-sites/': '/blog/best-anonymous-chat-sites/'
+  };
+  if (isRead && LEGACY_REDIRECTS[urlPath]) {
+    const qs = (req.url || '').includes('?') ? '?' + req.url.split('?').slice(1).join('?') : '';
+    res.writeHead(301, { Location: LEGACY_REDIRECTS[urlPath] + qs, 'Cache-Control': 'public, max-age=86400' }); res.end(); return;
+  }
   if (isRead && urlPath === '/api/features/tools') {
     perfTools.handleApi(req, res, SEC_HEADERS);
     return;
