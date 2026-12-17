@@ -3876,6 +3876,9 @@ function renderHomeLang(path,p){
   const homeStringsScript='<script>try{localStorage.setItem("tts-lang","'+lang+'")}catch(_){}window.ZX_HOME_STRINGS='+JSON.stringify(homeStrings).replace(/</g,'\\u003c')+';window.ZX_HOME_ONLINE=window.ZX_HOME_STRINGS.online;window.ZX_HOME_STRANGERS=window.ZX_HOME_STRINGS.strangers;</script>';
   if(/<script src="\/zx-app\.js/.test(html))html=html.replace(/<script src="\/zx-app\.js/,homeStringsScript+'<script src="/zx-app.js');
   else html=html.replace('</body>',homeStringsScript+'</body>');
+  // Native-query SEO card (p.extra) belongs on the language homepage too;
+  // the homepage template otherwise drops it (only seoPage renders extra).
+  if(p.extra)html=html.replace('<main id="setupView"','<section style="max-width:900px;margin:0 auto;padding:8px 20px 32px">'+p.extra+'</section><main id="setupView"');
   // No-JS persistence: carry ?lang= on internal links (switcher/landing
   // and asset hrefs are left alone by decorateHref).
   html=html.replace(/href="(\/[^"]*)"/g,(m,h)=>'href="'+zxI18n.decorateHref(h,lang)+'"');
