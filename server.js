@@ -1972,6 +1972,43 @@ seoAdd('/conversation-starter-generator/', {
 });
 
 
+// ---- Audit safe fixes 17 Dec 2026: roadmap + paused-copy honesty ----
+// Paused features live on ONE roadmap page; active copy must not promise them.
+seoAdd('/roadmap/', {
+  title: "ZEProX Roadmap — Paused Features | ZEProX",
+  desc: "What is live and what is paused on ZEProX: anonymous text chat is open; video, voice, photo, confessions and public rooms are paused for safety. 18+.",
+  h1: "ZEProX Roadmap: Live Now, Paused for Safety", crumb: "Roadmap",
+  intro: [
+    "ZEProX is a free anonymous one-to-one text chat with strangers: no login, no email, no phone number, free country, language, gender and interest filters, and messages that are not stored on the server. That text chat is live now, including Hindi and Hinglish conversation, one-tap translate, GIF stickers, private invite rooms, in-chat icebreaker games and the Telegram bot in the same matching pool.",
+    "Some features you may see mentioned on older pages or competitor sites are paused on purpose. Video chat, voice messages, photo sharing, confessions and public group rooms are switched off on the server for safety while stronger age assurance and moderation are built. They are not hidden behind a paywall and there is no button that turns them on today."
+  ],
+  how: ["Start with anonymous text chat — it is the live product.", "Use private invite rooms with a code if you want friends together.", "Check this page before believing any claim that video or voice is open."],
+  fh: "What would have to be true before paused features return",
+  fp: [
+    "A paused feature returns only when it can be run safely: consent-first design, real-time abuse detection, fast block and report handling, and age assurance stronger than a self-declaration checkbox. Until those exist together, text-first is the honest product — it also loads fast on slow mobile data and needs no camera or microphone, which suits introverts and late-night chat.",
+    "No date is promised here. If a feature returns, this page and the safety page will say so plainly, and the feature will be labelled with its real limits. Adults 18+ only; the AI Friend characters are clearly labelled, opt-in bots and are never disguised as real strangers in random chat."
+  ],
+  faq: [
+    ["Is video chat available on ZEProX?", "No. Video is paused for safety. Anonymous text chat is open and free without login."],
+    ["Are voice messages or photos available?", "No. Voice and photo sharing are paused for safety; text, GIF stickers, emoji and translate work now."],
+    ["Are public group rooms open?", "No. Public rooms are paused; private invite rooms you create with a code still work."],
+    ["When will paused features return?", "No date is promised. They return only with stronger age assurance and moderation, and this page will be updated first."]
+  ],
+  rel: ['safety','anonymous-chat','video-chat','group-chat','telegram-bot']
+}, "Roadmap");
+// Correct stale promises wherever they sit in page copy (exact false claims).
+(function(){
+  var fixes=[
+    ["No. Filters, rooms, voice, images and video are free without an account.",
+     "Text chat and filters are free without an account. Video, voice, photo sharing and public rooms are paused for safety; private invite rooms work with a code."]
+  ];
+  Object.values(SEO_PAGES).forEach(function(p){
+    if(!p||!Array.isArray(p.faq))return;
+    p.faq=p.faq.map(function(qa){var a=qa[1];fixes.forEach(function(f){a=a.split(f[0]).join(f[1]);});return [qa[0],a];});
+  });
+})();
+
+
 // ---- New language pages (genuine native copy, honest about the app UI) ----
 seoAdd('/hi/', {
   lang: 'hi', alt: SEO_LANG_ALT, cta: "\u092e\u0941\u092b\u093c\u094d\u0924 \u091a\u0948\u091f \u0936\u0941\u0930\u0942 \u0915\u0930\u0947\u0902",
@@ -4479,6 +4516,14 @@ const server = http.createServer((req, res) => {
     res.end(); return;
   }
   if (isRead && (urlPath === '/my/' || urlPath === '/my') && new URL(req.url, 'http://x').searchParams.get('lang') === 'my') { res.writeHead(301, { Location: '/lang/my/', 'Cache-Control': 'public, max-age=86400' }); res.end(); return; }
+  // Audit 17 Dec: consolidate ?lang= homepage variants onto clean language
+  // subfolders (/hi/, /ne/, /lang/my/) so ranking signals are not split
+  // across parameterized duplicates. Other params (start, name) survive.
+  if (isRead && urlPath === '/') {
+    const u = new URL(req.url, 'http://x'); const code = (u.searchParams.get('lang') || '').toLowerCase();
+    const target = code === 'my' ? '/lang/my/' : (SEO_PAGES['/' + code + '/'] && SEO_PAGES['/' + code + '/'].lang === code ? '/' + code + '/' : null);
+    if (target) { u.searchParams.delete('lang'); const qs = u.searchParams.toString(); res.writeHead(301, { Location: target + (qs ? '?' + qs : ''), 'Cache-Control': 'public, max-age=86400' }); res.end(); return; }
+  }
   if (isRead && urlPath === '/c138207e35ea5d02927a652e4e53ef29.txt') { res.writeHead(200, {'Content-Type':'text/plain; charset=utf-8'}); res.end(req.method==='HEAD'?undefined:'c138207e35ea5d02927a652e4e53ef29'); return; }
   if (req.method === 'GET') { const sec = urlPath === '/' ? 'home' : ['world','games','ai','communities','tools','learn','discover','daily','create','search','planner'].find(x=>urlPath.startsWith('/'+x+'/')) || ((/^\/[a-z]{2,3}\//.test(urlPath) || urlPath.startsWith('/lang/')) ? 'languages' : 'other'); metrics.pageViews[sec] += 1; }
 
@@ -4609,7 +4654,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (/^\/(world|communities|blog)\//.test(u)||['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/'].includes(u) ? '<lastmod>2026-12-17</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (/^\/(world|communities|blog)\//.test(u)||['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/'].includes(u) ? '<lastmod>2026-12-17</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
