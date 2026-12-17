@@ -3838,6 +3838,30 @@ seoSet('/blog/interest-based-chat-guide/',{title:"Interest-Based Chat: Meet Peop
   });
 })();
 
+/* Orphan-link round 17 Dec 2026: full local crawl of all 423 sitemap
+ * URLs found 9 indexable pages with only ONE internal inlink (their hub
+ * listing): /stories/, /games/battleship/, /games/tower-of-hanoi/,
+ * /learn/travel-phrasebook/, /learn/element-symbols-quiz/,
+ * /learn/grammar-quiz/, /world/ivory-coast/, /world/congo-republic/,
+ * /contact/copyright/. Weak inlinks = weak crawl/index signals (GSC:
+ * 42 crawled-currently-not-indexed). Fix: descriptive in-content links
+ * from the relevant hub pages with real guidance text, not link dumps.
+ * Also trims /meet-new-people-online/ meta description 179 -> 155 chars
+ * so mobile snippets stop truncating mid-sentence. Homepage freeze,
+ * robots, safety flags, tools removal untouched; no fake counts. */
+(function(){
+  var cards={
+    '/games/':'<div class="card"><h2>Strategy games worth a rematch</h2><p>Two of the most replayable solo games here reward patience over speed. In <a href="/games/battleship/">Battleship vs AI</a> three hidden ships sit on a 6×6 grid and the computer fires back after every shot, so a checkerboard search pattern beats random tapping. <a href="/games/tower-of-hanoi/">Tower of Hanoi</a> is the opposite kind of challenge: move the whole stack one disk at a time, never placing a bigger disk on a smaller one, and try to finish in the minimum number of moves. Both are free, need no login, and work as a warm-up before you <a href="/?start=1">start a random chat</a> and challenge a stranger to tic-tac-toe or rock-paper-scissors inside the conversation.</p></div>',
+    '/learn/':'<div class="card"><h2>Exam favourites: grammar, elements, phrases</h2><p>Three short drills cover the topics students ask for most. The <a href="/learn/grammar-quiz/">English grammar quiz</a> tests tenses, articles and prepositions with instant feedback on each rule. The <a href="/learn/element-symbols-quiz/">element symbols quiz</a> drills the periodic-table symbols that decide chemistry marks. And the <a href="/learn/travel-phrasebook/">travel phrasebook</a> teaches six essential phrases in Spanish, French, German, Hindi and Japanese, with tap-to-listen pronunciation. Finish a drill, then practise for real: <a href="/?start=1">start a free anonymous chat</a> and use your new words with a stranger. Adults 18+ only.</p></div>',
+    '/world/':'<div class="card"><h2>Francophone Africa: Ivory Coast and Congo</h2><p>French-speaking Africa is easy to overlook in country filters, yet it holds some of the warmest conversation starters on the site. Prefer <a href="/world/ivory-coast/">chat with people in Ivory Coast</a> for Abidjan city life, coupé-décalé music and football, or <a href="/world/congo-republic/">chat with people in Republic of the Congo</a> for Brazzaville, rumba and river stories. Country preference is free and voluntary, matching widens after about ten seconds if nobody suitable waits, and nobody from any country is promised online. Adults 18+ only; messages are not stored.</p></div>',
+    '/discover/':'<div class="card"><h2>Read first, chat second: ZEProX stories</h2><p>Not ready to say hello yet? The <a href="/stories/">ZEProX stories</a> section collects short interactive adventures you can read and steer with choices, no account needed. Stories are clearly labelled fiction, never presented as real users or real chats. When you want a real person instead, <a href="/?start=1">start a free anonymous chat</a> in one click, or open the <a href="/telegram-bot/">ZEProX Telegram bot</a>. Adults 18+ only.</p></div>',
+    '/contact/':'<div class="card"><h2>Copyright and content concerns</h2><p>If you believe content on ZEProX infringes your copyright, the dedicated <a href="/contact/copyright/">copyright contact page</a> explains what to include in a notice so it can be reviewed properly. Private chat messages are relayed live and not stored, so notices can only cover public pages and content. Adults 18+ only.</p></div>'
+  };
+  Object.keys(cards).forEach(function(pth){ var pg=SEO_PAGES[pth]; if(pg && (pg.extra||'').indexOf(cards[pth].slice(0,60))<0) pg.extra=(pg.extra||'')+cards[pth]; });
+  var meet=SEO_PAGES['/meet-new-people-online/'];
+  if(meet) meet.desc='Meet new people online free: anonymous one-to-one chat with interest matching. No account or personal information needed. Adults 18+ only.';
+})();
+
 function hubChildLinks(path,lang){
   if(!['/games/','/learn/','/communities/','/world/'].includes(path))return '';
   const kids=Object.keys(SEO_PAGES).filter(k=>k.startsWith(path)&&k!==path&&k.slice(path.length).indexOf('/')===k.slice(path.length).length-1&&seoEligibility.isIndexable(k));
@@ -4345,7 +4369,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (/^\/(world|communities|blog)\//.test(u) ? '<lastmod>2026-12-17</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (/^\/(world|communities|blog)\//.test(u)||['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/'].includes(u) ? '<lastmod>2026-12-17</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
@@ -4354,7 +4378,7 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({
       name: 'ZEProX — One World. Infinite Possibilities.',
       short_name: 'ZEProX',
-      description: 'Free anonymous random chat, video chat and group rooms. No login, no email, no phone number. Adults 18+.',
+      description: 'Free anonymous one-to-one text chat with strangers. No login, no email, no phone number. Video, voice and public rooms paused for safety. Adults 18+.',
       start_url: '/',
       scope: '/',
       display: 'standalone',
