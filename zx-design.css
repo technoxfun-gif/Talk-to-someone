@@ -1568,3 +1568,12 @@ body.zx-home #homeView h2{font-size:clamp(2.4rem,6vw,5rem)!important;line-height
   .zx-moldd-track{animation:none!important}
   body.zx-home #homeView .card{animation:none!important}
 }
+
+/* ZXNAV1 (17 Dec): Connect/Explore dropdown invisible fix.
+   Menu ab explicit open-state par hi dikhta hai, kisi ancestor ke
+   overflow/clip ke neeche nahi dabta, summary click hamesha kaam kare. */
+header.zx-head,.home-header,.zx-nav{overflow:visible!important}
+.zx-nav>details{position:relative}
+.zx-nav>details>summary{cursor:pointer;pointer-events:auto}
+.zx-nav>details:not([open])>.zx-menu,.lang-switch:not([open])>.lang-menu{display:none!important}
+.zx-nav>details[open]>.zx-menu,.lang-switch[open]>.lang-menu{display:flex!important;flex-direction:column;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:9999!important}

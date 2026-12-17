@@ -164,6 +164,21 @@
   function initDropdowns() {
     var groups = document.querySelectorAll('.zx-nav > details, .lang-switch');
     groups.forEach(function (d) {
+      var sum = d.querySelector(':scope > summary');
+      var menu = d.querySelector(':scope > .zx-menu, :scope > .lang-menu');
+      if (sum && menu) sum.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var willOpen = !d.open;
+        groups.forEach(function (o) { o.open = false; });
+        d.open = willOpen;
+        if (willOpen && window.innerWidth > 1023) {
+          var r = sum.getBoundingClientRect();
+          menu.style.position = 'fixed';
+          menu.style.top = (r.bottom + 8) + 'px';
+          menu.style.left = Math.max(12, Math.min(r.left, window.innerWidth - 280)) + 'px';
+          menu.style.right = 'auto';
+        } else { menu.style.position = ''; menu.style.top = ''; menu.style.left = ''; menu.style.right = ''; }
+      });
       d.addEventListener('toggle', function () {
         if (!d.open) return;
         groups.forEach(function (o) { if (o !== d) o.open = false; });
