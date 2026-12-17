@@ -43,11 +43,14 @@ function refreshOnline(){
   var t=onlineStrings();
   fetch('/health').then(function(r){return r.json()}).then(function(d){
     var n=Number(d.online)||0;
-    var oc=$('onlineCount'); if(oc)oc.textContent=n>0?n:t.live;
-    var suf=$('onlineSuffix'); if(suf)suf.textContent=n>0?t.online:t.suffix;
-    var lab=$('onlineStatLabel'); if(lab)lab.textContent=n>0?t.strangers:t.label;
-    document.querySelectorAll('.onlineMirror').forEach(function(e){e.textContent=n>0?n:t.live});
-    document.querySelectorAll('.onlineMirrorSuffix').forEach(function(e){e.textContent=t.online});
+    /* Write only on change: same-value textContent writes feed the
+       MutationObserver rescan loop and mirror sync every 15s. */
+    var setT=function(el,v){if(el&&el.textContent!=String(v))el.textContent=v};
+    setT($('onlineCount'),n>0?n:t.live);
+    setT($('onlineSuffix'),n>0?t.online:t.suffix);
+    setT($('onlineStatLabel'),n>0?t.strangers:t.label);
+    document.querySelectorAll('.onlineMirror').forEach(function(e){setT(e,n>0?n:t.live)});
+    document.querySelectorAll('.onlineMirrorSuffix').forEach(function(e){setT(e,t.online)});
     roomCounts=d.rooms||{};dynamicRooms=d.publicRooms||dynamicRooms;renderRooms();
   }).catch(function(){var oc=$('onlineCount');if(oc)oc.textContent=t.live});
 }
@@ -1237,7 +1240,7 @@ document.querySelectorAll('[data-nav]').forEach(function(el){
 });
 function mirror(srcId,cls){
   var src=document.getElementById(srcId);if(!src)return;
-  function sync(){document.querySelectorAll('.'+cls).forEach(function(e){e.textContent=src.textContent})}
+  function sync(){document.querySelectorAll('.'+cls).forEach(function(e){if(e.textContent!==src.textContent)e.textContent=src.textContent})}
   new MutationObserver(sync).observe(src,{childList:true,characterData:true,subtree:true});sync();
 }
 mirror('onlineCount','onlineMirror');mirror('karma','karmaMirror');

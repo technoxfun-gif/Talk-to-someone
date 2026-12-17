@@ -5191,32 +5191,37 @@
       return v;
     }
     rootEl.querySelectorAll('[data-zx-i18n]').forEach(function (el) {
-      if (!el.disabled) el.textContent = t(lang, el.getAttribute('data-zx-i18n'), vars(el));
+      if (el.disabled) return;
+      var v = t(lang, el.getAttribute('data-zx-i18n'), vars(el));
+      /* Guard: unconditional textContent writes replace child nodes and
+         re-trigger our own MutationObserver forever (60ms full-DOM
+         rescan loop = tab freeze on slow PCs). Write only on change. */
+      if (el.textContent !== v) el.textContent = v;
     });
     rootEl.querySelectorAll('[data-zx-i18n-cat]').forEach(function (el) {
       var key = 'hubCat_' + el.getAttribute('data-zx-i18n-cat').replace(/-/g, '_');
       var label = t(lang, key);
-      if (label !== key) el.textContent = label + ' (' + vars(el).count + ')';
+      if (label !== key) { var cv = label + ' (' + vars(el).count + ')'; if (el.textContent !== cv) el.textContent = cv; }
     });
     rootEl.querySelectorAll('[data-zx-i18n-aria]').forEach(function (el) {
-      el.setAttribute('aria-label', t(lang, el.getAttribute('data-zx-i18n-aria')));
+      var av = t(lang, el.getAttribute('data-zx-i18n-aria')); if (el.getAttribute('aria-label') !== av) el.setAttribute('aria-label', av);
     });
     rootEl.querySelectorAll('[data-zx-i18n-placeholder]').forEach(function (el) {
-      el.setAttribute('placeholder', t(lang, el.getAttribute('data-zx-i18n-placeholder'), vars(el)));
+      var av = t(lang, el.getAttribute('data-zx-i18n-placeholder'), vars(el)); if (el.getAttribute('placeholder') !== av) el.setAttribute('placeholder', av);
     });
     rootEl.querySelectorAll('[data-zx-i18n-title]').forEach(function (el) {
-      el.setAttribute('title', t(lang, el.getAttribute('data-zx-i18n-title')));
+      var av = t(lang, el.getAttribute('data-zx-i18n-title')); if (el.getAttribute('title') !== av) el.setAttribute('title', av);
     });
     /* Hub document title/meta: server canonical stays English (SEO);
        when the visitor selected a top-10 language, tab title + meta
        description follow it. English values exact-match served text. */
     rootEl.querySelectorAll('[data-zx-doc-title]').forEach(function (el) {
       var v = t(lang, el.getAttribute('data-zx-doc-title'));
-      if (v && v !== el.getAttribute('data-zx-doc-title') && typeof document !== 'undefined') document.title = v;
+      if (v && v !== el.getAttribute('data-zx-doc-title') && typeof document !== 'undefined' && document.title !== v) document.title = v;
     });
     rootEl.querySelectorAll('[data-zx-doc-desc]').forEach(function (el) {
       var v = t(lang, el.getAttribute('data-zx-doc-desc'));
-      if (v && v !== el.getAttribute('data-zx-doc-desc')) el.setAttribute('content', v);
+      if (v && v !== el.getAttribute('data-zx-doc-desc') && el.getAttribute('content') !== v) el.setAttribute('content', v);
     });
   }
   function decorateLinks(rootEl, lang) {
@@ -5287,14 +5292,18 @@
     /* Dynamically added chrome/links (hub load-more, chat UI). */
     if (typeof MutationObserver !== 'undefined' && document.body) {
       var queued = false;
-      new MutationObserver(function () {
+      var mo = new MutationObserver(function () {
         if (queued) return; queued = true;
         setTimeout(function () {
           queued = false;
-          applyTo(document, lang);
-          decorateLinks(document, lang);
-        }, 60);
-      }).observe(document.body, { childList: true, subtree: true });
+          /* Disconnect while we write, else our own text/attr writes
+             retrigger this observer in an endless rescan loop. */
+          mo.disconnect();
+          try { applyTo(document, lang); decorateLinks(document, lang); }
+          finally { mo.observe(document.body, { childList: true, subtree: true }); }
+        }, 120);
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
     }
     return r;
   }

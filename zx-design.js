@@ -178,9 +178,14 @@
     });
   }
   var timer = null;
-  function schedule() { clearTimeout(timer); timer = setTimeout(refreshHeadings, 60); }
-  document.addEventListener('input', schedule, true);
-  document.addEventListener('click', schedule, true);
+  function schedule() { clearTimeout(timer); timer = setTimeout(refreshHeadings, 250); }
+  /* Only filter/search inputs can empty a heading's section. Running
+     refreshHeadings (getComputedStyle over every sibling) on EVERY
+     click/input forced a full-page reflow right when Start was tapped. */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && (t.type === 'search' || (t.classList && t.classList.contains('zx-filter')))) schedule();
+  }, true);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); initDropdowns(); schedule(); });
   } else { initBurgers(); initTheme(); initHomeLang(); initLangSearch(); initDropdowns(); schedule(); }

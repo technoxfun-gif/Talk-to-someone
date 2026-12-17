@@ -153,7 +153,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 @media(max-width:767px){.home-header{flex-wrap:wrap}.home-header-actions{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
-<link rel="stylesheet" href="/zx-design.css?v=zxlag1" />
+<link rel="stylesheet" href="/zx-design.css?v=zxlag2" />
 <style id="zx-old-theme">
 /* ZEProX homepage old-design theme (Talk-to-someone.zip spec), homepage +
    setup/chat/inbox only. Loaded after zx-design.css: restores the colour
@@ -1171,7 +1171,7 @@ body.zx-home section{margin-top:0!important}
 </main>
 <div class="hidden" aria-hidden="true"><button type="button" id="roomsBtn"></button><button type="button" id="confessBtn"></button><button type="button" id="scrollxBtn"></button><button type="button" id="aiBtn"></button></div><div id="voiceRoomAudios" class="hidden"></div><div class="toast" id="toast"></div>
 
-<script src="/zx-app.js?v=96c5225232" defer></script>
+<script src="/zx-app.js?v=9096a81441" defer></script>
 <script>
 /* Homepage motion perf layer: pause ambient loops offscreen/hidden,
    lite mode on low-end/save-data, view-enter animation, ripple on
@@ -1207,6 +1207,6 @@ document.addEventListener('pointerdown',function(e){
 </script>
 
 <script>(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.card');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');},{passive:true});var io=('IntersectionObserver'in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('zx-in');io.unobserve(en.target);}})},{threshold:.12}):null;document.querySelectorAll('.card,section').forEach(function(el){if(io&&el.getBoundingClientRect().top>innerHeight){el.classList.add('zx-reveal');io.observe(el);}});var b=document.querySelector('.zx-start,#startBtn');if(b&&matchMedia('(pointer:fine)').matches){b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+((e.clientX-r.left)/r.width-.5)*8+'px,'+((e.clientY-r.top)/r.height-.5)*6+'px)';});b.addEventListener('pointerleave',function(){b.style.transform='';});}})();</script><script>document.addEventListener('pointerdown',function(e){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(var i=0;i<8;i++){var s=document.createElement('span');s.className='zx-spark';var a=i/8*6.283;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.setProperty('--dx',Math.cos(a)*46+'px');s.style.setProperty('--dy',Math.sin(a)*46+'px');document.body.appendChild(s);setTimeout(function(el){el.remove();},600,s);}},{passive:true});</script><script>(function(){var el=document.getElementById('zxRotate');if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var w=['music','movies','gaming','travel','cricket','study','books','tech'],i=0;setInterval(function(){el.classList.add('zx-out');setTimeout(function(){i=(i+1)%w.length;el.textContent=w[i];el.classList.remove('zx-out');},360);},2400);})();</script><script>(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var fine=matchMedia('(pointer:fine)').matches;
-if(fine){document.querySelectorAll('.zx-start,#startBtn,.card,.glass-card').forEach(function(el){el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=el.classList.contains('card')||el.classList.contains('glass-card')?'perspective(800px) rotateX('+(-y*7)+'deg) rotateY('+(x*7)+'deg) translateY(-5px)':'translate('+(x*12)+'px,'+(y*9)+'px) scale(1.03)';},{passive:true});el.addEventListener('pointerleave',function(){el.style.transform='';});});
+/* ZXLAG2: duplicate tilt pointermove layer removed (zx-app + spotlight already handle it); it forced layout on every mousemove. */
 var tick=false;addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){var y=scrollY;document.querySelectorAll('.aurora-orb').forEach(function(o,i){o.style.translate='0 '+(y*(.04+i*.025))+'px';});tick=false;});},{passive:true});}
-document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('button,a');if(!t)return;var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height),s=document.createElement('span');s.className='zx-ripple';s.style.width=s.style.height=d+'px';s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';t.appendChild(s);setTimeout(function(){s.remove();},700);},{passive:true});})();</script></body></html>
+})();</script></body></html>

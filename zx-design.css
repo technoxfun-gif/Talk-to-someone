@@ -1519,3 +1519,17 @@ section{content-visibility:auto;contain-intrinsic-size:auto 700px}
   .zx-marquee-track{animation-duration:40s!important}
   *{scroll-behavior:auto!important}
 }
+
+/* ZXLAG2 freeze fix (17 Dec): animating filter:blur/hue-rotate on
+   full-section pseudos repainted whole sections every frame and froze
+   low-end laptops (Page Unresponsive). Gradients are already soft:
+   no blur filter, transform/opacity only. */
+.hero::before,.zx-hero::before{filter:none!important;mix-blend-mode:normal!important;opacity:.55}
+body.zx-home section:not(.hero)::before{filter:none!important;animation:none!important}
+@keyframes zxAuroraMove{from{transform:translate3d(-4%,-2%,0) scale(1)}to{transform:translate3d(4%,3%,0) scale(1.14)}}
+.aurora-orb{filter:blur(28px)!important}
+.zxrb-showcase::before{filter:none!important}
+@media(max-width:900px){
+  .aurora-orb,.zx-bubbles{display:none!important}
+  .glass-card,.glass-card-dark,.zx-nav,.zx-chip,.zxrb-tile{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
