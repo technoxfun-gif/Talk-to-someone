@@ -3784,6 +3784,60 @@ seoSet('/blog/interest-based-chat-guide/',{title:"Interest-Based Chat: Meet Peop
     +(pg.extra||'');
 })();
 
+/* Indexing depth round 17 Dec 2026 (GSC Page indexing: 42 crawled -
+ * currently not indexed, 6 noindex intentional, 3 alternate canonical).
+ * Local audit of all 423 sitemap URLs: every page 200 + self-canonical,
+ * but /world/* (218 pages, median 412 words) and indexable
+ * /communities/* (42 pages, median 397 words) had a median of ONE
+ * internal inlink (their hub listing) - weak crawl paths and thin
+ * unique depth are the plausible indexing bottleneck. Fix with real
+ * navigation + data-driven depth, not doorway text:
+ *  - each country hub links 8 same-region country hubs (rotating, so
+ *    inlinks distribute) and gains first-message starters built from
+ *    its own capital / languages / time zone facts;
+ *  - each indexable interest page links 8 related interests and gains
+ *    interest-specific opener guidance.
+ * Homepage title/desc freeze, robots, safety flags, tools removal and
+ * honest counts untouched; no fake online/member claims. */
+(function(){
+  var regionOf={};
+  WORLD_COUNTRIES.forEach(function(c){ regionOf[worldSlug(c[0])]=c[2]; regionOf[c[0]]=c[2]; });
+  var hubs=COUNTRY_HUBS.filter(function(c){ return SEO_PAGES['/world/'+c[0]+'/']; });
+  var byRegion={};
+  hubs.forEach(function(c){ var r=regionOf[c[0]]||regionOf[c[1]]||'World'; (byRegion[r]=byRegion[r]||[]).push(c); });
+  hubs.forEach(function(c,idx){
+    var pg=SEO_PAGES['/world/'+c[0]+'/']; if(!pg||pg._idxDepth) return; pg._idxDepth=1;
+    var region=regionOf[c[0]]||regionOf[c[1]]||'the world';
+    var sibs=(byRegion[region]||[]).filter(function(s){ return s[0]!==c[0]; });
+    var picks=[];
+    for(var i=0;i<sibs.length&&picks.length<8;i++) picks.push(sibs[(idx*3+i)%sibs.length]);
+    var lang1=String(c[4]||'').split(',')[0].trim();
+    var card='<div class="card"><h2>First messages that work for '+seoEsc(c[1])+'</h2>'
+      +'<p>Preferring '+seoEsc(c[1])+' works best with a specific, light opener instead of a bare hello. Try: &quot;Hi! What is a normal evening like where you are — is '+seoEsc(c[3])+' very different from the rest of '+seoEsc(c[1])+'?&quot; or &quot;Teach me one friendly word in '+seoEsc(lang1)+' and I will teach you one back.&quot; Food, music, sport and weekend plans travel well across cultures; exact address, school, workplace and photos never belong in a first chat.</p>'
+      +'<p>Time zones matter for replies: '+seoEsc(c[1])+' is '+seoEsc(c[5])+', so a quiet room may simply mean it is night there. Matching prefers your country and language first, then widens after about ten seconds if nobody suitable waits — nobody from '+seoEsc(c[1])+' is promised online. More openers live in our <a href="/blog/conversation-starters-with-strangers/">conversation starters for strangers</a>, and the <a href="/international-chat/">international chat</a> page explains cross-country matching. Adults 18+ only; messages are relayed live and not stored.</p></div>';
+    if(picks.length){
+      card+='<div class="card"><h2>More countries in '+seoEsc(region)+'</h2><p>'
+        +picks.map(function(s){ return '<a href="/world/'+s[0]+'/">Chat with people in '+seoEsc(s[1])+'</a>'; }).join(' · ')
+        +' · <a href="/world/">All countries</a></p></div>';
+    }
+    pg.extra=(pg.extra||'')+card;
+  });
+  var comms=Object.keys(SEO_PAGES).filter(function(k){ return /^\/communities\/[^/]+\/$/.test(k)&&seoEligibility.isIndexable(k); }).sort();
+  comms.forEach(function(path,idx){
+    var pg=SEO_PAGES[path]; if(!pg||pg._idxDepth) return; pg._idxDepth=1;
+    var name=String(pg.crumb||path).replace(/ community$/i,'');
+    var picks=[];
+    for(var i=0;i<comms.length&&picks.length<8;i++){ var k=comms[(idx*5+i+1)%comms.length]; if(k!==path&&picks.indexOf(k)<0) picks.push(k); }
+    var card='<div class="card"><h2>'+seoEsc(name)+' openers that get replies</h2>'
+      +'<p>Interest matching gives you common ground, but the first message still decides the chat. For '+seoEsc(name)+', ask about a story, not a fact: &quot;What got you into '+seoEsc(name.toLowerCase())+' in the first place?&quot;, &quot;What are you enjoying most in '+seoEsc(name.toLowerCase())+' right now?&quot; or &quot;What is one underrated thing in '+seoEsc(name.toLowerCase())+' everyone should try?&quot; React to the answer before asking the next question, and share a small detail of your own taste without revealing personal information.</p>'
+      +'<p>This page sets an interest preference only: there is no member list, no activity is claimed, and matching depends on who is actually online, widening if nobody suitable waits. Our <a href="/blog/interest-based-chat-guide/">interest-based chat guide</a> shows how to pick interests that start real conversations, and <a href="/blog/conversation-starters-with-strangers/">25 conversation starters</a> cover the first message. Adults 18+ only.</p></div>'
+      +'<div class="card"><h2>Related interests</h2><p>'
+      +picks.map(function(k){ var n=String(SEO_PAGES[k].crumb||k).replace(/ community$/i,''); return '<a href="'+k+'">'+seoEsc(n)+' chat</a>'; }).join(' · ')
+      +' · <a href="/communities/">All interests</a></p></div>';
+    pg.extra=(pg.extra||'')+card;
+  });
+})();
+
 function hubChildLinks(path,lang){
   if(!['/games/','/learn/','/communities/','/world/'].includes(path))return '';
   const kids=Object.keys(SEO_PAGES).filter(k=>k.startsWith(path)&&k!==path&&k.slice(path.length).indexOf('/')===k.slice(path.length).length-1&&seoEligibility.isIndexable(k));
@@ -4285,7 +4339,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc></url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (/^\/(world|communities)\//.test(u) ? '<lastmod>2026-12-17</lastmod>' : '') + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
