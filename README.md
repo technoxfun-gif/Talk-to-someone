@@ -1,11 +1,32 @@
-# Chat with Strangers — Free Anonymous Random Chat
+# ZEProX — Free Anonymous Random Chat With Strangers, No Login
 
-Live: https://zeprox.cyou
+**Live: https://zeprox.cyou** · Telegram bot: [@ZEProXChatBot](https://t.me/ZEProXChatBot)
 
-One-to-one anonymous random chat. No login, no email, no phone number.
-Visitors create a quick chat name, choose Male/Female/Private, set free
-filters (who they want to meet, country, language, interests), and tap
-Random Chat to talk to a real stranger.
+ZEProX is a free anonymous one-to-one random chat website: talk to
+strangers online by text, with no login, no email, no phone number and
+no camera. It is a text-first Omegle alternative built for adults (18+),
+with free gender, country, language and interest filters, a 60-language
+homepage, Hindi/Hinglish support, and a safety filter that masks abuse,
+links, phone numbers and emails. Chat messages are relayed live and are
+never stored.
+
+Video, voice, photo sharing and public rooms are currently **paused
+server-side for safety**; private invite rooms and one-to-one text chat
+work. Matching is honest: if nobody suitable is waiting, filters widen
+after about ten seconds, and online counts are never faked.
+
+## Useful pages
+
+- [Random chat without login](https://zeprox.cyou/chat-without-login/)
+- [Talk to random people](https://zeprox.cyou/talk-to-strangers/)
+- [Text chat without camera](https://zeprox.cyou/text-chat-with-strangers/)
+- [Chat with strangers in India](https://zeprox.cyou/india-chat/) ·
+  [Hindi chat with strangers](https://zeprox.cyou/hindi-chat/)
+- [Omegle alternatives](https://zeprox.cyou/omegle-alternative/) ·
+  [OmeTV alternative without camera](https://zeprox.cyou/ometv-alternative/)
+- [25 conversation starters for strangers](https://zeprox.cyou/blog/conversation-starters-with-strangers/)
+- [Safety centre](https://zeprox.cyou/safety/) ·
+  [Telegram bot](https://zeprox.cyou/telegram-bot/)
 
 ## How it works
 
@@ -33,11 +54,16 @@ Random Chat to talk to a real stranger.
 
 `npm test` runs `test-server.js`: pairing, message relay both ways,
 typing, Next, disconnect, Block, Stop, and filter-relax behaviour.
-
+`npm run test:honesty` crawls every sitemap URL and fails if any page
+promises a paused feature as available.
 
 ## Telegram bot
 
-The server includes an anonymous Telegram bot connected to the same matching pool as the website. It supports 18+ confirmation, Male/Female/Private and Anyone/Male/Female preferences, Find, Next, Stop, Block, Report, text and stickers. Messages are relayed live and are not stored.
+The server includes an anonymous Telegram bot connected to the same
+matching pool as the website. It supports 18+ confirmation,
+Male/Female/Private and Anyone/Male/Female preferences, Find, Next,
+Stop, Block, Report, text and stickers. Messages are relayed live and
+are not stored.
 
 To activate it:
 
