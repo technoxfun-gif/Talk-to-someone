@@ -1,0 +1,32 @@
+# ZEProX
+
+> ZEProX is a free anonymous one-to-one text chat with strangers for adults (18+). No login, registration, email or phone number is required: pick a chat name, choose free filters, and get matched in one click. Chat messages are relayed live and are not stored on the server. Video, voice, photo sharing, confessions and public rooms are currently paused for safety; private invite rooms still work.
+
+## Start chatting
+
+- [ZEProX homepage](https://zeprox.cyou/): Start a free anonymous chat in one click, no login.
+- [Random chat without login](https://zeprox.cyou/chat-without-login/): How no-login, no-registration chat works.
+- [Chat with strangers](https://zeprox.cyou/chat-with-strangers/): Meet new people one-to-one for free.
+- [Anonymous chat](https://zeprox.cyou/anonymous-chat/): Private text chat without revealing your identity.
+- [Talk to random people](https://zeprox.cyou/talk-to-strangers/): Instant matching with a stranger.
+- [Text chat without camera](https://zeprox.cyou/text-chat-with-strangers/): Text-first chat, no camera needed.
+- [Telegram bot](https://zeprox.cyou/telegram-bot/): The @ZEProXChatBot anonymous chat bot on Telegram.
+
+## Popular topics
+
+- [Chat with strangers in India](https://zeprox.cyou/india-chat/): Free chat for people in India, in Hindi or English.
+- [Hindi chat with strangers](https://zeprox.cyou/hindi-chat/): Chat in Hindi with new people online.
+- [Online timepass chat](https://zeprox.cyou/bored-chat/): Bored? Talk to someone new for free.
+- [Omegle alternatives](https://zeprox.cyou/omegle-alternative/): Honest comparison of text-first alternatives.
+- [OmeTV alternative without camera](https://zeprox.cyou/ometv-alternative/): Text chat alternative, no camera.
+- [25 conversation starters for strangers](https://zeprox.cyou/blog/conversation-starters-with-strangers/): Openers that actually get replies.
+
+## Safety and policies
+
+- [Safety](https://zeprox.cyou/safety/): Safety filter, block and report, adults 18+ only.
+- [Privacy](https://zeprox.cyou/privacy/): What is and is not stored.
+- [Community guidelines](https://zeprox.cyou/community-guidelines/): Rules for respectful chat.
+
+## Languages
+
+ZEProX is available in 60 languages, for example [Hindi](https://zeprox.cyou/hi/), [Spanish](https://zeprox.cyou/es/), [Korean](https://zeprox.cyou/ko/), [Portuguese](https://zeprox.cyou/pt/) and [Ukrainian](https://zeprox.cyou/uk/).

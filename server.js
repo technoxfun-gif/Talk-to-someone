@@ -4447,6 +4447,7 @@ const server = http.createServer((req, res) => {
   const staticFiles = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/ads.txt': ['ads.txt', 'text/plain; charset=utf-8'],
+    '/llms.txt': ['llms.txt', 'text/plain; charset=utf-8'],
     '/zx-home-i18n.js': ['zx-home-i18n.js', 'application/javascript; charset=utf-8'],
     '/zx-i18n.js': ['zx-i18n.js', 'application/javascript; charset=utf-8'],
     '/zx-consent.js': ['zx-consent.js', 'application/javascript; charset=utf-8'],
@@ -4491,7 +4492,7 @@ const server = http.createServer((req, res) => {
   if (entry) {
     const hashVersioned = /[?&]v=[A-Za-z0-9_-]+(?:&|$)/.test(req.url || '');
     const cache = hashVersioned ? 'public, max-age=31536000, immutable'
-      : urlPath.startsWith('/assets/') ? 'public, max-age=604800' : urlPath === '/icon.svg' ? 'public, max-age=86400' : urlPath === '/ads.txt' ? 'public, max-age=3600' : 'no-cache';
+      : urlPath.startsWith('/assets/') ? 'public, max-age=604800' : urlPath === '/icon.svg' ? 'public, max-age=86400' : (urlPath === '/ads.txt' || urlPath === '/llms.txt') ? 'public, max-age=3600' : 'no-cache';
     if (bodyCache.has('static:' + urlPath)) {
       sendCached(req, res, null, Object.assign({}, SEC_HEADERS, { 'Content-Type': entry[1], 'Cache-Control': cache }), 'static:' + urlPath);
       return;
