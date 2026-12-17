@@ -3691,6 +3691,19 @@ seoSet('/pt/',{title:"Chat aleatório grátis – sem cadastro, 1 clique | ZEPro
 seoSet('/cs/',{title:"Náhodný chat zdarma – online chat bez přihlášení | ZEProX",desc:"Náhodný chat zdarma: anonymní online chat s cizími lidmi bez přihlášení a bez kamery. Filtry zdarma, 1 klik. Pro 18+."});
 seoSet('/uk/',{title:"Випадковий чат безкоштовно – без входу, 1 клік | ZEProX",desc:"Випадковий чат безкоштовно з незнайомцями: анонімний текстовий чат без входу і без камери. Фільтри безкоштовні. 18+."});
 seoSet('/blog/conversation-starters-with-strangers/',{title:"25 Conversation Starters for Strangers | ZEProX",desc:"25 conversation starters for strangers that actually get replies: grouped openers, topics to talk about, follow-ups. Free. 18+."});
+/* Clicks round 17 Dec 2026 (GSC 37 imp / 2 clicks): native-query depth on the
+ * language pages already earning impressions/clicks (sk click pos 6.67,
+ * zh pos 7, ru pos 8, cs query 'online chat zdarma' pos 27), so the exact
+ * searched phrase is answered in-page with an honest quiet-room path. */
+(function(){
+  var cards={
+    '/sk/':'<div class="card"><h2>Náhodný chat zadarmo bez prihlásenia</h2><p>Hľadáš <strong>náhodný chat</strong> s cudzími ľuďmi? Na ZEProX začneš jedným kliknutím: vymysli si chatovacie meno, vyber filtre zadarmo a píš si anonymne jeden na jedného. Bez prihlásenia, bez e-mailu, bez telefónu a bez kamery — len textový chat, správy sa neukladajú. Ak je miestnosť práve tichá, pozvi priateľa cez WhatsApp, skús <a href="/telegram-bot/">@ZEProXChatBot na Telegrame</a> alebo si pokecaj s jasne označeným <a href="/ai-friend/">AI priateľom</a>. Len pre dospelých 18+.</p></div>',
+    '/zh/':'<div class="card"><h2>匿名聊天免费，无需登录</h2><p>想找<strong>匿名聊天</strong>认识陌生人？在 ZEProX 一键开始：想一个聊天名，免费选择筛选条件，一对一匿名文字聊天。无需登录、邮箱、电话，也无需摄像头；消息不会被存储。如果房间现在很安静，可以邀请朋友、试试 <a href="/telegram-bot/">Telegram 上的 @ZEProXChatBot</a>，或与明确标注的 <a href="/ai-friend/">AI 朋友</a>聊天。仅限 18 岁以上成人。</p></div>',
+    '/ru/':'<div class="card"><h2>Случайный чат без регистрации — бесплатно</h2><p>Ищешь <strong>случайный чат</strong> с незнакомцами? На ZEProX начало в один клик: придумай имя для чата, выбери бесплатные фильтры и общайся анонимно один на один. Без регистрации, почты, телефона и камеры — только текстовый чат, сообщения не хранятся. Если сейчас тихо, пригласи друга, попробуй <a href="/telegram-bot/">@ZEProXChatBot в Telegram</a> или пообщайся с честно обозначенным <a href="/ai-friend/">ИИ-другом</a>. Только для взрослых 18+.</p></div>',
+    '/cs/':'<div class="card"><h2>Online chat zdarma bez přihlášení</h2><p>Hledáš <strong>online chat zdarma</strong> s cizími lidmi? Na ZEProX začneš jedním kliknutím: vymysli si chatovací jméno, vyber filtry zdarma a piš si anonymně jeden na jednoho. Bez přihlášení, e-mailu, telefonu i kamery — jen textový chat, zprávy se neukládají. Pokud je místnost právě tichá, pozvi přítele přes WhatsApp, zkus <a href="/telegram-bot/">@ZEProXChatBot na Telegramu</a> nebo si popovídej s jasně označeným <a href="/ai-friend/">AI přítelem</a>. Jen pro dospělé 18+.</p></div>'
+  };
+  Object.keys(cards).forEach(function(p){ var pg=SEO_PAGES[p]; if(pg && (pg.extra||'').indexOf(cards[p].slice(0,60))<0) pg.extra=(pg.extra||'')+cards[p]; });
+})();
 (function(){
   var pg=SEO_PAGES['/blog/conversation-starters-with-strangers/']; if(!pg) return;
   pg.extra=(pg.extra||'')+'<div class="card"><h2>Conversation starters by situation</h2>'
