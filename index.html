@@ -1208,7 +1208,14 @@ if('IntersectionObserver' in window){
 if('MutationObserver' in window){
   ['homeView','setupView','chatView','inboxView'].forEach(function(id){
     var v=document.getElementById(id);if(!v)return;
-    new MutationObserver(function(){if(!v.classList.contains('hidden')){v.classList.remove('zx-view-in');void v.offsetWidth;v.classList.add('zx-view-in')}})
+    /* ZXSTART2: animate ONLY on hidden->visible. The old callback removed
+       and re-added zx-view-in on every class mutation, and those writes
+       are themselves class mutations, so the observer retriggered itself
+       forever (microtask loop + forced reflow each pass) and froze the
+       tab the moment Start opened setup. Tracking the previous hidden
+       state makes our own zx-view-in writes a no-op. */
+    var wasHidden=v.classList.contains('hidden');
+    new MutationObserver(function(){var nowHidden=v.classList.contains('hidden');if(wasHidden&&!nowHidden){v.classList.remove('zx-view-in');void v.offsetWidth;v.classList.add('zx-view-in')}wasHidden=nowHidden})
       .observe(v,{attributes:true,attributeFilter:['class']});
   });
 }
