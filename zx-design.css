@@ -1508,3 +1508,14 @@ section{content-visibility:auto;contain-intrinsic-size:auto 700px}
 .zx-violet-band article .flex{flex-wrap:wrap!important}
 .zx-violet-band article button{max-width:100%!important;white-space:normal!important;overflow-wrap:break-word;text-align:center;line-height:1.25}
 #starterBtn,#copyStarterBtn{flex:1 1 auto;min-width:0;padding:10px 12px!important}
+
+/* ZXLAG1 mobile/coarse: kill repaint-heavy loops, keep colour/layout */
+@media(max-width:900px),(pointer:coarse){
+  .zx-start,#startBtn,#randomBtn{animation:none!important;box-shadow:0 8px 24px rgba(20,18,29,.35)!important}
+  .zx-start::after,#startBtn::after,.zx-spark,.zx-bubbles{display:none!important}
+  .aurora-orb,.hero::before,.hero::after,.zx-hero::before,.zx-hero::after{animation:none!important;filter:none!important}
+  .glass-card,.glass-card-dark,.zx-nav,.zx-chip,.zx-menu{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .card,.glass-card{transition:none!important;will-change:auto!important}
+  .zx-marquee-track{animation-duration:40s!important}
+  *{scroll-behavior:auto!important}
+}

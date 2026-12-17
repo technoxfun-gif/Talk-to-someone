@@ -7,6 +7,9 @@
 <meta name="description" content="Free anonymous chat with strangers: one click, no login, registration, email or phone number. Free gender, country, language and interest filters. 18+." />
 <link rel="canonical" href="https://zeprox.cyou/" />
 <!-- Consent gate: GTM/AdSense load only after opt-in (see /zx-consent.js) -->
+<script>/* ZXEARLY start button works before heavy app JS loads */
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#randomBtn,[data-nav="random"]');if(!t)return;var sv=document.getElementById('setupView');if(!sv)return;['homeView','chatView','inboxView','roomsView','feedView','aiView'].forEach(function(id){var v=document.getElementById(id);if(v)v.classList.add('hidden')});sv.classList.remove('hidden');window.scrollTo(0,0);var u=document.getElementById('username');if(u)setTimeout(function(){try{u.focus({preventScroll:true})}catch(_){u.focus()}},50);},true);
+</script>
 <script src="/zx-i18n.js" defer></script>
 <script src="/zx-consent.js?v=zxkb1" defer></script>
 <script>window.ttsTrack=function(e){try{if(window.__zxConsent&&window.__zxConsent.analytics){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:e});}}catch(_){}};</script>
@@ -150,7 +153,7 @@ body{font-family:"Plus Jakarta Sans","Noto Sans Devanagari","Nirmala UI",Mangal,
 @media(max-width:767px){.home-header{flex-wrap:wrap}.home-header-actions{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.animate-float-slow,#searchRadar.show .radar-beam,.tdot{animation:none!important}}
 </style>
-<link rel="stylesheet" href="/zx-design.css?v=zxsk1" />
+<link rel="stylesheet" href="/zx-design.css?v=zxlag1" />
 <style id="zx-old-theme">
 /* ZEProX homepage old-design theme (Talk-to-someone.zip spec), homepage +
    setup/chat/inbox only. Loaded after zx-design.css: restores the colour
