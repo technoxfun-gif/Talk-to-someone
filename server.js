@@ -4394,13 +4394,13 @@ function sendCached(req,res,body,headers,key){
 // framing, plugins, base/form hijack and unknown script/connect origins.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://esm.run https://cdnjs.cloudflare.com https://www.googletagmanager.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googleadservices.com https://adservice.google.com https://www.google.com https://www.gstatic.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://esm.run https://cdnjs.cloudflare.com https://www.googletagmanager.com https://*.googletagmanager.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://*.googleadservices.com https://adservice.google.com https://www.google.com https://www.gstatic.com https://quge5.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' https://api.mymemory.translated.net https://cdn.jsdelivr.net https://esm.run https://huggingface.co https://*.huggingface.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://adservice.google.com",
-  "frame-src https://googleads.g.doubleclick.net https://*.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com",
+  "connect-src 'self' https://api.mymemory.translated.net https://cdn.jsdelivr.net https://esm.run https://huggingface.co https://*.huggingface.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://adservice.google.com https://quge5.com",
+  "frame-src https://quge5.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://pagead2.googlesyndication.com https://www.google.com",
   "worker-src 'self' blob:",
   "child-src 'self' blob:",
   "manifest-src 'self'",
