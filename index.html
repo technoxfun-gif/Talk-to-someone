@@ -11,7 +11,7 @@
 function zxOpenSetup(){var sv=document.getElementById('setupView');if(!sv)return false;['homeView','chatView','inboxView','roomsView','feedView','aiView'].forEach(function(id){var v=document.getElementById(id);if(v)v.classList.add('hidden')});sv.classList.remove('hidden');sv.style.display='';window.scrollTo(0,0);return true}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#randomBtn,[data-nav="random"],.zx-start');if(!t)return;if(zxOpenSetup()){var u=document.getElementById('username');if(u)setTimeout(function(){try{u.focus({preventScroll:true})}catch(_){}},50);}},true);
 document.addEventListener('submit',function(e){if(e.target&&e.target.id==='quickLaunchForm'){e.preventDefault();var n=document.getElementById('quickName');zxOpenSetup();var u=document.getElementById('username');if(u&&n&&n.value.trim())u.value=n.value.trim();}},true);
-if(/[?&]start=1/.test(location.search))document.addEventListener('DOMContentLoaded',function(){zxOpenSetup()});
+if(/[?&]start=1/.test(location.search))document.addEventListener('DOMContentLoaded',function(){zxOpenSetup();try{var q=new URLSearchParams(location.search);var nm=q.get('name');if(nm&&/^[A-Za-z0-9_]{2,20}$/.test(nm)){var u=document.getElementById('username');if(u)u.value=nm}var st=q.get('starter');if(st)window.ZX_STARTER=st.slice(0,300)}catch(_){}});
 </script>
 <script src="/zx-i18n.js?v=zxstart1" defer></script>
 <script src="/zx-consent.js?v=zxstart1" defer></script>
@@ -52,7 +52,7 @@ if(/[?&]start=1/.test(location.search))document.addEventListener('DOMContentLoad
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","name":"ZEProX","alternateName":"Talk-to-someone","url":"https://zeprox.cyou/","logo":"https://zeprox.cyou/icon.svg"},
 {"@type":"WebSite","name":"ZEProX","alternateName":["Talk-to-someone","Chat with Strangers"],"url":"https://zeprox.cyou/","description":"Free anonymous one-to-one random chat with strangers online. No login, email or phone number.","inLanguage":["en","hi","es","pt","id","ms-MY","fil","bn","ur","ar","fr","de","ja","ko","ta","tr","vi","zh","ru","it","te","gu","pa","mr","kn","ml","th","nl","pl","or","as","ne","si","km","lo","my","sw","ha","yo","am","so","ps","ku","az","kk","uz","ka","hy","el","cs","da","fi","hu","ro","sk","hr","sr","bg","uk","lt"]},
-{"@type":"SoftwareApplication","name":"ZEProX","url":"https://zeprox.cyou/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"featureList":"Anonymous random text chat, one-to-one stranger chat, emoji, message translate, gender filter, country filter, language filter, interest matching, Next stranger, block and report"},
+{"@type":"SoftwareApplication","name":"ZEProX","url":"https://zeprox.cyou/","applicationCategory":"SocialNetworkingApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isAccessibleForFree":true,"featureList":["Anonymous random text chat","Hinglish and Hindi chat","Free gender, country, language and interest filters","One-tap message translate","Nickname generator","Conversation starter generator","Next stranger, block and report"]},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How can I chat with strangers online for free?","acceptedAnswer":{"@type":"Answer","text":"Tap Random Chat, create a quick chat name, choose Male, Female or Private, and you are connected one-to-one with a random stranger. It is completely free."}},
 {"@type":"Question","name":"Do I need to log in or register to chat?","acceptedAnswer":{"@type":"Answer","text":"No. There is no login, no email, no phone number and no registration. Your chat name lasts only for your visit."}},
@@ -699,7 +699,7 @@ body.zx-home section{margin-top:0!important}
 <li><a href="/de/" hreflang="de" style="color:#F0C419">Deutscher Zufallschat</a></li>
 <li><a href="/th/" hreflang="th" style="color:#F0C419">แชทสุ่มภาษาไทย</a></li>
 </ul><p style="margin-top:14px;font-size:14px;opacity:.9">Updated 17 December 2026</p></nav>
-<div class="zx-footstrip"><nav aria-label="Explore"><a href="/anonymous-chat/">Anonymous Chat</a> · <a href="/random-chat/">Random Chat</a> · <a href="/chat-without-login/">Chat Without Login</a> · <a href="/hinglish-random-chat/">Hinglish Chat</a> · <a href="/late-night-chat-strangers/">Late-Night Chat</a> · <a href="/discover/">Discover</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Play</a> · <a href="/learn/">Learn</a> · <a href="/ai/">AI Friend</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a> · <a href="/about/">About</a> · <a href="/blog/">Blog</a></nav><p>ZEProX · Free anonymous chat · <bdi>18+</bdi></p></div>
+<div class="zx-footstrip"><nav aria-label="Explore"><a href="/anonymous-chat/">Anonymous Chat</a> · <a href="/random-chat/">Random Chat</a> · <a href="/chat-without-login/">Chat Without Login</a> · <a href="/hinglish-random-chat/">Hinglish Chat</a> · <a href="/late-night-chat-strangers/">Late-Night Chat</a> · <a href="/anonymous-nickname-generator/">Nickname Generator</a> · <a href="/conversation-starter-generator/">Conversation Starters</a> · <a href="/chat-mumbai/">Mumbai Chat</a> · <a href="/chat-delhi/">Delhi Chat</a> · <a href="/chat-jaipur/">Jaipur Chat</a> · <a href="/discover/">Discover</a> · <a href="/world/">World Explorer</a> · <a href="/communities/">Communities</a> · <a href="/games/">Play</a> · <a href="/learn/">Learn</a> · <a href="/ai/">AI Friend</a> · <a href="/safety/">Safety</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/contact/">Contact</a> · <a href="/about/">About</a> · <a href="/blog/">Blog</a></nav><p>ZEProX · Free anonymous chat · <bdi>18+</bdi></p></div>
 </footer>
 </div>
 <!-- SEO / info sections below Shivam's home design -->
@@ -812,6 +812,12 @@ body.zx-home section{margin-top:0!important}
   </div>
   <div class="lg:col-span-7 rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden">
     <div class="p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm rounded-lg border border-light-outline-variant p-gutter-md" id="quickStartCard">
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase">⚡ 1-CLICK QUICK START</span>
+        <p class="font-body text-body-md text-light-on-surface-variant">Skip the tuning: we fill a random nickname and open filters (Anyone · Anywhere). You only confirm 18+ below, then Find Match. Or tune everything yourself underneath.</p>
+        <button type="button" id="quickStartBtn" class="self-start px-gutter-lg py-gutter-sm rounded-full bg-solar-amber text-on-solar-amber font-label text-label-lg">⚡ Quick Start — fill it for me</button>
+        <p class="font-body text-body-md text-light-on-surface-variant" id="quickStartNote" aria-live="polite"></p>
+      </div>
       <label class="flex flex-col gap-gutter-xs">
         <span class="font-label text-label-sm text-light-on-surface-variant uppercase">1. INVENT A CHAT NAME</span>
         <input type="text" id="username" placeholder="Enter any nickname..." maxlength="20" autocomplete="off" class="w-full px-gutter-md py-gutter-sm rounded bg-on-cobalt-stage text-ink-dark font-body text-body-lg border-0 focus:ring-2 focus:ring-solar-amber">
@@ -1190,7 +1196,7 @@ body.zx-home section{margin-top:0!important}
 </main>
 <div class="hidden" aria-hidden="true"><button type="button" id="roomsBtn"></button><button type="button" id="confessBtn"></button><button type="button" id="scrollxBtn"></button><button type="button" id="aiBtn"></button></div><div id="voiceRoomAudios" class="hidden"></div><div class="toast" id="toast"></div>
 
-<script src="/zx-app.js?v=zxstart1" defer></script>
+<script src="/zx-app.js?v=c9c3ff4c73" defer></script>
 <script>
 /* Homepage motion perf layer: pause ambient loops offscreen/hidden,
    lite mode on low-end/save-data, view-enter animation, ripple on

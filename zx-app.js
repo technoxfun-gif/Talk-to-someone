@@ -87,6 +87,19 @@ var safetySessionPromise=fetch('/api/safety/session',{credentials:'same-origin'}
 
 /* setup */
 $('randomBtn').addEventListener('click',function(){show(setupView);$('username').focus()});
+/* 1-click quick start: auto nickname + Private/Anyone/Anywhere defaults.
+   18+ declaration + birth year are NEVER auto-filled. */
+(function(){var qb=$('quickStartBtn');if(!qb)return;qb.addEventListener('click',function(){
+  var pool=['DesiNightOwl','MidnightChai','VelvetEcho','SilentMonsoon','ChaiAddict','LunarVibe','HiddenSignal','SleepySamosa','HinglishSoul','CalmHorizon'];
+  var nm=pool[Math.floor(Math.random()*pool.length)]+'_'+(10+Math.floor(Math.random()*89));
+  $('username').value=nm;$('usernameErr').classList.remove('show');
+  pickedGender='Private';document.querySelectorAll('#genderRow .pill').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.gender==='Private'))});
+  want='Anyone';document.querySelectorAll('#wantRow .pill').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.want==='Anyone'))});
+  $('country').value='Anywhere';$('language').value='Any language';
+  var note=$('quickStartNote');if(note)note.textContent='✅ You are '+nm+' · Private · Anyone · Anywhere. Now tick 18+, add birth year, tap Find Match.';
+  var ag=$('ageGate');if(ag)ag.scrollIntoView({behavior:'smooth',block:'center'});
+  var ad=$('ageDeclaration');if(ad)setTimeout(function(){try{ad.focus({preventScroll:true})}catch(_){}},350);
+});})();
 $('backBtn').addEventListener('click',function(){show(homeView)});
 document.querySelectorAll('#genderRow .pill').forEach(function(p){p.addEventListener('click',function(){pickedGender=p.dataset.gender;document.querySelectorAll('#genderRow .pill').forEach(function(x){x.setAttribute('aria-pressed',String(x===p))});$('genderErr').classList.remove('show')})});
 document.querySelectorAll('#wantRow .pill').forEach(function(p){p.addEventListener('click',function(){want=p.dataset.want;document.querySelectorAll('#wantRow .pill').forEach(function(x){x.setAttribute('aria-pressed',String(x===p))})})});
@@ -160,11 +173,23 @@ function showReaction(id,emoji){if(!id)return;var d=document.querySelector('[dat
 function addMsg(text,who,id,replyTo){var d=document.createElement('div');d.className='msg '+who;d.appendChild(document.createTextNode(text));decorateMsg(d,text,id,replyTo);if(who==='them')addTranslateBtn(d,text);$('msgs').insertBefore(d,$('typing'));scrollMsgs()}
 function scrollMsgs(){var m=$('msgs');m.scrollTop=m.scrollHeight}
 function setTyping(on){$('typing').classList.toggle('show',on);if(on)scrollMsgs()}
-function clearMsgs(){$('msgs').querySelectorAll('.msg,.sys,.nav-btn,#gamePanel,#roomPollBox').forEach(function(el){el.remove()});setTyping(false)}
+function clearMsgs(){$('msgs').querySelectorAll('.msg,.sys,.nav-btn,#gamePanel,#roomPollBox,#waitGame').forEach(function(el){el.remove()});setTyping(false)}
 function genderValue(g){return g==='Male'?'male':g==='Female'?'female':'unspecified'}
 function genderLabel(g){return g==='male'?'Male':g==='female'?'Female':'Private'}
 function send(payload){if(socket&&socket.readyState===WebSocket.OPEN){socket.send(JSON.stringify(payload));return true}return false}
 
+function startWaitGame(){
+  var old=$('waitGame');if(old)old.remove();
+  var box=document.createElement('div');box.id='waitGame';box.className='sys';box.style.cssText='border-radius:16px;padding:12px;text-align:center';
+  var title=document.createElement('div');title.textContent='🎮 Tic-Tac-Toe vs computer — you are X. Matching continues.';box.appendChild(title);
+  var grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center;margin:10px 0';box.appendChild(grid);
+  var status=document.createElement('div');status.setAttribute('aria-live','polite');box.appendChild(status);
+  var board=Array(9).fill(''),over=false;
+  var lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function winner(){for(var i=0;i<lines.length;i++){var l=lines[i];if(board[l[0]]&&board[l[0]]===board[l[1]]&&board[l[1]]===board[l[2]])return board[l[0]]}return board.every(function(c){return c})?'draw':''}
+  function render(){grid.innerHTML='';board.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=c||'·';b.setAttribute('aria-label','Cell '+(i+1));b.style.cssText='width:52px;height:52px;font-size:22px;font-weight:800;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer';b.disabled=over||!!c;b.addEventListener('click',function(){if(over||board[i])return;board[i]='X';var w=winner();if(w){over=true;status.textContent=w==='draw'?'🤝 Draw! Tap play again.':(w==='X'?'🎉 You win!':'🤖 Computer wins.');render();return}var empty=board.map(function(c,j){return c?'':j}).filter(function(j){return j!==''});var move=-1;for(var k=0;k<lines.length;k++){var l=lines[k],vals=l.map(function(j){return board[j]});if(vals.filter(function(v){return v==='O'}).length===2&&vals.indexOf('')>-1){move=l[vals.indexOf('')];break}}if(move<0)for(var k2=0;k2<lines.length;k2++){var l2=lines[k2],v2=l2.map(function(j){return board[j]});if(v2.filter(function(v){return v==='X'}).length===2&&v2.indexOf('')>-1){move=l2[v2.indexOf('')];break}}if(move<0)move=empty[Math.floor(Math.random()*empty.length)];board[move]='O';w=winner();if(w){over=true;status.textContent=w==='draw'?'🤝 Draw! Tap play again.':(w==='X'?'🎉 You win!':'🤖 Computer wins.')}render()});grid.appendChild(b)});if(over){var again=document.createElement('button');again.type='button';again.textContent='↻ Play again';again.className='nav-btn';again.addEventListener('click',startWaitGame);box.appendChild(again)}}
+  render();$('msgs').insertBefore(box,$('typing'));scrollMsgs();
+}
 function searchingUI(note){
   stopMiloCountdown();
   cancelVoice();
@@ -178,7 +203,9 @@ function searchingUI(note){
   if(note)sysMsg(note);
   sysMsg(zxT('aiFallback',null,'If no stranger is active, Milo AI will connect automatically in 60 seconds.'));
   var oldIce=$('iceBtn');if(oldIce)oldIce.remove();var ice=document.createElement('button');ice.type='button';ice.className='nav-btn';ice.id='iceBtn';ice.textContent='🎲 Waiting-room icebreaker';ice.addEventListener('click',function(){var qs=['Two truths and a lie: guess mine when we connect!','What food from your country must I try?','Teach me one word in your language.','What song is stuck in your head today?','Beach, mountains or city — and why?','What is a small thing that made you smile today?'];sysMsg('🎲 Icebreaker ready: '+qs[Math.floor(Math.random()*qs.length)]+' (copy it when your stranger connects)');});$('msgs').insertBefore(ice,$('typing'));
-  var oldMb=$('miloNowBtn');if(oldMb)oldMb.remove();var mb=document.createElement('button');mb.type='button';mb.className='nav-btn';mb.id='miloNowBtn';mb.textContent='🤖 Chat with Milo AI now (auto in 60s)';mb.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb,$('typing'));scrollMsgs();startMiloCountdown();
+  var oldMb=$('miloNowBtn');if(oldMb)oldMb.remove();var mb=document.createElement('button');mb.type='button';mb.className='nav-btn';mb.id='miloNowBtn';mb.textContent='🤖 Chat with Milo AI now (auto in 60s)';mb.addEventListener('click',connectMiloFallback);$('msgs').insertBefore(mb,$('typing'));var oldWg=$('waitGameBtn');if(oldWg)oldWg.remove();var wg=document.createElement('button');wg.type='button';wg.className='nav-btn';wg.id='waitGameBtn';wg.textContent='🎮 Play Tic-Tac-Toe while waiting';wg.addEventListener('click',function(){startWaitGame()});$('msgs').insertBefore(wg,$('typing'));
+  var oldInv=$('waitInviteBtn');if(oldInv)oldInv.remove();var inv=document.createElement('a');inv.className='nav-btn';inv.id='waitInviteBtn';inv.textContent='📲 Invite a friend on WhatsApp (faster match)';inv.href='https://wa.me/?text='+encodeURIComponent('Free anonymous chat, bina login, adults 18+: https://zeprox.cyou/ | Bot: @ZEProXChatBot');inv.target='_blank';inv.rel='noopener';$('msgs').insertBefore(inv,$('typing'));
+  scrollMsgs();startMiloCountdown();
 }
 function joinQueue(){
   var country=$('country').value,language=$('language').value;
@@ -217,7 +244,7 @@ function handle(msg){
     var shared=(msg.sharedInterests||[]).join(', ');
     sysMsg((shared?zxT('connectedShared',{name:msg.peer.username,shared:shared},'Connected with '+msg.peer.username+'. You both like '+shared+'. Say hi!'):zxT('connected',{name:msg.peer.username},'Connected with '+msg.peer.username+'. Say hi!'))+' '+zxT('aiFallback',null,'If stranger stays inactive for 60 seconds, Milo AI will connect automatically.'));
     startMiloCountdown();
-    $('msgInput').focus();refreshOnline();return;
+    if(window.ZX_STARTER){$('msgInput').value=window.ZX_STARTER;window.ZX_STARTER='';}$('msgInput').focus();refreshOnline();return;
   }
   if(msg.type==='message'&&state==='connected'){stopMiloCountdown();setTyping(false);addMsg(String(msg.text||''),'them',msg.id,msg.replyTo);recordMsg('them',String(msg.text||''));return}
   if(msg.type==='typing'&&state==='connected'){setTyping(msg.isTyping===true);return}
