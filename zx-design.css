@@ -1533,3 +1533,38 @@ body.zx-home section:not(.hero)::before{filter:none!important;animation:none!imp
   .aurora-orb,.zx-bubbles{display:none!important}
   .glass-card,.glass-card-dark,.zx-nav,.zx-chip,.zxrb-tile{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* ZXMOLDD (17 Dec): dark, huge type, marquee, pinned headings,
+   counters, smooth scroll. Lightweight: transform/opacity only,
+   no blur/filter animation, no extra JS. */
+html{scroll-padding-top:84px}
+body.zx-home{background:#0B0B10!important}
+body.zx-home #homeView section.bg-cobalt-stage,body.zx-home .seo-wrap{background:#0B0B10!important}
+body.zx-home .zx-violet-band{background:#101018!important}
+body.zx-home .hero h1{font-size:clamp(3.2rem,9vw,7.5rem)!important;line-height:.92!important;letter-spacing:-.035em!important;text-transform:uppercase}
+body.zx-home #homeView h2{font-size:clamp(2.4rem,6vw,5rem)!important;line-height:.98!important;letter-spacing:-.03em!important}
+.zxrb-showcase{background:#0B0B10!important;overflow:clip!important}
+.zxrb-h2{text-transform:uppercase}
+/* Pinned scroll headings: stay while their section scrolls under */
+.zxrb-showcase .zxrb-h2{position:sticky;top:76px;z-index:5;background:rgba(11,11,16,.88);padding:14px 0;margin-top:0}
+.zx-moldd-marquee{overflow:hidden;background:#0B0B10;border-block:1px solid rgba(255,255,255,.14);padding:10px 0;white-space:nowrap}
+.zx-moldd-track{display:inline-flex;animation:zxMolddMarquee 22s linear infinite;will-change:transform}
+.zx-moldd-track span{font-size:clamp(3rem,8vw,6.5rem);font-weight:900;letter-spacing:-.02em;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.75);padding-right:.35em}
+@keyframes zxMolddMarquee{to{transform:translateX(-50%)}}
+.zx-paused .zx-moldd-track{animation-play-state:paused}
+.zxrb-stat strong{font-size:clamp(2.8rem,7vw,5.5rem)!important;line-height:1;letter-spacing:-.03em}
+/* Smooth scroll reveal, compositor-only where supported */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    body.zx-home #homeView .card{animation:zxMolddReveal linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  }
+}
+@keyframes zxMolddReveal{from{opacity:.25;transform:translateY(36px)}to{opacity:1;transform:none}}
+@media(max-width:640px){
+  .zxrb-showcase .zxrb-h2{top:64px}
+  .zx-moldd-track{animation-duration:16s}
+}
+@media(prefers-reduced-motion:reduce){
+  .zx-moldd-track{animation:none!important}
+  body.zx-home #homeView .card{animation:none!important}
+}
