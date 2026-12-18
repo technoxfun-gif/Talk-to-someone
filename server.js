@@ -4237,6 +4237,27 @@ Object.assign(SEO_LABELS,{
   rel('/games/',['play-games-with-strangers-online']);
 })();
 
+
+/* SEO native-query round 18 Dec 2026 (16:45 run; Shivam focus:
+ * keywords/SEO/titles/search queries/rank/clicks, NO invite-strip work).
+ * GSC 17 Dec: /ko/ pos ~4 and /tr/ pos ~8 are the highest-position
+ * language pages, yet they were the only impression pages WITHOUT a
+ * native-query card (sk/zh/ru/cs/pt/uk/fil got theirs 17 Dec). Add the
+ * exact searched phrase as an in-page H2 + honest answer for ko/tr,
+ * and front-load the /tr/ meta description with the exact query
+ * "rastgele sohbet" so mobile snippets sell the click. Homepage
+ * title/desc freeze, robots, safety containment, tools removal
+ * untouched. No rank/click guarantee: judge in next GSC export
+ * vs 17 Dec 37 impressions / 2 clicks. */
+seoSet('/tr/',{desc:"Rastgele sohbet ücretsiz ve anonim: yabancılarla Türkçe sohbet, giriş, e-posta veya telefon gerekmez. Ücretsiz filtrelerle tek tıkla başla. 18+."});
+(function(){
+  var cards={
+    '/ko/':'<div class="card"><h2>가입 없는 랜덤 채팅, 무료 익명 채팅</h2><p><strong>가입 없는 랜덤 채팅</strong>으로 낯선 사람과 이야기하고 싶으신가요? ZEProX에서는 한 번의 클릭으로 시작합니다: 채팅 이름을 정하고, 무료 필터(국가·언어·관심사)를 고른 뒤 익명으로 1대1 문자 채팅을 하세요. 가입, 이메일, 전화번호, 카메라가 필요 없고 메시지는 저장되지 않습니다. 지금 방이 조용하다면 <a href="/telegram-bot/">텔레그램 @ZEProXChatBot</a>에서 같은 방식으로 채팅하거나, 명확히 표시된 <a href="/ai-friend/">AI 친구</a>와 먼저 이야기해 보세요. 성인 18+ 전용입니다.</p></div>',
+    '/tr/':'<div class="card"><h2>Rastgele sohbet ücretsiz, girişsiz anonim sohbet</h2><p><strong>Rastgele sohbet</strong> ile yabancılarla konuşmak mı istiyorsun? ZEProX tek tıkla başlar: bir sohbet adı seç, ücretsiz filtreleri (ülke, dil, ilgi alanları) ayarla ve anonim olarak bire bir yazış. Giriş, e-posta, telefon veya kamera gerekmez; mesajlar saklanmaz. Oda şu an sessizse <a href="/telegram-bot/">Telegram\'daki @ZEProXChatBot</a> ile aynı şekilde sohbet edebilir veya açıkça etiketlenmiş <a href="/ai-friend/">AI arkadaş</a> ile konuşabilirsin. Yalnızca 18+ yetişkinler içindir.</p></div>'
+  };
+  Object.keys(cards).forEach(function(p){ var pg=SEO_PAGES[p]; if(pg && (pg.extra||'').indexOf(cards[p].slice(0,60))<0) pg.extra=(pg.extra||'')+cards[p]; });
+})();
+
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
   const lang=p.lang||'en';
@@ -4748,7 +4769,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    var ZX_LM18=['/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : '')) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    var ZX_LM18=['/ko/','/tr/','/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : '')) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
