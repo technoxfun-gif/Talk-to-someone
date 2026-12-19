@@ -4295,6 +4295,38 @@ seoSet('/tr/',{desc:"Rastgele sohbet ücretsiz ve anonim: yabancılarla Türkçe
       : q; });
 })();
 
+/* SEO internal-link round 19 Dec 2026 (06:45 run; Shivam focus:
+ * keywords/SEO/titles/search queries/rank/clicks, NO invite-strip work).
+ * Local audit of all 437 sitemap pages: no duplicate titles/descs, titles
+ * <=58, descs <=155, one H1 everywhere -- snippet layer is clean, so do
+ * NOT churn titles again before the next GSC export. Remaining gap is
+ * crawl/relevance depth: blog explainers what-is-anonymous-chat and
+ * meet-people-without-account had only 2 internal inlinks each,
+ * protect-privacy 3, monkey alternative 3, city query pages 2 each.
+ * Add descriptive in-content links from the relevant high-traffic query
+ * pages so Google can discover them and pass relevance. Homepage
+ * title/desc freeze, robots, safety containment, tools removal
+ * untouched. No rank/click guarantee: judge in next GSC export
+ * vs 17 Dec 37 impressions / 2 clicks. */
+(function(){
+  var add={
+    '/anonymous-chat/':[["New to this? Read ","/blog/what-is-anonymous-chat/","what anonymous chat is and how it works"," before your first match."]],
+    '/chat-without-login/':[["Guide: ","/blog/meet-people-without-account/","how to meet new people without creating an account"," in one click."]],
+    '/meet-new-people-online/':[["No sign-up needed: ","/blog/meet-people-without-account/","meet people online without an account"," and start talking."]],
+    '/chat-with-strangers/':[["Stay safe: ","/blog/protect-privacy-chatting-online/","protect your privacy while chatting online"," with simple habits."]],
+    '/blog/best-anonymous-chat-sites/':[["Coming from Omegle, Monkey or Chitchat? See our ","/monkey-chitchat-omegle-alternative/","Omegle, Monkey and Chitchat alternative"," for free text chat."]],
+    '/india-chat/':[["Metro chats: ","/chat-mumbai/","chat with strangers in Mumbai free"," or ","/chat-delhi/","chat with strangers in Delhi free"," with Hindi filters."]],
+    '/hindi-chat/':[["Jaipur se hain? ","/chat-jaipur/","chat with strangers in Jaipur free"," Hindi ya Hinglish me try karein."]]
+  };
+  // india entry has two anchors; split into single-anchor ctx entries
+  add['/india-chat/']=[
+    ["Metro chats: ","/chat-mumbai/","chat with strangers in Mumbai free"," with Hindi, Marathi or English filters."],
+    ["Capital crowd? ","/chat-delhi/","chat with strangers in Delhi free"," with Hindi or English filters."],
+    ["Pink City? ","/chat-jaipur/","chat with strangers in Jaipur free"," with Hindi or Hinglish filters."]];
+  Object.keys(add).forEach(function(p){ var pg=SEO_PAGES[p]; if(!pg) return; pg.ctx=pg.ctx||[];
+    add[p].forEach(function(c){ if(!pg.ctx.some(function(x){return x[1]===c[1] && x[2]===c[2];})) pg.ctx.push(c); }); });
+})();
+
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
   const lang=p.lang||'en';
@@ -4806,7 +4838,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    var ZX_LM18=['/da/','/fi/','/hu/','/ro/','/sk/','/hr/','/sr/','/bg/','/uk/','/lt/','/chat-hyderabad/','/chat-kolkata/','/chat-bengaluru/','/roadmap/','/hinglish-random-chat/','/about/','/safety/','/video-chat/','/ko/','/tr/','/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : '')) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    var ZX_LM19=['/anonymous-chat/','/chat-without-login/','/meet-new-people-online/','/chat-with-strangers/','/blog/best-anonymous-chat-sites/','/india-chat/','/hindi-chat/','/blog/what-is-anonymous-chat/','/blog/meet-people-without-account/','/blog/protect-privacy-chatting-online/','/monkey-chitchat-omegle-alternative/','/chat-mumbai/','/chat-delhi/','/chat-jaipur/','/fil/']; var ZX_LM18=['/da/','/fi/','/hu/','/ro/','/sk/','/hr/','/sr/','/bg/','/uk/','/lt/','/chat-hyderabad/','/chat-kolkata/','/chat-bengaluru/','/roadmap/','/hinglish-random-chat/','/about/','/safety/','/video-chat/','/ko/','/tr/','/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM19.includes(u) ? '<lastmod>2026-12-19</lastmod>' : (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : ''))) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
