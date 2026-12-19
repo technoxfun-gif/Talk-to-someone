@@ -4407,6 +4407,30 @@ seoSet('/hinglish-random-chat/',{title:"Ajnabi Se Chat Bina Login \u2013 Hinglis
     add[pth].forEach(function(c){ if(!pg.ctx.some(function(x){return x[1]===c[1] && x[2]===c[2];})) pg.ctx.push(c); }); });
 })();
 
+/* SEO pl/fr/it exact-query snippet round 19 Dec 2026 (16:45 run; Shivam
+ * focus: keywords/SEO/titles/search queries/rank/clicks, NO invite-strip
+ * work). GSC 19 Dec (44 imp / 7 clicks): /pl/ pos 33.5 yet Poland sent
+ * 2 clicks, /fr/ Senegal pos 6.5 with a click, /it/ pos 4 -- but these
+ * three were the only click/near-page-1 language pages whose meta desc
+ * did NOT lead with the exact typed query (cs/sk/zh/es/fil/uk already
+ * fixed in earlier rounds; cs/sk/zh re-audited this run, no churn).
+ * Fix: pl/fr/it title+desc lead with exact query + free/no-login benefit
+ * for mobile snippet truncation; descriptive native internal links to
+ * /fr/ and /it/ from /international-chat/ (uk/pl/cs/zh/es/pt already
+ * linked there); sitemap lastmod 2026-12-19 for /international-chat/
+ * (pl/fr/it already carry it). Homepage title/desc freeze, robots,
+ * safety containment, tools removal untouched. Rank 1 is the target,
+ * never a guarantee: judge in next GSC export vs pl pos 33.5. */
+seoSet('/pl/',{title:"Losowy czat za darmo \u2013 bez logowania, 1 klik | ZEProX",desc:"Losowy czat za darmo z nieznajomymi po polsku: anonimowy czat tekstowy bez logowania, e-maila i kamery. Filtry za darmo, jedno klikni\u0119cie. Tylko 18+."});
+seoSet('/fr/',{title:"Chat al\u00e9atoire gratuit \u2013 sans inscription, 1 clic | ZEProX",desc:"Chat al\u00e9atoire gratuit avec des inconnus en fran\u00e7ais : chat texte anonyme sans inscription, e-mail ni cam\u00e9ra. Filtres gratuits, un clic. Adultes 18+."});
+seoSet('/it/',{title:"Chat casuale gratuita \u2013 senza registrazione, 1 clic | ZEProX",desc:"Chat casuale gratuita con sconosciuti in italiano: chat testuale anonima senza registrazione, e-mail o fotocamera. Filtri gratuiti, un clic. Solo 18+."});
+(function(){
+  var pg=SEO_PAGES['/international-chat/']; if(!pg) return; pg.ctx=pg.ctx||[];
+  [["En fran\u00e7ais : ","/fr/","chat al\u00e9atoire gratuit sans inscription","."],
+   ["In italiano: ","/it/","chat casuale gratuita senza registrazione","."]]
+  .forEach(function(c){ if(!pg.ctx.some(function(x){return x[1]===c[1] && x[2]===c[2];})) pg.ctx.push(c); });
+})();
+
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
   const lang=p.lang||'en';
@@ -4918,7 +4942,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    var ZX_LM19=['/anonymous-chat/','/chat-without-login/','/meet-new-people-online/','/chat-with-strangers/','/blog/best-anonymous-chat-sites/','/india-chat/','/hindi-chat/','/blog/what-is-anonymous-chat/','/blog/meet-people-without-account/','/blog/protect-privacy-chatting-online/','/monkey-chitchat-omegle-alternative/','/chat-mumbai/','/chat-delhi/','/chat-jaipur/','/fil/','/hi/','/uk/','/pl/','/ar/','/es/','/it/','/fr/','/hinglish-random-chat/','/cs/','/sk/','/zh/','/ru/']; var ZX_LM18=['/da/','/fi/','/hu/','/ro/','/sk/','/hr/','/sr/','/bg/','/uk/','/lt/','/chat-hyderabad/','/chat-kolkata/','/chat-bengaluru/','/roadmap/','/hinglish-random-chat/','/about/','/safety/','/video-chat/','/ko/','/tr/','/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM19.includes(u) ? '<lastmod>2026-12-19</lastmod>' : (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : ''))) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    var ZX_LM19=['/international-chat/','/anonymous-chat/','/chat-without-login/','/meet-new-people-online/','/chat-with-strangers/','/blog/best-anonymous-chat-sites/','/india-chat/','/hindi-chat/','/blog/what-is-anonymous-chat/','/blog/meet-people-without-account/','/blog/protect-privacy-chatting-online/','/monkey-chitchat-omegle-alternative/','/chat-mumbai/','/chat-delhi/','/chat-jaipur/','/fil/','/hi/','/uk/','/pl/','/ar/','/es/','/it/','/fr/','/hinglish-random-chat/','/cs/','/sk/','/zh/','/ru/']; var ZX_LM18=['/da/','/fi/','/hu/','/ro/','/sk/','/hr/','/sr/','/bg/','/uk/','/lt/','/chat-hyderabad/','/chat-kolkata/','/chat-bengaluru/','/roadmap/','/hinglish-random-chat/','/about/','/safety/','/video-chat/','/ko/','/tr/','/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM19.includes(u) ? '<lastmod>2026-12-19</lastmod>' : (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : ''))) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
