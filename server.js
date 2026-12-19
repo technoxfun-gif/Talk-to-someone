@@ -2129,7 +2129,7 @@ const SEO_CTX = {
   '/blog/interest-based-chat-guide/': [["Try a ", "/group-chat/", "private invite room (public rooms paused)", " with friends."],["Or one-to-one via ", "/chat-with-strangers/", "chat with strangers online", " and shared interests."]],
   '/blog/voice-chat-with-strangers/': [["Prefer typing? ", "/text-chat-with-strangers/", "Random text chat without registration", " needs no microphone."],["Wondering about video? ", "/video-chat/", "Video chat status", " explains the safety pause."]],
   '/bored-chat/': [["Awake while your city sleeps? ", "/international-chat/", "International chat", " finds people in other time zones."],["Need an opener? ", "/blog/conversation-starters-with-strangers/", "Conversation starters with strangers", " help."]],
-  '/international-chat/': [["India-focused? See our ", "/india-chat/", "random chat website for India", " with Hindi and Hinglish."],["En espa\u00f1ol: ", "/es/", "chat aleatorio gratis sin registro", ". Em portugu\u00eas: "],["Em portugu\u00eas: ", "/pt/", "chat aleat\u00f3rio gr\u00e1tis sem cadastro", "."],["Українською: ", "/uk/", "текстовий чат з незнайомцями безкоштовно", "."],["Po polsku: ", "/pl/", "losowy czat za darmo bez logowania", "."],["Česky: ", "/cs/", "online chat zdarma bez přihlášení", "."],["中文：", "/zh/", "匿名聊天免费无需登录", "。"]],
+  '/international-chat/': [["India-focused? See our ", "/india-chat/", "random chat website for India", " with Hindi and Hinglish."],["En espa\u00f1ol: ", "/es/", "chat aleatorio gratis sin registro", "."],["Em portugu\u00eas: ", "/pt/", "chat aleat\u00f3rio gr\u00e1tis sem cadastro", "."],["Українською: ", "/uk/", "текстовий чат з незнайомцями безкоштовно", "."],["Po polsku: ", "/pl/", "losowy czat za darmo bez logowania", "."],["Česky: ", "/cs/", "online chat zdarma bez přihlášení", "."],["中文：", "/zh/", "匿名聊天免费无需登录", "。"]],
   '/community-guidelines/': [["Reporting routes, including child safety, are detailed on the ", "/safety/", "safety page", "."],["Questions or appeals: ", "/contact/", "contact ZEProX", " via the public issue tracker."]],
   '/hi/': [["\u092d\u093e\u0930\u0924 \u0915\u0947 \u0932\u094b\u0917\u094b\u0902 \u0938\u0947 \u092c\u093e\u0924 \u0915\u0947 \u0932\u093f\u090f ", "/india-chat/", "India random chat", " \u092a\u0947\u091c \u0926\u0947\u0916\u0947\u0902\u0964"],["\u0938\u0941\u0930\u0915\u094d\u0937\u093e \u0928\u093f\u092f\u092e: ", "/community-guidelines/", "community guidelines", " (English)\u0964"]],
   '/es/': [["Conoce gente de otros pa\u00edses en ", "/international-chat/", "international chat with strangers", " (en ingl\u00e9s)."],["Reglas de la comunidad: ", "/community-guidelines/", "community guidelines", " (en ingl\u00e9s)."]],
@@ -4427,7 +4427,11 @@ seoSet('/it/',{title:"Chat casuale gratuita \u2013 senza registrazione, 1 clic |
 (function(){
   var pg=SEO_PAGES['/international-chat/']; if(!pg) return; pg.ctx=pg.ctx||[];
   [["En fran\u00e7ais : ","/fr/","chat al\u00e9atoire gratuit sans inscription","."],
-   ["In italiano: ","/it/","chat casuale gratuita senza registrazione","."]]
+   ["In italiano: ","/it/","chat casuale gratuita senza registrazione","."],
+   ["\uD55C\uAD6D\uC5B4\uB85C: ","/ko/","\uAC00\uC785 \uC5C6\uB294 \uBB34\uB8CC \uB79C\uB364 \uCC44\uD305","."],
+   ["\u10E5\u10D0\u10E0\u10D7\u10E3\u10DA\u10D0\u10D3: ","/ka/","\u10E8\u10D4\u10DB\u10D7\u10EE\u10D5\u10D4\u10D5\u10D8\u10D7\u10D8 \u10E9\u10D0\u10E2\u10D8 \u10E3\u10E4\u10D0\u10E1\u10DD\u10D3 \u10E8\u10D4\u10E1\u10D5\u10DA\u10D8\u10E1 \u10D2\u10D0\u10E0\u10D4\u10E8\u10D4","."],
+   ["\u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629: ","/ar/","\u062F\u0631\u062F\u0634\u0629 \u0639\u0634\u0648\u0627\u0626\u064A\u0629 \u0645\u062C\u0627\u0646\u064A\u0629 \u0628\u062F\u0648\u0646 \u062A\u0633\u062C\u064A\u0644","."],
+   ["\u65E5\u672C\u8A9E\u3067: ","/ja/","\u767B\u9332\u4E0D\u8981\u306E\u7121\u6599\u30E9\u30F3\u30C0\u30E0\u30C1\u30E3\u30C3\u30C8","."]]
   .forEach(function(c){ if(!pg.ctx.some(function(x){return x[1]===c[1] && x[2]===c[2];})) pg.ctx.push(c); });
 })();
 
