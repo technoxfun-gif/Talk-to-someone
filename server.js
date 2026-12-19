@@ -4367,6 +4367,46 @@ seoSet('/tr/',{desc:"Rastgele sohbet ücretsiz ve anonim: yabancılarla Türkçe
     add[pth].forEach(function(c){ if(!pg.ctx.some(function(x){return x[1]===c[1] && x[2]===c[2];})) pg.ctx.push(c); }); });
 })();
 
+
+/* SEO India Hinglish exact-query round 19 Dec 2026 (14:45 run; Shivam
+ * focus: keywords/SEO/titles/search queries/rank/clicks, NO invite-strip
+ * work). GSC 19 Dec: India 3 imp, 0 clicks, pos 13.67 (page 2) while
+ * Ukraine/click pages got their rounds. Country method file: Indians type
+ * Roman Hinglish ("ajnabi se chat bina login", "bina number diye chat",
+ * "bore ho raha hai chat karo") -- audit found NONE of those exact phrases
+ * anywhere on the site, and /hinglish-random-chat/ title led with formal
+ * English. Fix: hinglish title/desc lead with the exact typed query;
+ * exact-phrase H2 card + FAQ on hinglish/india/hindi pages (honest:
+ * no number/account asked, 18+, quiet room stated, no fake users);
+ * descriptive Hinglish internal links from /bored-chat/ and /india-chat/.
+ * India/Hindi titles untouched (zx-i18n synced), homepage title/desc
+ * freeze, robots, safety containment, tools removal untouched. Sitemap
+ * lastmod already 2026-12-19 for all three pages. Rank 1 is the target,
+ * never a guarantee: judge in next GSC export vs India pos 13.67. */
+seoSet('/hinglish-random-chat/',{title:"Ajnabi Se Chat Bina Login \u2013 Hinglish Chat | ZEProX",desc:"Ajnabi se chat bina login: Hinglish random chat with Desi strangers in India, bina number diye chat, free. Hindi filters, slow-data friendly. 18+."});
+(function(){
+  var cards={
+    '/hinglish-random-chat/':'<div class="card"><h2>Ajnabi se chat bina login, bina number diye</h2><p>Google par <strong>ajnabi se chat bina login</strong> ya <strong>bina number diye chat</strong> search kiya tha? ZEProX par bilkul wahi milta hai: koi account, email ya phone number nahi manga jata. Ek chat name chunein, 18+ confirm karein, India aur Hindi filter free me lagayein, aur kisi Desi ajnabi se Hinglish me one-to-one text chat shuru karein. <strong>Bore ho raha hai, chat karo</strong> wala mood hai to cricket, Bollywood, music ya bas timepass baatein \u2014 topic aapka, script aapki. Room kabhi quiet ho sakta hai; tab matching filter widen karta hai, aur aap Next dabakar naya saathi try kar sakte hain. Apna asli naam, number ya address kabhi share na karein; rude logo ke liye Block aur Report hai. Sirf 18+ adults ke liye.</p></div>',
+    '/india-chat/':'<div class="card"><h2>Ajnabi se chat bina login \u2014 India ke liye free</h2><p>India me aksar search hota hai <strong>ajnabi se chat bina login</strong> ya <strong>bina number diye chat</strong>, kyunki koi apna number har site ko nahi dena chahta. ZEProX par number, email aur account teeno nahi chahiye: chat name chunein, free India preference aur Hindi, Hinglish ya English filter lagayein, aur one-to-one text chat shuru karein. <strong>Bore ho raha hai, chat karo</strong> to Hinglish page par Desi tone me baat karein. Matching India ko prefer karta hai par guarantee nahi deta \u2014 koi suitable saathi na mile to filter widen ho jata hai. Sirf 18+ adults ke liye, aur apni personal jaankari kabhi share na karein.</p></div>',
+    '/hindi-chat/':'<div class="card"><h2>Bina number diye Hindi chat, bina login ke</h2><p><strong>Bina number diye chat</strong> chahiye aur woh bhi Hindi me? ZEProX par Hindi chat ke liye account, email ya phone number nahi lagta \u2014 bas ek chat name aur 18+ confirmation. Devanagari ya Hinglish, jo script tez type ho wahi chunein. <strong>Ajnabi se chat bina login</strong> ka matlab hai pehchan chhupi rahe, par safety aapke haath me hai: asli naam, number, school ya address kabhi na batayein, aur galat lage to Block, Report ya Next turant use karein.</p></div>'
+  };
+  Object.keys(cards).forEach(function(pth){ var pg=SEO_PAGES[pth]; if(pg && (pg.extra||'').indexOf(cards[pth].slice(0,60))<0) pg.extra=(pg.extra||'')+cards[pth]; });
+  var faqs={
+    '/hinglish-random-chat/':[["Ajnabi se chat bina login kaise karun?","Start dabayein, ek chat name chunein, 18+ confirm karein aur India plus Hindi filter lagayein. Account, email ya phone number nahi chahiye; chat one-to-one text me hoti hai."],
+      ["Bore ho raha hai, chat karo \u2014 koi milega kya?","Matching pehle aapke filter ke hisaab se saathi dhundhta hai, phir widen karta hai. Room quiet ho to thoda wait karein ya Next try karein; fake users kabhi nahi dikhaye jate."]],
+    '/india-chat/':[["Kya bina number diye chat ho sakti hai India me?","Haan. ZEProX par phone number, email ya account nahi manga jata. Chat name aur 18+ confirmation ke baad India preference ke saath free chat shuru hoti hai."]],
+    '/hindi-chat/':[["Bina number diye Hindi chat safe hai kya?","Number na dena ek safety layer hai, par asli safety aapki hai: personal jaankari share na karein, aur rude ya galat chat ko Block aur Report karein. Sirf 18+ adults ke liye hai."]]
+  };
+  Object.keys(faqs).forEach(function(pth){ var pg=SEO_PAGES[pth]; if(!pg) return; pg.faq=pg.faq||[];
+    faqs[pth].forEach(function(q){ if(!pg.faq.some(function(x){return x[0]===q[0];})) pg.faq.push(q); }); });
+  var add={
+    '/bored-chat/':[["Bore ho raha hai? ","/hinglish-random-chat/","Ajnabi se chat bina login, Hinglish me"," try karein \u2014 bina number diye, bilkul free."]],
+    '/india-chat/':[["Hinglish tone chahiye? ","/hinglish-random-chat/","ajnabi se chat bina login"," wali Desi Hinglish chat dekhein."]]
+  };
+  Object.keys(add).forEach(function(pth){ var pg=SEO_PAGES[pth]; if(!pg) return; pg.ctx=pg.ctx||[];
+    add[pth].forEach(function(c){ if(!pg.ctx.some(function(x){return x[1]===c[1] && x[2]===c[2];})) pg.ctx.push(c); }); });
+})();
+
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
   const lang=p.lang||'en';
