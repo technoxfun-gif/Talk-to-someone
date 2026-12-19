@@ -4435,6 +4435,24 @@ seoSet('/it/',{title:"Chat casuale gratuita \u2013 senza registrazione, 1 clic |
   .forEach(function(c){ if(!pg.ctx.some(function(x){return x[1]===c[1] && x[2]===c[2];})) pg.ctx.push(c); });
 })();
 
+/* SEO ja native-query round 19 Dec 2026 (20:45 run; Shivam focus:
+ * keywords/SEO/titles/search queries/rank/clicks, NO invite-strip work).
+ * GSC 19 Dec (44 imp / 7 clicks): Japan 2 imp pos 51.5 -- weakest
+ * impression language; /ja/ was the only one without an exact-query
+ * card (ko/tr/cs/sk/zh/fil/uk have theirs; ka/ar phrases already dense
+ * in-page) and its meta desc did not lead with the typed query.
+ * Add exact-query H2 card (free anonymous random chat, no sign-up,
+ * chat with strangers) + front-load desc + sitemap lastmod 2026-12-19.
+ * Homepage title/desc freeze, robots, safety containment, tools
+ * removal untouched. No rank/click guarantee: judge in next GSC
+ * export vs 19 Dec 44 impressions / 7 clicks. */
+seoSet('/ja/',{desc:"無料匿名ランダムチャット：登録不要で見知らぬ人と1対1の文字チャット。メール・電話番号・カメラ不要、フィルター無料、ワンクリック開始。18歳以上。"});
+(function(){
+  var card='<div class="card"><h2>無料匿名ランダムチャット、登録不要で見知らぬ人とチャット</h2><p><strong>無料ランダムチャット</strong>で見知らぬ人と話したいですか？ZEProXはワンクリックで開始：チャット名を決め、無料フィルター（国・言語・興味）を選んで、匿名で1対1の文字チャットができます。登録、メール、電話番号、カメラは不要で、メッセージは保存されません。ビデオ・音声・写真共有は安全のため現在停止中です。今ルームが静かなら、<a href="/telegram-bot/">Telegramの@ZEProXChatBot</a>で同じようにチャットするか、明確に表示された<a href="/ai-friend/">AIフレンド</a>とまず話してみてください。18歳以上専用です。</p></div>';
+  var pg=SEO_PAGES['/ja/'];
+  if(pg && (pg.extra||'').indexOf(card.slice(0,60))<0) pg.extra=(pg.extra||'')+card;
+})();
+
 function seoPage(path,p){
   const url='https://zeprox.cyou'+path;
   const lang=p.lang||'en';
@@ -4946,7 +4964,7 @@ const server = http.createServer((req, res) => {
   if (isRead && urlPath === '/sitemap.xml') {
     const sitemapHeaders = { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
     const urls = ['/'].concat(Object.keys(SEO_PAGES).filter(seoEligibility.isIndexable)); // Infinity3 W2: low-value/discovery pages stay live but leave the sitemap
-    var ZX_LM19=['/international-chat/','/anonymous-chat/','/chat-without-login/','/meet-new-people-online/','/chat-with-strangers/','/blog/best-anonymous-chat-sites/','/india-chat/','/hindi-chat/','/blog/what-is-anonymous-chat/','/blog/meet-people-without-account/','/blog/protect-privacy-chatting-online/','/monkey-chitchat-omegle-alternative/','/chat-mumbai/','/chat-delhi/','/chat-jaipur/','/fil/','/hi/','/uk/','/pl/','/ar/','/es/','/it/','/fr/','/hinglish-random-chat/','/cs/','/sk/','/zh/','/ru/']; var ZX_LM18=['/da/','/fi/','/hu/','/ro/','/sk/','/hr/','/sr/','/bg/','/uk/','/lt/','/chat-hyderabad/','/chat-kolkata/','/chat-bengaluru/','/roadmap/','/hinglish-random-chat/','/about/','/safety/','/video-chat/','/ko/','/tr/','/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM19.includes(u) ? '<lastmod>2026-12-19</lastmod>' : (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : ''))) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
+    var ZX_LM19=['/ja/','/international-chat/','/anonymous-chat/','/chat-without-login/','/meet-new-people-online/','/chat-with-strangers/','/blog/best-anonymous-chat-sites/','/india-chat/','/hindi-chat/','/blog/what-is-anonymous-chat/','/blog/meet-people-without-account/','/blog/protect-privacy-chatting-online/','/monkey-chitchat-omegle-alternative/','/chat-mumbai/','/chat-delhi/','/chat-jaipur/','/fil/','/hi/','/uk/','/pl/','/ar/','/es/','/it/','/fr/','/hinglish-random-chat/','/cs/','/sk/','/zh/','/ru/']; var ZX_LM18=['/da/','/fi/','/hu/','/ro/','/sk/','/hr/','/sr/','/bg/','/uk/','/lt/','/chat-hyderabad/','/chat-kolkata/','/chat-bengaluru/','/roadmap/','/hinglish-random-chat/','/about/','/safety/','/video-chat/','/ko/','/tr/','/telegram-bot/','/about/','/learn/','/daily/','/create/','/video-chat/','/conversation-starter-generator/','/monkey-chitchat-omegle-alternative/','/omegle-alternative/','/bored-chat/','/games/','/anonymous-chat/','/random-chat/','/chat-without-login/','/chat-with-strangers/','/talk-to-strangers/','/india-chat/','/hindi-chat/','/meet-new-people-online/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/blog/best-anonymous-chat-sites/','/blog/conversation-starters-with-strangers/']; var ZX_LM17=['/games/','/learn/','/discover/','/contact/','/meet-new-people-online/','/planner/','/create/','/daily/','/telegram-bot/','/hinglish-random-chat/','/anonymous-chat-for-introverts/','/play-games-with-strangers-online/','/late-night-chat-strangers/','/monkey-chitchat-omegle-alternative/','/anonymous-nickname-generator/','/conversation-starter-generator/','/chat-mumbai/','/chat-delhi/','/chat-bengaluru/','/chat-hyderabad/','/chat-jaipur/','/chat-kolkata/','/roadmap/']; sendCached(req, res, '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => '<url><loc>https://zeprox.cyou' + u + '</loc>' + (ZX_LM19.includes(u) ? '<lastmod>2026-12-19</lastmod>' : (ZX_LM18.includes(u) ? '<lastmod>2026-12-18</lastmod>' : ((/^\/(world|communities|blog)\//.test(u)||ZX_LM17.includes(u)) ? '<lastmod>2026-12-17</lastmod>' : ''))) + '</url>').join('\n') + '\n</urlset>\n', Object.assign({}, SEC_HEADERS, sitemapHeaders), 'sitemap');
     return;
   }
 
